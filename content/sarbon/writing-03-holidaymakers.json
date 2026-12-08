@@ -1,0 +1,31 @@
+{
+  "source": "sarbon_material",
+  "sourceRef": "sarbon-holidaymakers-writing",
+  "title": "Sarbon Writing Practice — Holidaymakers Accommodation & Health",
+  "module": "writing",
+  "durationSeconds": 3600,
+  "issues": [
+    "Source PDF page 5 bottom pie chart (2008) is partially cropped at the bottom edge (Hotels percentage label not visible in source image).",
+    "Task 2 prompt preserves original wording ('To what extend do you agree or disagree?')."
+  ],
+  "tasks": [
+    {
+      "taskNumber": 1,
+      "title": "Writing Task 1",
+      "recommendedMinutes": 20,
+      "minWords": 150,
+      "instructions": "You should spend about 20 minutes on this task.",
+      "prompt": "The charts below show the proportion of holidaymakers using four different types of accommodation in 3 different years.",
+      "image": "images/page-05-img-1.png"
+    },
+    {
+      "taskNumber": 2,
+      "title": "Writing Task 2",
+      "recommendedMinutes": 40,
+      "minWords": 250,
+      "instructions": "You should spend about 40 minutes on this task.",
+      "prompt": "Some people say a good diet and regular exercise are not necessary for a long and healthy life.\nTo what extend do you agree or disagree?",
+      "image": null
+    }
+  ]
+}

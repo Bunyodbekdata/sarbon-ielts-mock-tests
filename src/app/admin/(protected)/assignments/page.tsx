@@ -1,0 +1,42 @@
+import { getLocale, getTranslations } from "next-intl/server";
+import { requirePortalRole } from "@/server/authz";
+import { getTeacherAssignmentsData } from "@/server/teacher/queries";
+import { AssignmentManager } from "@/components/teacher/AssignmentManager";
+
+export const dynamic = "force-dynamic";
+
+function toLocalDatetimeValue(ms: number) {
+  const d = new Date(ms);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
+    d.getHours()
+  )}:${pad(d.getMinutes())}`;
+}
+
+export default async function AdminAssignmentsPage() {
+  const user = await requirePortalRole("admin");
+  const t = await getTranslations();
+  const locale = await getLocale();
+  const data = await getTeacherAssignmentsData(user);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-[#1F2A26]">
+          {t("nav.assignments")}
+        </h1>
+      </div>
+
+      <AssignmentManager
+        tests={data.tests}
+        groups={data.groups}
+        students={data.students}
+        assignments={data.assignments}
+        defaultOpensLocal={toLocalDatetimeValue(data.nowMs)}
+        defaultClosesLocal={toLocalDatetimeValue(data.nowMs + 14 * 86_400_000)}
+        nowMs={data.nowMs}
+        locale={locale}
+      />
+    </div>
+  );
+}

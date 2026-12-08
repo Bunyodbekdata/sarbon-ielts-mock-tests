@@ -1,0 +1,53 @@
+{
+  "name": "ielts-mock-tests",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --import ./scripts/lib/cli-server-only.mjs scripts/migrate.ts",
+    "db:seed": "tsx --import ./scripts/lib/cli-server-only.mjs scripts/seed-defaults.ts",
+    "create-admin": "tsx --import ./scripts/lib/cli-server-only.mjs scripts/create-admin.ts",
+    "seed:demo": "tsx --import ./scripts/lib/cli-server-only.mjs scripts/seed-demo.ts",
+    "import:cambridge19": "tsx --import ./scripts/lib/cli-server-only.mjs scripts/import-cambridge19.ts"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@node-rs/argon2": "^2.2.2",
+    "@react-pdf/renderer": "^4.9.2",
+    "@vercel/blob": "^2.9.0",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
+    "exceljs": "^4.4.0",
+    "lucide-react": "^1.87.0",
+    "music-metadata": "^13.0.5",
+    "next": "16.5.0",
+    "next-intl": "^4.16.3",
+    "papaparse": "^5.7.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "^3.11.3",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.4",
+    "@types/papaparse": "^5.5.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

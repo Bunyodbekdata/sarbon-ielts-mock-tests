@@ -1,0 +1,74 @@
+{
+  "source": "sarbon_material",
+  "sourceRef": "sarbon-almaty-nov30-speaking",
+  "title": "Sarbon Speaking Practice — Almaty IDP (Work, Flowers & Communication)",
+  "module": "speaking",
+  "durationSeconds": 900,
+  "issues": [
+    "Additional partial speaking notes in the Sarbon PDF (Dec 1 Fergana topics-only and Nov 29 Tashkent Part 1-2 missing Part 3) were omitted as incomplete exam sets and documented in MATERIALS_REPORT.md."
+  ],
+  "parts": [
+    {
+      "partNumber": 1,
+      "title": "Part 1: Introduction and Interview",
+      "instructions": "Answer the following familiar topic questions.",
+      "speakSeconds": 45,
+      "topics": [
+        {
+          "title": "Work",
+          "questions": [
+            "Do you work or are you a student?",
+            "What is the most interesting part of your job?",
+            "What do you like most about your work?",
+            "Do you have a good relationship with your colleagues?",
+            "Did you have any difficulties when you first started your job?",
+            "Who helped you when you first started your job?"
+          ]
+        },
+        {
+          "title": "Flowers",
+          "questions": [
+            "Do you like flowers?",
+            "Do you know anyone who loves flowers?",
+            "Are there a lot of flowers where you live? Why?",
+            "Do you take photos of flowers in your daily life? Why?",
+            "On what occasions do people give each other flowers?",
+            "Do people in your country give flowers as gifts?"
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 2,
+      "title": "Part 2: Individual Long Turn",
+      "instructions": "You have 1 minute to prepare and 1 to 2 minutes to speak.",
+      "prepSeconds": 60,
+      "speakSeconds": 120,
+      "cueCard": {
+        "topic": "Describe a conversation that you remember very well.",
+        "bullets": [
+          "Who you had the conversation with",
+          "When and where it happened",
+          "What you talked about",
+          "And explain why you remember this conversation so well."
+        ]
+      }
+    },
+    {
+      "partNumber": 3,
+      "title": "Part 3: Two-way Discussion",
+      "instructions": "Discuss the following questions in depth.",
+      "speakSeconds": 60,
+      "questions": [
+        "Is communication important in the workplace?",
+        "What makes someone a good communicator?",
+        "How can people improve their communication skills?",
+        "Why do misunderstandings happen between people?",
+        "How important is body language in communication?",
+        "Why do some people use a lot of hand gestures when speaking?",
+        "Why do people sometimes misunderstand body gestures?",
+        "Why is it important to understand other people’s emotions?"
+      ]
+    }
+  ]
+}

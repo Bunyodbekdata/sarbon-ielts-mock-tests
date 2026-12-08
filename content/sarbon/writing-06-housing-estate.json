@@ -1,0 +1,30 @@
+{
+  "source": "sarbon_material",
+  "sourceRef": "sarbon-nov29-housing-writing",
+  "title": "Sarbon Writing Practice — Housing Estate Maps",
+  "module": "writing",
+  "durationSeconds": 3600,
+  "issues": [
+    "Source PDF page 9 right-side map ('Plan for development') is severely cropped on the right edge in the original document."
+  ],
+  "tasks": [
+    {
+      "taskNumber": 1,
+      "title": "Writing Task 1",
+      "recommendedMinutes": 20,
+      "minWords": 150,
+      "instructions": "You should spend about 20 minutes on this task.",
+      "prompt": "The maps below show a housing estate as it is now and a plan for developing it in the future.",
+      "image": "images/page-09-img-1.png"
+    },
+    {
+      "taskNumber": 2,
+      "title": "Writing Task 2",
+      "recommendedMinutes": 40,
+      "minWords": 250,
+      "instructions": "You should spend about 40 minutes on this task.",
+      "prompt": "In some countries, young people have become richer, healthier, and live longer, but they are less happy.\nWhat are the causes of this? What can be done to address this situation?",
+      "image": null
+    }
+  ]
+}

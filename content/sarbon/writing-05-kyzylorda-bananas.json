@@ -1,0 +1,30 @@
+{
+  "source": "sarbon_material",
+  "sourceRef": "sarbon-kyzylorda-nov29-writing",
+  "title": "Sarbon Writing Practice — Kyzylorda IDP (Banana Prices)",
+  "module": "writing",
+  "durationSeconds": 3600,
+  "issues": [
+    "Legend entry 'USA' in source image on page 8 has overlapping Chinese watermark text."
+  ],
+  "tasks": [
+    {
+      "taskNumber": 1,
+      "title": "Writing Task 1",
+      "recommendedMinutes": 20,
+      "minWords": 150,
+      "instructions": "You should spend about 20 minutes on this task.",
+      "prompt": "The graph below gives information about the price of bananas in four countries between 1994 to 2004.",
+      "image": "images/page-08-img-1.png"
+    },
+    {
+      "taskNumber": 2,
+      "title": "Writing Task 2",
+      "recommendedMinutes": 40,
+      "minWords": 250,
+      "instructions": "You should spend about 40 minutes on this task.",
+      "prompt": "Individuals can do nothing to improve the environment; only governments and large companies can make a difference.\nTo what extent do you agree or disagree?",
+      "image": null
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Local development & private data
+.env
+.env.local
+.env.*.local
+/data
+/storage
+/content-src
+/content/cambridge-19
+
+# Build & test artifacts
+/.next
+/node_modules
+/coverage
+/tests
+*.tsbuildinfo

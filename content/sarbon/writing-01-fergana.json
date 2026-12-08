@@ -1,0 +1,28 @@
+{
+  "source": "sarbon_material",
+  "sourceRef": "sarbon-fergana-dec1-writing",
+  "title": "Sarbon Writing Practice — Fergana IDP (Water Consumption in Australia)",
+  "module": "writing",
+  "durationSeconds": 3600,
+  "issues": [],
+  "tasks": [
+    {
+      "taskNumber": 1,
+      "title": "Writing Task 1",
+      "recommendedMinutes": 20,
+      "minWords": 150,
+      "instructions": "You should spend about 20 minutes on this task.",
+      "prompt": "The pie and bar charts below show the percentage of water consumption and use in Australia in 2004.",
+      "image": "images/page-01-img-1.png"
+    },
+    {
+      "taskNumber": 2,
+      "title": "Writing Task 2",
+      "recommendedMinutes": 40,
+      "minWords": 250,
+      "instructions": "You should spend about 40 minutes on this task.",
+      "prompt": "Some people think that governments should focus only on their own citizens rather than helping people in other countries.\nTo what extent do you agree or disagree?",
+      "image": null
+    }
+  ]
+}

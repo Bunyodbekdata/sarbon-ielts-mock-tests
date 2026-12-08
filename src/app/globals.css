@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+:root {
+  --background: #F5F4EF;
+  --foreground: #1F2A26;
+  --surface: #FFFFFF;
+  --forest: #0C3F30;
+  --forest-hover: #093226;
+  --gold: #C8A64B;
+  --gold-hover: #B6943C;
+  --sage: #DCEAE0;
+  --muted: #6B7570;
+  --border: #E4E2DA;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-forest: var(--forest);
+  --color-forest-hover: var(--forest-hover);
+  --color-gold: var(--gold);
+  --color-gold-hover: var(--gold-hover);
+  --color-sage: var(--sage);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .sarbon-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E4E2DA;
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(12, 63, 48, 0.06), 0 4px 16px rgba(12, 63, 48, 0.06);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Sarbon-themed scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(12, 63, 48, 0.22) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(12, 63, 48, 0.22);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(12, 63, 48, 0.38);
+}
+
+.exam-highlight {
+  background-color: #FEF08A;
+  color: #1F2A26;
+  border-radius: 2px;
+  padding: 0 1px;
+}

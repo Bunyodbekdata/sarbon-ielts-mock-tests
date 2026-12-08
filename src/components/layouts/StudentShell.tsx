@@ -1,0 +1,218 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import {
+  LayoutDashboard,
+  ClipboardList,
+  Award,
+  User,
+  Bell,
+  LogOut,
+  Menu,
+  X,
+} from "lucide-react";
+import { SarbonLogo } from "@/components/brand/SarbonLogo";
+import { LanguageSelector } from "@/components/common/LanguageSelector";
+import { cn } from "@/lib/utils";
+
+interface StudentShellProps {
+  user: {
+    fullName: string;
+    loginId: string;
+  };
+  unreadNotifications?: number;
+  children: React.ReactNode;
+}
+
+export function StudentShell({
+  user,
+  unreadNotifications = 0,
+  children,
+}: StudentShellProps) {
+  const t = useTranslations();
+  const pathname = usePathname();
+  const router = useRouter();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isHome = pathname === "/student";
+
+  const navItems = [
+    { href: "/student", label: t("nav.dashboard"), icon: LayoutDashboard, exact: true },
+    { href: "/student/tests", label: t("nav.myTests"), icon: ClipboardList },
+    { href: "/student/results", label: t("nav.results"), icon: Award },
+    { href: "/student/profile", label: t("nav.profile"), icon: User },
+  ];
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/student/login");
+    router.refresh();
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F5F4EF]">
+      <header
+        className={cn(
+          "sticky top-0 z-30 transition-colors",
+          isHome
+            ? "bg-[#07261C]/95 backdrop-blur-md"
+            : "bg-[#082C21]/95 backdrop-blur-md border-b border-white/10 shadow-sm"
+        )}
+      >
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-3">
+          <div className="flex h-[60px] items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/[0.08] px-4 sm:px-5 shadow-[0_8px_28px_rgba(0,0,0,0.22)]">
+            <Link href="/student" className="shrink-0 flex items-center">
+              <SarbonLogo variant="dark" showPlatformTitle={false} />
+            </Link>
+
+            <nav
+              className="hidden md:flex h-full items-center gap-6 lg:gap-8"
+              aria-label="Student navigation"
+            >
+              {navItems.map((item) => {
+                const active = item.exact
+                  ? pathname === item.href
+                  : pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "relative flex h-full items-center text-sm font-medium transition-colors duration-150 whitespace-nowrap",
+                      active
+                        ? "text-[#E5C873] font-semibold"
+                        : "text-white/80 hover:text-white"
+                    )}
+                  >
+                    {item.label}
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#D4B45A] to-transparent shadow-[0_0_12px_rgba(212,180,90,0.9)]"
+                      />
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <LanguageSelector variant="dark" className="hidden sm:inline-flex" />
+              <Link
+                href="/student/notifications"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/15 transition-colors duration-150"
+                aria-label={t("nav.notifications")}
+              >
+                <Bell className="h-4 w-4" />
+                {unreadNotifications > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C8A64B] px-1 text-[10px] font-bold text-[#0C261D]">
+                    {unreadNotifications}
+                  </span>
+                )}
+              </Link>
+              <div className="hidden sm:flex items-center gap-2.5 pl-2.5 border-l border-white/15">
+                <Link
+                  href="/student/profile"
+                  className="text-right leading-tight hover:opacity-90 transition-opacity"
+                >
+                  <div className="text-xs font-semibold text-white">{user.fullName}</div>
+                  <div className="text-[11px] text-[#A8D5BE] font-mono">{user.loginId}</div>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  title={t("common.logout")}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white/80 hover:text-red-200 hover:bg-red-500/20 hover:border-red-400/30 transition-colors duration-150 cursor-pointer"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white cursor-pointer"
+                aria-label="Toggle navigation"
+              >
+                {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {mobileOpen && (
+          <>
+            <div
+              className="fixed inset-0 top-[84px] z-20 bg-black/45 backdrop-blur-[1px] md:hidden"
+              onClick={() => setMobileOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="relative z-30 md:hidden border-t border-white/10 bg-[#07261C] px-4 py-3.5 space-y-1.5 shadow-xl">
+              <Link
+                href="/student/profile"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/[0.07] px-3.5 py-2.5 mb-2"
+              >
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-white truncate">
+                    {user.fullName}
+                  </div>
+                  <div className="text-[11px] font-mono text-[#A8D5BE] truncate">
+                    {user.loginId}
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-lg bg-[#C8A64B]/20 border border-[#C8A64B]/40 px-2 py-0.5 text-[10px] font-semibold text-[#E5C873]">
+                  {t("nav.profile")}
+                </span>
+              </Link>
+              {navItems.map((item) => {
+                const active = item.exact
+                  ? pathname === item.href
+                  : pathname.startsWith(item.href);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium",
+                      active
+                        ? "bg-white/15 text-[#E5C873]"
+                        : "text-white/85 hover:bg-white/10"
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+              <div className="pt-3 mt-2 border-t border-white/15 flex items-center justify-between">
+                <LanguageSelector variant="dark" />
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-red-200 hover:text-red-100 cursor-pointer"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  {t("common.logout")}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </header>
+
+      <main
+        className={cn(
+          "flex-1 w-full",
+          !isHome && "mx-auto max-w-[1200px] px-4 sm:px-6 py-7"
+        )}
+      >
+        {children}
+      </main>
+    </div>
+  );
+}

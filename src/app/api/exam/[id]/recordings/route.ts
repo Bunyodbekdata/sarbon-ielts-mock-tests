@@ -12,6 +12,7 @@ import {
 import { finalizeIfExpired } from "@/server/exam/engine";
 import { verifyOrigin } from "@/server/http";
 import { getStorage } from "@/server/storage";
+import { extensionForMime, resolveMediaMime } from "@/server/storage/media";
 
 const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
 
@@ -38,6 +39,14 @@ export async function POST(
       { error: "Examination already submitted" },
       { status: 409 }
     );
+  }
+
+  const declaredContentLength = Number.parseInt(
+    request.headers.get("content-length") || "",
+    10
+  );
+  if (!Number.isNaN(declaredContentLength) && declaredContentLength > MAX_AUDIO_BYTES) {
+    return NextResponse.json({ error: "Invalid audio size" }, { status: 413 });
   }
 
   const formData = await request.formData();
@@ -94,8 +103,16 @@ export async function POST(
   }
 
   const buf = Buffer.from(await audioFile.arrayBuffer());
-  const mime = audioFile.type || "audio/webm";
-  const ext = mime.includes("mp4") ? "mp4" : "webm";
+  // Sniff the bytes and persist the canonical type: the client-declared MIME is
+  // never trusted, otherwise an HTML payload could be stored in an audio slot.
+  const mime = resolveMediaMime(audioFile.type || "", buf, "audio");
+  if (!mime) {
+    return NextResponse.json(
+      { error: "Unsupported audio format" },
+      { status: 400 }
+    );
+  }
+  const ext = extensionForMime(mime);
   const key = `speaking-audio/${attempt.id}/${sectionId}-${questionIndex}.${ext}`;
   const storage = getStorage();
   const putRes = await storage.put(key, buf, { contentType: mime });

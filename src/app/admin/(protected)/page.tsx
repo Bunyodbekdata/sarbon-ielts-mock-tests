@@ -84,7 +84,7 @@ export default async function AdminDashboardPage() {
           <h1 className="text-2xl font-bold text-[#1F2A26] tracking-tight">
             {t("nav.dashboard")} — {user.fullName}
           </h1>
-          <p className="text-sm text-[#6B7570] mt-0.5 font-mono">{user.loginId}</p>
+          <p className="text-sm text-[#5A625E] mt-0.5 font-mono">{user.loginId}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
@@ -126,7 +126,7 @@ export default async function AdminDashboardPage() {
             <Link key={kpi.label} href={kpi.href} className="group block">
               <Card className="h-full transition-all duration-200 hover:border-[#0C3F30]/40 hover:-translate-y-0.5 hover:shadow-md">
                 <CardHeader className="pb-2 flex flex-row items-start justify-between gap-3">
-                  <CardTitle className="text-xs font-semibold text-[#6B7570] uppercase tracking-wider leading-snug">
+                  <CardTitle className="text-xs font-semibold text-[#5A625E] uppercase tracking-wider leading-snug">
                     {kpi.label}
                   </CardTitle>
                   <div
@@ -144,7 +144,7 @@ export default async function AdminDashboardPage() {
                   <div className="text-2xl font-bold text-[#0C3F30] tabular-nums">
                     {kpi.value}
                   </div>
-                  <ArrowRight className="h-4 w-4 text-[#6B7570] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#0C3F30]" />
+                  <ArrowRight className="h-4 w-4 text-[#5A625E] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#0C3F30]" />
                 </CardContent>
               </Card>
             </Link>
@@ -164,7 +164,7 @@ export default async function AdminDashboardPage() {
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {data.recentLogs.length === 0 ? (
-            <p className="px-6 py-4 text-sm text-[#6B7570]">{t("common.noData")}</p>
+            <p className="px-6 py-4 text-sm text-[#5A625E]">{t("common.noData")}</p>
           ) : (
             <Table>
               <TableHeader>
@@ -179,7 +179,7 @@ export default async function AdminDashboardPage() {
               <TableBody>
                 {data.recentLogs.map((log) => (
                   <TableRow key={log.id}>
-                    <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                    <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                       {formatDateTime(log.createdAt, locale)}
                     </TableCell>
                     <TableCell className="text-sm font-medium">{log.actorName}</TableCell>
@@ -188,10 +188,24 @@ export default async function AdminDashboardPage() {
                         {log.action}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-[#6B7570] font-mono">
-                      {log.targetType ? `${log.targetType}:${log.targetId?.slice(0, 8) ?? ""}` : "—"}
+                    <TableCell className="text-xs text-[#5A625E]">
+                      {log.targetType ? (
+                        <span className="inline-flex max-w-[180px] items-center gap-1.5">
+                          <Badge variant="muted" className="font-mono shrink-0">
+                            {log.targetType}
+                          </Badge>
+                          <span
+                            className="truncate font-mono"
+                            title={log.targetId ?? ""}
+                          >
+                            {log.targetId?.slice(0, 8) ?? ""}
+                          </span>
+                        </span>
+                      ) : (
+                        "—"
+                      )}
                     </TableCell>
-                    <TableCell className="text-xs font-mono text-[#6B7570] tabular-nums">
+                    <TableCell className="text-xs font-mono text-[#5A625E] tabular-nums whitespace-nowrap">
                       {log.ip ?? "—"}
                     </TableCell>
                   </TableRow>

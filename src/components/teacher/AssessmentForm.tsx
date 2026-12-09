@@ -225,7 +225,7 @@ export function AssessmentForm({
       <CardHeader className="flex flex-row items-center justify-between gap-4 border-b border-[#E4E2DA] pb-4">
         <div>
           <CardTitle>{t("teacher.scoreBreakdown")}</CardTitle>
-          <p className="text-xs text-[#6B7570] mt-1">
+          <p className="text-xs text-[#5A625E] mt-1">
             {module === "writing"
               ? `Task 2 weight: ${scoringConfig.writingTask2Weight}x`
               : "Equal weight across 4 Speaking criteria"}

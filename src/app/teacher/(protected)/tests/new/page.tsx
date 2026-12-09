@@ -25,7 +25,7 @@ export default async function TeacherNewTestPage() {
       <div>
         <Link
           href="/teacher/tests"
-          className="inline-flex items-center gap-1 text-xs font-medium text-[#6B7570] hover:text-[#0C3F30] mb-1"
+          className="inline-flex items-center gap-1 text-xs font-medium text-[#5A625E] hover:text-[#0C3F30] mb-1"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> {t("nav.tests")}
         </Link>

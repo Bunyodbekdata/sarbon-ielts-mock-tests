@@ -75,7 +75,7 @@ export default async function StudentTestsPage({
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#1F2A26]">{t("nav.myTests")}</h1>
-        <p className="text-sm text-[#6B7570] mt-1">{t("student.assignedTests")}</p>
+        <p className="text-sm text-[#5A625E] mt-1">{t("student.assignedTests")}</p>
       </div>
 
       {/* Module Filter Pills */}
@@ -103,7 +103,7 @@ export default async function StudentTestsPage({
 
       {assignments.length === 0 ? (
         <Card>
-          <CardContent className="p-8 text-center text-sm text-[#6B7570]">
+          <CardContent className="p-8 text-center text-sm text-[#5A625E]">
             {t("student.noAssignedTests")}
           </CardContent>
         </Card>
@@ -157,9 +157,9 @@ export default async function StudentTestsPage({
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {item.test.description && (
-                    <p className="text-xs text-[#6B7570]">{item.test.description}</p>
+                    <p className="text-xs text-[#5A625E]">{item.test.description}</p>
                   )}
-                  <div className="space-y-1.5 text-xs text-[#6B7570]">
+                  <div className="space-y-1.5 text-xs text-[#5A625E]">
                     <div className="flex items-center gap-2">
                       <Clock className="h-3.5 w-3.5 shrink-0" />
                       <span>

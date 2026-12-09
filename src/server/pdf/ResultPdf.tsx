@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#F5F4EF",
   },
   metaCol: { width: "50%", marginBottom: 6 },
-  label: { fontSize: 8, color: "#6B7570", textTransform: "uppercase" },
+  label: { fontSize: 8, color: "#5A625E", textTransform: "uppercase" },
   val: { fontSize: 10, fontWeight: "bold", marginTop: 1 },
   scoresRow: {
     flexDirection: "row",
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     padding: 10,
     alignItems: "center",
   },
-  scoreLabel: { fontSize: 8, color: "#6B7570", textTransform: "uppercase" },
+  scoreLabel: { fontSize: 8, color: "#5A625E", textTransform: "uppercase" },
   scoreNum: { fontSize: 18, fontWeight: "bold", color: "#0C3F30", marginTop: 4 },
   scoreTextSmall: {
     fontSize: 10,
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     borderTopColor: "#E4E2DA",
     paddingTop: 8,
     fontSize: 8,
-    color: "#6B7570",
+    color: "#5A625E",
     textAlign: "center",
   },
 });

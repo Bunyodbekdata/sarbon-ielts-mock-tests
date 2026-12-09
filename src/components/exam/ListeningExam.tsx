@@ -312,6 +312,9 @@ export function ListeningExam({
       saveStatus={saveStatus}
       submitting={submitting}
       lockViewport
+      answeredCount={answeredCount}
+      totalQuestions={allQuestions.length}
+      flaggedCount={Object.values(flagged).filter(Boolean).length}
       onSubmit={() => void handleSubmit(false)}
       onAutoExpire={() => void handleSubmit(true)}
       bottomBar={
@@ -334,7 +337,7 @@ export function ListeningExam({
                 </button>
               ))}
             </div>
-            <span className="text-xs font-medium text-[#6B7570] tabular-nums whitespace-nowrap shrink-0">
+            <span className="text-xs font-medium text-[#5A625E] tabular-nums whitespace-nowrap shrink-0">
               {t("answeredProgress", {
                 answered: answeredCount,
                 total: allQuestions.length,
@@ -458,7 +461,7 @@ export function ListeningExam({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-[#6B7570] shrink-0">
+        <div className="flex items-center gap-2 text-xs text-[#5A625E] shrink-0">
           <Volume2 className="h-4 w-4 shrink-0 text-[#0C3F30]" />
           <span>{t("volume")}</span>
           <input
@@ -505,7 +508,7 @@ export function ListeningExam({
                 ? t("resumeAudioPrompt")
                 : initialState.test.title}
             </h2>
-            <p className="text-sm text-[#6B7570]">{t("listeningWarning")}</p>
+            <p className="text-sm text-[#5A625E]">{t("listeningWarning")}</p>
             <Button
               variant="primary"
               size="lg"

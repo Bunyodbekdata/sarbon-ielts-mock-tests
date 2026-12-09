@@ -79,7 +79,7 @@ export default async function TeacherDashboardPage() {
           <h1 className="text-2xl font-bold text-[#1F2A26] tracking-tight">
             {t("nav.dashboard")} — {user.fullName}
           </h1>
-          <p className="text-sm text-[#6B7570] mt-0.5 font-mono">{user.loginId}</p>
+          <p className="text-sm text-[#5A625E] mt-0.5 font-mono">{user.loginId}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
@@ -104,7 +104,7 @@ export default async function TeacherDashboardPage() {
           return (
             <Card key={kpi.label}>
               <CardHeader className="pb-2 flex flex-row items-start justify-between gap-3">
-                <CardTitle className="text-xs font-semibold text-[#6B7570] uppercase tracking-wider leading-snug">
+                <CardTitle className="text-xs font-semibold text-[#5A625E] uppercase tracking-wider leading-snug">
                   {kpi.label}
                 </CardTitle>
                 <div
@@ -141,7 +141,7 @@ export default async function TeacherDashboardPage() {
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {data.pendingQueue.length === 0 ? (
-            <p className="px-6 py-4 text-sm text-[#6B7570]">
+            <p className="px-6 py-4 text-sm text-[#5A625E]">
               {t("teacher.noPendingSubmissions")}
             </p>
           ) : (
@@ -166,11 +166,11 @@ export default async function TeacherDashboardPage() {
                       >
                         {item.studentName}
                       </Link>
-                      <div className="text-xs text-[#6B7570] font-mono">
+                      <div className="text-xs text-[#5A625E] font-mono">
                         {item.studentLoginId}
                       </div>
                     </TableCell>
-                    <TableCell className="text-xs text-[#6B7570]">
+                    <TableCell className="text-xs text-[#5A625E]">
                       {item.groupNames.join(", ") || "—"}
                     </TableCell>
                     <TableCell>
@@ -179,7 +179,7 @@ export default async function TeacherDashboardPage() {
                         {t(`modules.${item.module}`)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                    <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                       {formatDateTime(item.submittedAt, locale)}
                     </TableCell>
                     <TableCell>
@@ -198,7 +198,7 @@ export default async function TeacherDashboardPage() {
                         {item.pdfFileId && (
                           <a
                             href={`/api/files/${item.pdfFileId}?download=1`}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-[#6B7570] hover:text-[#0C3F30]"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#5A625E] hover:text-[#0C3F30]"
                           >
                             <Download className="h-3.5 w-3.5" />
                             PDF
@@ -235,7 +235,7 @@ export default async function TeacherDashboardPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             {data.groups.length === 0 ? (
-              <p className="text-sm text-[#6B7570]">{t("common.noData")}</p>
+              <p className="text-sm text-[#5A625E]">{t("common.noData")}</p>
             ) : (
               data.groups.map((grp) => (
                 <Link
@@ -251,7 +251,7 @@ export default async function TeacherDashboardPage() {
                       <div className="font-semibold text-sm text-[#1F2A26] truncate">
                         {grp.name}
                       </div>
-                      <div className="text-xs text-[#6B7570] truncate">
+                      <div className="text-xs text-[#5A625E] truncate">
                         {grp.level} •{" "}
                         {t("teacher.studentsInline", { count: grp.studentCount })}
                       </div>
@@ -261,7 +261,7 @@ export default async function TeacherDashboardPage() {
                     <div className="text-lg font-bold text-[#0C3F30] tabular-nums">
                       {formatBand(grp.averageBand)}
                     </div>
-                    <div className="text-[11px] text-[#6B7570]">
+                    <div className="text-[11px] text-[#5A625E]">
                       {t("teacher.overallAverage")}
                     </div>
                   </div>
@@ -283,7 +283,7 @@ export default async function TeacherDashboardPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             {data.needsSupport.length === 0 ? (
-              <p className="text-sm text-[#6B7570]">{t("common.noData")}</p>
+              <p className="text-sm text-[#5A625E]">{t("common.noData")}</p>
             ) : (
               data.needsSupport.map((s) => (
                 <Link
@@ -299,7 +299,7 @@ export default async function TeacherDashboardPage() {
                       <div className="font-semibold text-sm text-[#1F2A26] truncate">
                         {s.fullName}
                       </div>
-                      <div className="text-xs text-[#6B7570] truncate tabular-nums">
+                      <div className="text-xs text-[#5A625E] truncate tabular-nums">
                         {s.groupName} •{" "}
                         {t("teacher.targetShort", {
                           band: s.targetBand.toFixed(1),

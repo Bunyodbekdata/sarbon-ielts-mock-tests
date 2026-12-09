@@ -206,7 +206,7 @@ export function QuestionGroupRenderer({
                     "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs cursor-pointer",
                     flagged[q.id]
                       ? "border-[#C8A64B] bg-[#FBF3DC] text-[#7D6117] font-semibold"
-                      : "border-[#E4E2DA] bg-white text-[#6B7570]"
+                      : "border-[#E4E2DA] bg-white text-[#5A625E]"
                   )}
                 >
                   <Flag className="h-3 w-3" /> Q{q.number}
@@ -243,7 +243,7 @@ export function QuestionGroupRenderer({
                     "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs cursor-pointer scroll-mt-24",
                     flagged[q.id]
                       ? "border-[#C8A64B] bg-[#FBF3DC] text-[#7D6117] font-semibold"
-                      : "border-[#E4E2DA] bg-white text-[#6B7570] hover:bg-[#F5F4EF]"
+                      : "border-[#E4E2DA] bg-white text-[#5A625E] hover:bg-[#F5F4EF]"
                   )}
                 >
                   <Flag className="h-3 w-3" /> Q{q.number}
@@ -354,7 +354,7 @@ export function QuestionGroupRenderer({
                         "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs shrink-0 cursor-pointer",
                         isFlagged
                           ? "border-[#C8A64B] bg-[#FBF3DC] text-[#7D6117] font-semibold"
-                          : "border-[#E4E2DA] text-[#6B7570] hover:bg-[#F5F4EF]"
+                          : "border-[#E4E2DA] text-[#5A625E] hover:bg-[#F5F4EF]"
                       )}
                     >
                       <Flag className="h-3 w-3" />

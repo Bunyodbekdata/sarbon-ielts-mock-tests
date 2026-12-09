@@ -21,6 +21,9 @@ interface ExamShellProps {
   onAutoExpire: () => void;
   submitDisabled?: boolean;
   lockViewport?: boolean;
+  answeredCount?: number;
+  totalQuestions?: number;
+  flaggedCount?: number;
   children: React.ReactNode;
   bottomBar?: React.ReactNode;
 }
@@ -49,6 +52,9 @@ export function ExamShell({
   onAutoExpire,
   submitDisabled,
   lockViewport = false,
+  answeredCount,
+  totalQuestions,
+  flaggedCount = 0,
   children,
   bottomBar,
 }: ExamShellProps) {
@@ -233,15 +239,54 @@ export function ExamShell({
 
       {/* Confirm Submit Modal */}
       {confirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md sarbon-card p-6 space-y-4">
-            <h2 className="text-lg font-bold text-[#1F2A26]">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !submitting) setConfirmOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="exam-submit-title"
+            aria-describedby="exam-submit-desc"
+            className="w-full max-w-md sarbon-card p-6 space-y-4"
+          >
+            <h2
+              id="exam-submit-title"
+              className="text-lg font-bold text-[#1F2A26]"
+            >
               {t("confirmSubmitTitle")}
             </h2>
-            <p className="text-sm text-[#6B7570]">{t("confirmSubmitBody")}</p>
+            <p id="exam-submit-desc" className="text-sm text-[#5A625E]">
+              {t("confirmSubmitBody")}
+            </p>
+
+            {typeof answeredCount === "number" &&
+              typeof totalQuestions === "number" &&
+              answeredCount < totalQuestions && (
+                <div className="rounded-xl border border-[#FCD34D] bg-[#FEF3C7] px-4 py-3 text-sm text-[#92400E]">
+                  <div className="flex items-start gap-2 font-semibold">
+                    <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+                    <span>
+                      {t("confirmSubmitUnanswered", {
+                        count: totalQuestions - answeredCount,
+                        total: totalQuestions,
+                      })}
+                    </span>
+                  </div>
+                  {flaggedCount > 0 && (
+                    <p className="mt-1.5 pl-6 text-xs">
+                      {t("confirmSubmitFlagged", { count: flaggedCount })}
+                    </p>
+                  )}
+                </div>
+              )}
+
             <div className="flex items-center justify-end gap-2 pt-2">
               <Button
                 variant="outline"
+                autoFocus
                 onClick={() => setConfirmOpen(false)}
                 disabled={submitting}
               >

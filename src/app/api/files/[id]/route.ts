@@ -6,6 +6,7 @@ import { db } from "@/server/db";
 import { files } from "@/server/db/schema";
 import { parseHttpRange } from "@/server/http";
 import { getStorage } from "@/server/storage";
+import { safeResponseMime } from "@/server/storage/media";
 
 export async function GET(
   request: Request,
@@ -34,11 +35,17 @@ export async function GET(
   try {
     const result = await storage.getStream(file.storageKey, parsedRange);
     const headers = new Headers();
-    headers.set("Content-Type", file.mime || result.contentType || "application/octet-stream");
+    // Never echo a client-supplied content type verbatim: only well-known media
+    // types are served inline, everything else becomes a binary download.
+    const mime = safeResponseMime(file.mime || result.contentType);
+    const url = new URL(request.url);
+    const forceDownload =
+      url.searchParams.get("download") === "1" ||
+      mime === "application/octet-stream";
+    headers.set("Content-Type", mime);
+    headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Cache-Control", "private, no-store");
     headers.set("Accept-Ranges", "bytes");
-    const url = new URL(request.url);
-    const forceDownload = url.searchParams.get("download") === "1";
     const safeName = (file.originalName || "file")
       .replace(/[\r\n]/g, "")
       .trim() || "file";

@@ -665,7 +665,11 @@ export async function finalizeExpiredForStudent(
       )
     );
   for (const row of expired) {
-    await finalizeIfExpired(row.id, now, dbInstance);
+    try {
+      await finalizeIfExpired(row.id, now, dbInstance);
+    } catch (err) {
+      console.error("[exam] failed to finalize expired attempt", row.id, err);
+    }
   }
 }
 
@@ -682,10 +686,17 @@ export async function finalizeAllExpired(
         lte(examAttempts.expiresAt, now)
       )
     );
+  let processed = 0;
   for (const row of expired) {
-    await finalizeIfExpired(row.id, now, dbInstance);
+    try {
+      await finalizeIfExpired(row.id, now, dbInstance);
+      processed += 1;
+    } catch (err) {
+      // One broken attempt must not abort the whole sweep.
+      console.error("[exam] failed to finalize expired attempt", row.id, err);
+    }
   }
-  return expired.length;
+  return processed;
 }
 
 export async function serializeExamState(
@@ -1251,6 +1262,35 @@ export async function submitAttemptCore(
     return { ok: false, error: "Forbidden", statusCode: 403 };
   }
   if (attempt.status !== "in_progress") {
+    // Grading runs after the status compare-and-set, so a failure there (PDF
+    // render, transient DB error) leaves a submitted attempt without a score.
+    // Repair that on the next submit call instead of returning a dead attempt.
+    if (
+      attempt.rawScore === null &&
+      (attempt.status === "submitted" || attempt.status === "auto_submitted")
+    ) {
+      const retryTest = await dbInstance
+        .select()
+        .from(tests)
+        .where(eq(tests.id, attempt.testId))
+        .get();
+      if (
+        retryTest &&
+        (retryTest.module === "listening" || retryTest.module === "reading")
+      ) {
+        await gradeObjectiveAttempt(attempt.id, retryTest, now, dbInstance).catch(
+          (err) => {
+            console.error("[exam] regrade failed", attempt.id, err);
+          }
+        );
+        const repaired = await dbInstance
+          .select()
+          .from(examAttempts)
+          .where(eq(examAttempts.id, attempt.id))
+          .get();
+        return { ok: true, attempt: repaired ?? attempt, alreadySubmitted: true };
+      }
+    }
     return { ok: true, attempt, alreadySubmitted: true };
   }
 
@@ -1296,29 +1336,35 @@ export async function submitAttemptCore(
     return { ok: true, attempt: existing!, alreadySubmitted: true };
   }
 
-  if (test.module === "listening" || test.module === "reading") {
-    await gradeObjectiveAttempt(attempt.id, test, now, dbInstance);
-  } else if (test.module === "writing") {
-    await finalizeWritingAttempt(
-      attempt.id,
-      attempt.studentId,
-      test,
-      now,
-      Boolean(opts.skipPdfGeneration),
-      dbInstance
-    );
-  } else if (test.module === "speaking") {
-    await finalizeSpeakingAttempt(
-      attempt.id,
-      attempt.studentId,
-      test,
-      now,
-      dbInstance
-    );
-  }
+  try {
+    if (test.module === "listening" || test.module === "reading") {
+      await gradeObjectiveAttempt(attempt.id, test, now, dbInstance);
+    } else if (test.module === "writing") {
+      await finalizeWritingAttempt(
+        attempt.id,
+        attempt.studentId,
+        test,
+        now,
+        Boolean(opts.skipPdfGeneration),
+        dbInstance
+      );
+    } else if (test.module === "speaking") {
+      await finalizeSpeakingAttempt(
+        attempt.id,
+        attempt.studentId,
+        test,
+        now,
+        dbInstance
+      );
+    }
 
-  if (attempt.parentAttemptId) {
-    await recomputeFullMockParent(attempt.parentAttemptId, now, dbInstance);
+    if (attempt.parentAttemptId) {
+      await recomputeFullMockParent(attempt.parentAttemptId, now, dbInstance);
+    }
+  } catch (err) {
+    // The submission itself is committed; never fail the request because a
+    // downstream grading/PDF step threw. The attempt can be re-graded later.
+    console.error("[exam] post-submit processing failed", attempt.id, err);
   }
 
   const finalRow = await dbInstance

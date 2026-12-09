@@ -116,7 +116,7 @@ export function FeedbackManager({
         </CardHeader>
         <CardContent>
           {recentAttempts.length === 0 ? (
-            <p className="text-sm text-[#6B7570]">{t("common.noData")}</p>
+            <p className="text-sm text-[#5A625E]">{t("common.noData")}</p>
           ) : (
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
@@ -170,7 +170,7 @@ export function FeedbackManager({
         </CardHeader>
         <CardContent className="space-y-3">
           {feedbackList.length === 0 ? (
-            <p className="text-sm text-[#6B7570]">{t("common.noData")}</p>
+            <p className="text-sm text-[#5A625E]">{t("common.noData")}</p>
           ) : (
             feedbackList.map((fb) => (
               <div
@@ -182,23 +182,23 @@ export function FeedbackManager({
                     <span className="font-semibold text-sm text-[#1F2A26]">
                       {fb.studentName}
                     </span>
-                    <span className="text-xs text-[#6B7570]" aria-hidden="true">
+                    <span className="text-xs text-[#5A625E]" aria-hidden="true">
                       ·
                     </span>
-                    <span className="text-xs text-[#6B7570] font-mono">
+                    <span className="text-xs text-[#5A625E] font-mono">
                       {fb.studentLoginId}
                     </span>
-                    <span className="text-xs text-[#6B7570]" aria-hidden="true">
+                    <span className="text-xs text-[#5A625E]" aria-hidden="true">
                       •
                     </span>
-                    <span className="text-xs text-[#6B7570]">{fb.testTitle}</span>
+                    <span className="text-xs text-[#5A625E]">{fb.testTitle}</span>
                     <Badge variant="muted">{t(`modules.${fb.module}`)}</Badge>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Badge variant={fb.published ? "sage" : "muted"}>
                       {fb.published ? t("teacher.published") : t("teacher.draft")}
                     </Badge>
-                    <span className="text-xs text-[#6B7570] tabular-nums whitespace-nowrap">
+                    <span className="text-xs text-[#5A625E] tabular-nums whitespace-nowrap">
                       {formatDate(fb.updatedAt, locale)}
                     </span>
                   </div>

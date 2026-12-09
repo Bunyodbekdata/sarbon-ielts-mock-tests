@@ -66,18 +66,18 @@ export default async function StudentAssignmentDetailPage({
         </CardHeader>
         <CardContent className="space-y-5">
           {item.test.description && (
-            <p className="text-sm text-[#6B7570]">{item.test.description}</p>
+            <p className="text-sm text-[#5A625E]">{item.test.description}</p>
           )}
 
           <div className="grid grid-cols-2 gap-4 rounded-xl bg-[#F5F4EF] p-4 text-sm">
             <div>
-              <div className="text-xs text-[#6B7570]">{t("student.duration")}</div>
+              <div className="text-xs text-[#5A625E]">{t("student.duration")}</div>
               <div className="font-semibold text-[#1F2A26] tabular-nums">
                 {durationMin} {t("common.minutes")}
               </div>
             </div>
             <div>
-              <div className="text-xs text-[#6B7570]">{t("common.status")}</div>
+              <div className="text-xs text-[#5A625E]">{t("common.status")}</div>
               <div className="font-semibold text-[#1F2A26]">
                 {isInProgress
                   ? t("status.in_progress")
@@ -89,20 +89,20 @@ export default async function StudentAssignmentDetailPage({
               </div>
             </div>
             <div>
-              <div className="text-xs text-[#6B7570]">{t("student.opensAt")}</div>
+              <div className="text-xs text-[#5A625E]">{t("student.opensAt")}</div>
               <div className="font-medium">
                 {formatDateTime(item.assignment.opensAt, locale)}
               </div>
             </div>
             <div>
-              <div className="text-xs text-[#6B7570]">{t("student.closesAt")}</div>
+              <div className="text-xs text-[#5A625E]">{t("student.closesAt")}</div>
               <div className="font-medium">
                 {formatDateTime(item.assignment.closesAt, locale)}
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E4E2DA] p-4 text-xs text-[#6B7570] space-y-1.5">
+          <div className="rounded-xl border border-[#E4E2DA] p-4 text-xs text-[#5A625E] space-y-1.5">
             {item.test.module === "listening" && (
               <p className="font-medium text-[#1F2A26]">
                 {t("exam.listeningWarning")}

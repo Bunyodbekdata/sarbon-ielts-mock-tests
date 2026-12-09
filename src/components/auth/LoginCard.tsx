@@ -145,7 +145,7 @@ export function LoginCard({ portal, activateHref }: LoginCardProps) {
             <h2 className="text-xl sm:text-2xl font-bold text-[#1F2A26] tracking-tight">
               {t(titleKey)}
             </h2>
-            <p className="mt-1.5 text-sm text-[#6B7570]">{t(descKey)}</p>
+            <p className="mt-1.5 text-sm text-[#5A625E]">{t(descKey)}</p>
           </div>
 
           {error && (
@@ -161,7 +161,7 @@ export function LoginCard({ portal, activateHref }: LoginCardProps) {
             <div>
               <Label htmlFor="loginId">{t("auth.loginIdLabel")}</Label>
               <div className="relative">
-                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7570]" />
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5A625E]" />
                 <Input
                   id="loginId"
                   name="loginId"
@@ -178,7 +178,7 @@ export function LoginCard({ portal, activateHref }: LoginCardProps) {
             <div>
               <Label htmlFor="password">{t("auth.passwordLabel")}</Label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7570]" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5A625E]" />
                 <Input
                   id="password"
                   name="password"
@@ -206,7 +206,7 @@ export function LoginCard({ portal, activateHref }: LoginCardProps) {
           </form>
 
           {activateHref && (
-            <div className="mt-6 pt-5 border-t border-[#E4E2DA] text-center text-sm text-[#6B7570]">
+            <div className="mt-6 pt-5 border-t border-[#E4E2DA] text-center text-sm text-[#5A625E]">
               <span>{t("auth.activatePrompt")}</span>
               <Link
                 href={activateHref}
@@ -217,7 +217,7 @@ export function LoginCard({ portal, activateHref }: LoginCardProps) {
             </div>
           )}
         </div>
-        <p className="lg:hidden mt-5 text-center text-xs text-[#6B7570]">
+        <p className="lg:hidden mt-5 text-center text-xs text-[#5A625E]">
           {t("brand.copyright")}
         </p>
       </main>

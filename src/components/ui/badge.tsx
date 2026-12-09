@@ -11,7 +11,7 @@ const variants: Record<NonNullable<BadgeProps["variant"]>, string> = {
   gold: "bg-[#FBF3DC] text-[#7D6117] border-[#E8D59C]",
   warning: "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]",
   danger: "bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]",
-  muted: "bg-[#F5F4EF] text-[#6B7570] border-[#E4E2DA]",
+  muted: "bg-[#F5F4EF] text-[#5A625E] border-[#E4E2DA]",
 };
 
 export function Badge({

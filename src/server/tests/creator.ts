@@ -1,6 +1,6 @@
 import "server-only";
 import crypto from "node:crypto";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, and } from "drizzle-orm";
 import { z } from "zod";
 import { db, type DB } from "@/server/db";
 import {
@@ -482,7 +482,12 @@ export async function createTestFromPayload(
       };
     }
     const compTests = await dbInstance
-      .select({ id: tests.id, module: tests.module, status: tests.status })
+      .select({
+        id: tests.id,
+        module: tests.module,
+        status: tests.status,
+        createdBy: tests.createdBy,
+      })
       .from(tests)
       .where(
         inArray(
@@ -492,6 +497,18 @@ export async function createTestFromPayload(
       );
     if (compTests.length !== comps.length) {
       return { ok: false, error: "Invalid component test selection.", statusCode: 400 };
+    }
+    // A component must be published, or belong to the person composing the mock.
+    // Otherwise a teacher could embed (and expose) another teacher's draft.
+    const unusable = compTests.filter(
+      (c) => c.status !== "published" && c.createdBy !== actor.id
+    );
+    if (unusable.length > 0) {
+      return {
+        ok: false,
+        error: "Only published tests (or your own drafts) can be used as full mock components.",
+        statusCode: 403,
+      };
     }
     const compMap = new Map(compTests.map((c) => [c.id, c]));
     const expectedModules =
@@ -712,10 +729,33 @@ export async function createTestFromPayload(
   }
 
   if (linkedFileIds.size > 0) {
+    // Only files owned by the actor may be attached; this prevents rebinding an
+    // existing (possibly someone else's) asset to a new test.
+    const ownedFiles = await dbInstance
+      .select({ id: files.id })
+      .from(files)
+      .where(
+        and(
+          inArray(files.id, Array.from(linkedFileIds)),
+          eq(files.ownerUserId, actor.id)
+        )
+      );
+    if (ownedFiles.length !== linkedFileIds.size) {
+      return {
+        ok: false,
+        error: "You can only attach files that you uploaded yourself.",
+        statusCode: 403,
+      };
+    }
     await dbInstance
       .update(files)
       .set({ testId })
-      .where(inArray(files.id, Array.from(linkedFileIds)));
+      .where(
+        inArray(
+          files.id,
+          ownedFiles.map((f) => f.id)
+        )
+      );
   }
 
   await logActivity(

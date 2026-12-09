@@ -29,7 +29,7 @@ export default async function StudentResultsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#1F2A26]">{t("nav.results")}</h1>
-        <p className="text-sm text-[#6B7570] mt-1">
+        <p className="text-sm text-[#5A625E] mt-1">
           {t("student.resultsHistory")}
         </p>
       </div>
@@ -40,7 +40,7 @@ export default async function StudentResultsPage() {
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {results.length === 0 ? (
-            <p className="px-6 py-6 text-sm text-[#6B7570]">
+            <p className="px-6 py-6 text-sm text-[#5A625E]">
               {t("student.noExamsYet")}
             </p>
           ) : (
@@ -54,7 +54,7 @@ export default async function StudentResultsPage() {
                         <div className="font-semibold text-sm text-[#1F2A26] leading-snug">
                           {row.testTitle}
                         </div>
-                        <div className="text-xs text-[#6B7570] mt-0.5 tabular-nums">
+                        <div className="text-xs text-[#5A625E] mt-0.5 tabular-nums">
                           {formatDate(row.dateMs, locale)}
                         </div>
                       </div>
@@ -71,21 +71,21 @@ export default async function StudentResultsPage() {
 
                     <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
                       <span className="inline-flex items-center gap-1 rounded-lg border border-[#E4E2DA] bg-[#F5F4EF] px-2 py-1 text-[#1F2A26]">
-                        <span className="font-semibold text-[#6B7570]">L</span>
+                        <span className="font-semibold text-[#5A625E]">L</span>
                         {formatBand(row.listeningBand)}
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-lg border border-[#E4E2DA] bg-[#F5F4EF] px-2 py-1 text-[#1F2A26]">
-                        <span className="font-semibold text-[#6B7570]">R</span>
+                        <span className="font-semibold text-[#5A625E]">R</span>
                         {formatBand(row.readingBand)}
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-lg border border-[#E4E2DA] bg-[#F5F4EF] px-2 py-1 text-[#1F2A26]">
-                        <span className="font-semibold text-[#6B7570]">W</span>
+                        <span className="font-semibold text-[#5A625E]">W</span>
                         {row.waitingModules.includes("writing")
                           ? t("common.pending")
                           : formatBand(row.writingBand)}
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-lg border border-[#E4E2DA] bg-[#F5F4EF] px-2 py-1 text-[#1F2A26]">
-                        <span className="font-semibold text-[#6B7570]">S</span>
+                        <span className="font-semibold text-[#5A625E]">S</span>
                         {row.waitingModules.includes("speaking")
                           ? t("common.pending")
                           : formatBand(row.speakingBand)}
@@ -137,7 +137,7 @@ export default async function StudentResultsPage() {
                   <TableBody>
                     {results.map((row) => (
                       <TableRow key={row.attemptId}>
-                        <TableCell className="whitespace-nowrap text-xs text-[#6B7570] tabular-nums">
+                        <TableCell className="whitespace-nowrap text-xs text-[#5A625E] tabular-nums">
                           {formatDate(row.dateMs, locale)}
                         </TableCell>
                         <TableCell className="font-medium">{row.testTitle}</TableCell>

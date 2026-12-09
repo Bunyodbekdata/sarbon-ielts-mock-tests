@@ -25,10 +25,17 @@ export function CardHeader({
 
 export function CardTitle({
   className,
+  as: Tag = "h2",
   ...props
-}: React.HTMLAttributes<HTMLHeadingElement>) {
+}: React.HTMLAttributes<HTMLHeadingElement> & {
+  /**
+   * Heading level. Defaults to h2 so the document outline goes h1 (page title)
+   * → h2 (card title) instead of skipping straight to h3.
+   */
+  as?: "h2" | "h3" | "h4";
+}) {
   return (
-    <h3
+    <Tag
       className={cn("text-base font-semibold text-[#1F2A26] tracking-tight", className)}
       {...props}
     />
@@ -39,7 +46,7 @@ export function CardDescription({
   className,
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn("text-sm text-[#6B7570] mt-1", className)} {...props} />;
+  return <p className={cn("text-sm text-[#5A625E] mt-1", className)} {...props} />;
 }
 
 export function CardContent({

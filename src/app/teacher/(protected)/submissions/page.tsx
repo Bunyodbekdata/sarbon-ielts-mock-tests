@@ -98,7 +98,7 @@ export default async function TeacherSubmissionsPage({
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {rows.length === 0 ? (
-            <p className="px-6 py-6 text-sm text-[#6B7570] text-center">
+            <p className="px-6 py-6 text-sm text-[#5A625E] text-center">
               {t("common.noData")}
             </p>
           ) : (
@@ -124,11 +124,11 @@ export default async function TeacherSubmissionsPage({
                       >
                         {row.studentName}
                       </Link>
-                      <div className="text-xs text-[#6B7570] font-mono">
+                      <div className="text-xs text-[#5A625E] font-mono">
                         {row.studentLoginId}
                       </div>
                     </TableCell>
-                    <TableCell className="text-xs text-[#6B7570]">
+                    <TableCell className="text-xs text-[#5A625E]">
                       {row.groupNames.join(", ") || "—"}
                     </TableCell>
                     <TableCell>
@@ -140,12 +140,12 @@ export default async function TeacherSubmissionsPage({
                     <TableCell className="font-bold text-[#0C3F30] tabular-nums whitespace-nowrap">
                       {row.bandScore !== null ? formatBand(row.bandScore) : "—"}
                       {row.rawScore !== null && (
-                        <span className="ml-1 text-xs font-normal text-[#6B7570]">
+                        <span className="ml-1 text-xs font-normal text-[#5A625E]">
                           ({row.rawScore}/40)
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                    <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                       {formatDateTime(row.submittedAt, locale)}
                     </TableCell>
                     <TableCell>
@@ -160,7 +160,7 @@ export default async function TeacherSubmissionsPage({
                         {row.pdfFileId && (
                           <a
                             href={`/api/files/${row.pdfFileId}?download=1`}
-                            className="inline-flex items-center gap-1 text-xs text-[#6B7570] hover:text-[#0C3F30]"
+                            className="inline-flex items-center gap-1 text-xs text-[#5A625E] hover:text-[#0C3F30]"
                           >
                             <Download className="h-3.5 w-3.5" />
                             PDF

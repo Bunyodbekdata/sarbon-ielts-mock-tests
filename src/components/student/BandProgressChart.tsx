@@ -36,13 +36,13 @@ export function BandProgressChart({ data }: { data: BandProgressPoint[] }) {
           <XAxis
             dataKey="label"
             padding={{ left: 14, right: 14 }}
-            tick={{ fontSize: 12, fill: "#6B7570" }}
+            tick={{ fontSize: 12, fill: "#5A625E" }}
             stroke="#E4E2DA"
           />
           <YAxis
             domain={[0, 9]}
             ticks={[0, 3, 4, 5, 6, 7, 8, 9]}
-            tick={{ fontSize: 12, fill: "#6B7570" }}
+            tick={{ fontSize: 12, fill: "#5A625E" }}
             stroke="#E4E2DA"
           />
           <Tooltip
@@ -88,7 +88,7 @@ export function BandProgressChart({ data }: { data: BandProgressPoint[] }) {
             type="monotone"
             dataKey="writing"
             name={tModules("writing")}
-            stroke="#6B7570"
+            stroke="#5A625E"
             strokeWidth={1.8}
             dot={{ r: 3 }}
             connectNulls

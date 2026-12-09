@@ -174,6 +174,19 @@ async function main() {
     "cambridge-19-t1-full-mock",
   ];
 
+  const importedTestCount = await db
+    .select({ id: tests.id })
+    .from(tests)
+    .where(eq(tests.source, "cambridge_19"));
+  if (importedTestCount.length === 0) {
+    console.warn(
+      "\n⚠ No Cambridge 19 tests found in the database.\n" +
+        "  The demo users/groups were created, but no tests could be assigned.\n" +
+        "  Run `npm run import:cambridge19` first (the content package is not part\n" +
+        "  of the repository because it is licensed material), then re-run this script.\n"
+    );
+  }
+
   const opensAt = now - 7 * 86_400_000;
   const closesAt = now + 30 * 86_400_000;
 

@@ -74,7 +74,7 @@ export default async function AdminLogsPage({
             <TableBody>
               {data.activityLogs.map((l) => (
                 <TableRow key={l.id}>
-                  <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                  <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                     {formatDateTime(l.createdAt, locale)}
                   </TableCell>
                   <TableCell className="text-sm font-medium">{l.actorLabel}</TableCell>
@@ -83,10 +83,10 @@ export default async function AdminLogsPage({
                       {l.action}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-xs font-mono text-[#6B7570]">
+                  <TableCell className="text-xs font-mono text-[#5A625E]">
                     {l.targetType ? `${l.targetType}:${l.targetId?.slice(0, 8) ?? ""}` : "—"}
                   </TableCell>
-                  <TableCell className="text-xs font-mono text-[#6B7570] tabular-nums">
+                  <TableCell className="text-xs font-mono text-[#5A625E] tabular-nums">
                     {l.ip ?? "—"}
                   </TableCell>
                 </TableRow>
@@ -114,7 +114,7 @@ export default async function AdminLogsPage({
             <TableBody>
               {data.loginAttempts.map((la) => (
                 <TableRow key={la.id}>
-                  <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                  <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                     {formatDateTime(la.createdAt, locale)}
                   </TableCell>
                   <TableCell className="font-mono text-xs">{la.loginId}</TableCell>
@@ -126,7 +126,7 @@ export default async function AdminLogsPage({
                       {la.success ? "Success" : la.reason || "Failed"}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-xs font-mono text-[#6B7570] tabular-nums">
+                  <TableCell className="text-xs font-mono text-[#5A625E] tabular-nums">
                     {la.ip}
                   </TableCell>
                 </TableRow>

@@ -8,23 +8,12 @@ import { db } from "@/server/db";
 import { files, teacherProfiles } from "@/server/db/schema";
 import { verifyOrigin } from "@/server/http";
 import { getStorage } from "@/server/storage";
+import { resolveMediaMime } from "@/server/storage/media";
 
-const ALLOWED_AUDIO_MIMES = new Set([
-  "audio/mpeg",
-  "audio/mp3",
-  "audio/wav",
-  "audio/wave",
-  "audio/x-wav",
-  "audio/ogg",
-  "audio/mp4",
-  "audio/webm",
-]);
-
-const ALLOWED_IMAGE_MIMES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-]);
+const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const MAX_PDF_BYTES = 20 * 1024 * 1024;
+const MAX_ASSET_BYTES = MAX_AUDIO_BYTES;
 
 export async function POST(request: Request) {
   if (!verifyOrigin(request)) {
@@ -64,7 +53,6 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Invalid multipart form" }, { status: 400 });
   }
-
   const fileEntry = form.get("file");
   const kind = String(form.get("kind") ?? "");
   if (!(fileEntry instanceof File)) {
@@ -74,34 +62,56 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid asset kind" }, { status: 400 });
   }
 
-  const mime = (fileEntry.type || "").split(";")[0]?.trim().toLowerCase();
+  const declaredMime = (fileEntry.type || "").split(";")[0]?.trim().toLowerCase();
+  const declaredLength = Number.parseInt(
+    request.headers.get("content-length") || "",
+    10
+  );
+  if (!Number.isNaN(declaredLength) && declaredLength > MAX_ASSET_BYTES) {
+    return NextResponse.json({ error: "Asset exceeds upload limit" }, { status: 413 });
+  }
   const buf = Buffer.from(await fileEntry.arrayBuffer());
   if (buf.length === 0) {
     return NextResponse.json({ error: "Empty file" }, { status: 400 });
   }
 
+  // The declared MIME type is only advisory: the stored type is derived from the
+  // actual bytes so an upload cannot masquerade as audio/image and be served back
+  // inline as markup.
+  let mime = declaredMime;
   if (kind === "test_audio") {
-    if (buf.length > 50 * 1024 * 1024) {
+    if (buf.length > MAX_AUDIO_BYTES) {
       return NextResponse.json({ error: "Audio exceeds 50 MB limit" }, { status: 400 });
     }
-    if (!ALLOWED_AUDIO_MIMES.has(mime)) {
-      return NextResponse.json({ error: `Unsupported audio MIME: ${mime}` }, { status: 400 });
+    const resolved = resolveMediaMime(declaredMime, buf, "audio");
+    if (!resolved) {
+      return NextResponse.json(
+        { error: "Unsupported audio content (expected MP3, WAV, OGG, M4A or WebM)" },
+        { status: 400 }
+      );
     }
+    mime = resolved;
   } else if (kind === "test_image") {
-    if (buf.length > 10 * 1024 * 1024) {
+    if (buf.length > MAX_IMAGE_BYTES) {
       return NextResponse.json({ error: "Image exceeds 10 MB limit" }, { status: 400 });
     }
-    if (!ALLOWED_IMAGE_MIMES.has(mime)) {
-      return NextResponse.json({ error: `Unsupported image MIME: ${mime}` }, { status: 400 });
+    const resolved = resolveMediaMime(declaredMime, buf, "image");
+    if (!resolved) {
+      return NextResponse.json(
+        { error: "Unsupported image content (expected PNG, JPEG or WebP)" },
+        { status: 400 }
+      );
     }
+    mime = resolved;
   } else if (kind === "test_pdf") {
-    if (buf.length > 20 * 1024 * 1024) {
+    if (buf.length > MAX_PDF_BYTES) {
       return NextResponse.json({ error: "PDF exceeds 20 MB limit" }, { status: 400 });
     }
-    const isPdfMagic = buf.subarray(0, 5).toString("ascii") === "%PDF-";
-    if (!isPdfMagic) {
+    const resolved = resolveMediaMime(declaredMime, buf, "pdf");
+    if (!resolved) {
       return NextResponse.json({ error: "Invalid PDF file" }, { status: 400 });
     }
+    mime = resolved;
   }
 
   let durationMs: number | null = null;

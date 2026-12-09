@@ -55,7 +55,7 @@ export default async function TeacherTestsPage() {
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {testsList.length === 0 ? (
-            <p className="px-6 py-4 text-sm text-[#6B7570]">{t("common.noData")}</p>
+            <p className="px-6 py-4 text-sm text-[#5A625E]">{t("common.noData")}</p>
           ) : (
             <Table>
               <TableHeader>
@@ -86,7 +86,7 @@ export default async function TeacherTestsPage() {
                       <TableCell>
                         <Badge variant="sage">{t(`modules.${item.module}`)}</Badge>
                       </TableCell>
-                      <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                      <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                         {Math.round(item.durationSeconds / 60)} {t("common.minutes")}
                       </TableCell>
                       <TableCell>
@@ -102,7 +102,7 @@ export default async function TeacherTestsPage() {
                           {t(`status.${item.status}`)}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                      <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                         {formatDate(item.updatedAt, locale)}
                       </TableCell>
                       <TableCell className="text-right">

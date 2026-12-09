@@ -79,7 +79,7 @@ export default async function AdminTestsPage() {
                   <TableCell>
                     <Badge variant="sage">{t(`modules.${item.module}`)}</Badge>
                   </TableCell>
-                  <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                  <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                     {Math.round(item.durationSeconds / 60)} {t("common.minutes")}
                   </TableCell>
                   <TableCell>
@@ -95,7 +95,7 @@ export default async function AdminTestsPage() {
                       {t(`status.${item.status}`)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                  <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                     {formatDate(item.updatedAt, locale)}
                   </TableCell>
                   <TableCell className="text-right">

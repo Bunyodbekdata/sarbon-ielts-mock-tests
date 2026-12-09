@@ -149,16 +149,13 @@ export default async function StudentDashboardPage() {
     : 0;
   const ringOffset = ringCircumference * (1 - ringRatio);
 
+  // Only real module scores belong in the bar chart: mixing the target band in as
+  // a fifth bar made the chart read as if the target were an achieved score.
   const heroBarSeries = [
     { key: "L", score: summary.listening.score, color: "from-[#52B788] to-[#2D8A65]" },
     { key: "R", score: summary.reading.score, color: "from-[#E5C873] to-[#C8A64B]" },
     { key: "W", score: summary.writing.score, color: "from-[#52B788] to-[#2D8A65]" },
     { key: "S", score: summary.speaking.score, color: "from-[#E5C873] to-[#C8A64B]" },
-    {
-      key: "TGT",
-      score: context.targetBand,
-      color: "from-[#8FD4B4] to-[#4CA67E]",
-    },
   ];
 
   const moduleCards: Array<{
@@ -202,6 +199,11 @@ export default async function StudentDashboardPage() {
   ];
 
   const latestFeedback = feedback[0] ?? null;
+
+  // Brand-new students used to see four separate "nothing here yet" cards; show a
+  // single actionable onboarding panel instead.
+  const isFreshStart =
+    assignments.length === 0 && results.length === 0 && feedback.length === 0;
 
   return (
     <div className="w-full">
@@ -273,22 +275,26 @@ export default async function StudentDashboardPage() {
                     className="h-auto rounded-xl bg-gradient-to-r from-[#E5C873] via-[#C8A64B] to-[#B4903A] px-7 py-3.5 text-sm font-extrabold tracking-wider text-[#0A251C] uppercase shadow-[0_10px_28px_rgba(200,166,75,0.38)] hover:brightness-105 border-0"
                   />
                 ) : (
+                  // Nothing to start yet: offer one honest "browse" action instead
+                  // of two competing buttons that both lead to the test list.
                   <Link
                     href="/student/tests"
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#E5C873] via-[#C8A64B] to-[#B4903A] px-7 py-3.5 text-sm font-extrabold tracking-wider text-[#0A251C] uppercase shadow-[0_10px_28px_rgba(200,166,75,0.38)] hover:brightness-105 transition-all"
                   >
-                    {t("student.heroCta")}
+                    {t("student.heroBrowseCta")}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 )}
 
-                <Link
-                  href="/student/tests"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/[0.07] px-4 py-3.5 text-xs font-semibold text-white/90 hover:bg-white/15 transition-colors"
-                >
-                  {t("nav.myTests")}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                {heroPrimaryAssignment && (
+                  <Link
+                    href="/student/tests"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/[0.07] px-4 py-3.5 text-xs font-semibold text-white/90 hover:bg-white/15 transition-colors"
+                  >
+                    {t("nav.myTests")}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -471,14 +477,14 @@ export default async function StudentDashboardPage() {
               const isInProgress = Boolean(matched?.inProgressAttempt);
 
               const dynamicMeta =
-                mod.key === "full_mock"
-                  ? matched && fullMockModuleCounts.has(matched.test.id)
-                    ? `${Math.round(matched.test.durationSeconds / 60)} ${t("common.minutes")} • ${t("common.modulesCount", {
-                        count: fullMockModuleCounts.get(matched.test.id)!,
-                      })}`
-                    : mod.meta
-                  : !matched
-                    ? mod.meta
+                !matched
+                  ? t("student.noTestAssigned")
+                  : mod.key === "full_mock"
+                    ? fullMockModuleCounts.has(matched.test.id)
+                      ? `${Math.round(matched.test.durationSeconds / 60)} ${t("common.minutes")} • ${t("common.modulesCount", {
+                          count: fullMockModuleCounts.get(matched.test.id)!,
+                        })}`
+                      : mod.meta
                     : `${Math.round(matched.test.durationSeconds / 60)} ${t("common.minutes")} • ${
                         matched.questionCount > 0
                           ? `${matched.questionCount} ${t("common.questions")}`
@@ -534,16 +540,14 @@ export default async function StudentDashboardPage() {
                         hideIcon
                         className="w-full h-10 rounded-xl bg-[#0C3F30] hover:bg-[#082E23] text-white text-xs font-semibold shadow-sm"
                       />
-                    ) : mod.key === "speaking" ? (
-                      <div className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-[#D4B45A]/60 bg-[#FBF3DC] px-3 text-xs font-bold text-[#7D6117] cursor-default select-none whitespace-nowrap">
-                        {t("common.comingSoon")}
-                      </div>
                     ) : (
+                      // No assignment for this module: do not pretend a test can be
+                      // started — send the student to the module-filtered list.
                       <Link
                         href={`/student/tests?module=${mod.key}`}
-                        className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-[#0C3F30] px-3 text-xs font-semibold text-white hover:bg-[#082E23] transition-colors shadow-sm whitespace-nowrap"
+                        className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-[#E4E2DA] bg-white px-3 text-xs font-semibold text-[#0C3F30] hover:bg-[#F5F4EF] transition-colors whitespace-nowrap"
                       >
-                        {t("student.takeTest")}
+                        {t("student.browseModuleTests")}
                       </Link>
                     )}
                   </div>
@@ -556,7 +560,35 @@ export default async function StudentDashboardPage() {
 
       {/* AUTHENTICATED STUDENT WORKSPACE SECTIONS */}
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-8 space-y-8">
+        {isFreshStart && (
+          <section className="sarbon-card overflow-hidden">
+            <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+              <div className="flex items-start gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DCEAE0] text-[#0C3F30]">
+                  <Sparkles className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-base font-bold text-[#1F2A26]">
+                    {t("student.getStartedTitle")}
+                  </h2>
+                  <p className="mt-1 max-w-xl text-sm text-[#5A625E]">
+                    {t("student.getStartedBody")}
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/student/tests"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0C3F30] px-5 text-sm font-semibold text-white hover:bg-[#082E23] transition-colors"
+              >
+                {t("nav.myTests")}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </section>
+        )}
+
         {/* 5 Performance Cards */}
+        {!isFreshStart && (
         <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {perfCards.map((card) => (
             <Card
@@ -570,7 +602,7 @@ export default async function StudentDashboardPage() {
                 <CardTitle
                   className={cn(
                     "text-xs font-semibold uppercase tracking-wider",
-                    card.highlight ? "text-[#E5C873]" : "text-[#6B7570]"
+                    card.highlight ? "text-[#E5C873]" : "text-[#5A625E]"
                   )}
                 >
                   {card.label}
@@ -603,7 +635,7 @@ export default async function StudentDashboardPage() {
                 <div
                   className={cn(
                     "mt-2 text-xs",
-                    card.highlight ? "text-[#DCEAE0]/80" : "text-[#6B7570]"
+                    card.highlight ? "text-[#DCEAE0]/80" : "text-[#5A625E]"
                   )}
                 >
                   {card.data.dateMs
@@ -614,6 +646,7 @@ export default async function StudentDashboardPage() {
             </Card>
           ))}
         </section>
+        )}
 
         {/* Assigned Examinations */}
         <section className="space-y-3">
@@ -631,7 +664,7 @@ export default async function StudentDashboardPage() {
 
           {assignments.length === 0 ? (
             <Card>
-              <CardContent className="p-6 text-sm text-[#6B7570]">
+              <CardContent className="p-6 text-sm text-[#5A625E]">
                 {t("student.noAssignedTests")}
               </CardContent>
             </Card>
@@ -686,7 +719,7 @@ export default async function StudentDashboardPage() {
                       <CardTitle>{item.test.title}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                      <div className="space-y-1.5 text-xs text-[#6B7570]">
+                      <div className="space-y-1.5 text-xs text-[#5A625E]">
                         <div className="flex items-center gap-2">
                           <Clock className="h-3.5 w-3.5 shrink-0" />
                           <span>
@@ -749,6 +782,7 @@ export default async function StudentDashboardPage() {
         </section>
 
         {/* Band Progress Chart & Teacher Feedback */}
+        {!isFreshStart && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="lg:col-span-2">
             <CardHeader>
@@ -756,7 +790,7 @@ export default async function StudentDashboardPage() {
             </CardHeader>
             <CardContent>
               {chartData.length === 0 ? (
-                <p className="text-sm text-[#6B7570] py-12 text-center">
+                <p className="text-sm text-[#5A625E] py-12 text-center">
                   {t("student.bandProgressEmpty")}
                 </p>
               ) : (
@@ -771,7 +805,7 @@ export default async function StudentDashboardPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {feedback.length === 0 ? (
-                <p className="text-sm text-[#6B7570]">{t("student.noFeedbackYet")}</p>
+                <p className="text-sm text-[#5A625E]">{t("student.noFeedbackYet")}</p>
               ) : (
                 feedback.slice(0, 4).map((fb) => (
                   <div
@@ -782,7 +816,7 @@ export default async function StudentDashboardPage() {
                       <span className="text-xs font-semibold text-[#0C3F30] uppercase">
                         {t(`modules.${fb.module}`)}
                       </span>
-                      <span className="text-[11px] text-[#6B7570] tabular-nums">
+                      <span className="text-[11px] text-[#5A625E] tabular-nums">
                         {formatDate(fb.dateMs, locale)}
                       </span>
                     </div>
@@ -793,7 +827,7 @@ export default async function StudentDashboardPage() {
                       )}
                     </div>
                     {fb.comments && (
-                      <p className="text-xs text-[#6B7570] line-clamp-3">
+                      <p className="text-xs text-[#5A625E] line-clamp-3">
                         {fb.comments}
                       </p>
                     )}
@@ -812,8 +846,10 @@ export default async function StudentDashboardPage() {
             </CardContent>
           </Card>
         </div>
+        )}
 
         {/* Results History Table */}
+        {!isFreshStart && (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-3">
             <CardTitle>{t("student.resultsHistory")}</CardTitle>
@@ -826,7 +862,7 @@ export default async function StudentDashboardPage() {
           </CardHeader>
           <CardContent className="px-0 pb-2">
             {results.length === 0 ? (
-              <p className="px-6 py-4 text-sm text-[#6B7570]">
+              <p className="px-6 py-4 text-sm text-[#5A625E]">
                 {t("student.noExamsYet")}
               </p>
             ) : (
@@ -847,7 +883,7 @@ export default async function StudentDashboardPage() {
                 <TableBody>
                   {results.slice(0, 8).map((row) => (
                     <TableRow key={row.attemptId}>
-                      <TableCell className="whitespace-nowrap text-xs text-[#6B7570] tabular-nums">
+                      <TableCell className="whitespace-nowrap text-xs text-[#5A625E] tabular-nums">
                         {formatDate(row.dateMs, locale)}
                       </TableCell>
                       <TableCell className="font-medium">{row.testTitle}</TableCell>
@@ -901,6 +937,7 @@ export default async function StudentDashboardPage() {
             )}
           </CardContent>
         </Card>
+        )}
       </div>
     </div>
   );

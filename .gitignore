@@ -49,6 +49,5 @@ next-env.d.ts
 /content-src/
 /content/cambridge-19/
 
-
-.vercel
-.env*
+# local npm cache used by sandboxed installs
+/.npm-cache/

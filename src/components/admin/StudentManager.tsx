@@ -237,7 +237,7 @@ export function StudentManager({
               >
                 <div>
                   <strong className="text-[#1F2A26]">{c.fullName}</strong>{" "}
-                  <span className="font-mono text-[#6B7570]">({c.loginId})</span>
+                  <span className="font-mono text-[#5A625E]">({c.loginId})</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <code className="rounded bg-[#DCEAE0] px-2 py-0.5 font-mono font-bold text-[#0C3F30]">
@@ -246,7 +246,7 @@ export function StudentManager({
                   <button
                     type="button"
                     onClick={() => void navigator.clipboard?.writeText(`${c.loginId} / ${c.code}`)}
-                    className="text-[#6B7570] hover:text-[#0C3F30] cursor-pointer"
+                    className="text-[#5A625E] hover:text-[#0C3F30] cursor-pointer"
                     aria-label="Copy"
                   >
                     <Copy className="h-3.5 w-3.5" />
@@ -348,7 +348,7 @@ export function StudentManager({
             <CardTitle>{t("admin.importStudents")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-xs text-[#6B7570]">
+            <p className="text-xs text-[#5A625E]">
               Upload an <code>.xlsx</code> or <code>.csv</code> file with columns: <code>fullName</code>,{" "}
               <code>group</code>, <code>targetBand</code>, <code>email</code>, <code>phone</code>.
             </p>
@@ -427,7 +427,7 @@ export function StudentManager({
                   <TableCell className="font-mono text-xs">{s.loginId}</TableCell>
                   <TableCell>
                     <div className="font-medium">{s.fullName}</div>
-                    {s.email && <div className="text-xs text-[#6B7570]">{s.email}</div>}
+                    {s.email && <div className="text-xs text-[#5A625E]">{s.email}</div>}
                   </TableCell>
                   <TableCell>
                     {editingId === s.id ? (
@@ -444,7 +444,7 @@ export function StudentManager({
                         ))}
                       </Select>
                     ) : (
-                      <span className="text-xs text-[#6B7570]">
+                      <span className="text-xs text-[#5A625E]">
                         {s.groupNames.join(", ") || "—"}
                       </span>
                     )}

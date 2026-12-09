@@ -54,15 +54,19 @@ A full-stack, bilingual (**English / Oʻzbekcha**) computer-delivered IELTS Mock
    npm run db:migrate
    npm run db:seed
    ```
-4. Create initial Super Admin account:
+4. Create initial Super Admin account (password is read from the `ADMIN_PASSWORD` env var or prompted securely):
    ```bash
-   npm run create-admin -- --username admin --password "ChangeMe2026!"
+   ADMIN_PASSWORD="ChangeMe2026!" npm run create-admin -- --login admin --name "Super Admin"
    ```
 5. (Optional) Import Cambridge 19 & Sarbon packages and seed demo data (`DEMO – IELTS Intensive B2`):
    ```bash
    npm run import:cambridge19
    npm run seed:demo
    ```
+   > `content/cambridge-19/` is git-ignored (licensed material), so a fresh clone has
+   > no demo tests: `seed:demo` creates the demo users and group, prints a warning,
+   > and the test cards stay empty until you import a package or build a test in the
+   > Test Builder.
 6. Start the development server:
    ```bash
    npm run dev

@@ -24,11 +24,11 @@ export default async function StudentProfilePage() {
         </CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
-            <div className="text-xs text-[#6B7570]">{t("auth.loginIdLabel")}</div>
+            <div className="text-xs text-[#5A625E]">{t("auth.loginIdLabel")}</div>
             <div className="font-mono font-semibold mt-0.5">{user.loginId}</div>
           </div>
           <div>
-            <div className="text-xs text-[#6B7570]">
+            <div className="text-xs text-[#5A625E]">
               {t("student.targetBandLabel")}
             </div>
             <div className="font-semibold mt-0.5">
@@ -36,13 +36,13 @@ export default async function StudentProfilePage() {
             </div>
           </div>
           <div>
-            <div className="text-xs text-[#6B7570]">{t("student.groupLabel")}</div>
+            <div className="text-xs text-[#5A625E]">{t("student.groupLabel")}</div>
             <div className="font-medium mt-0.5">
               {ctx.groups.map((g) => g.name).join(", ") || "—"}
             </div>
           </div>
           <div>
-            <div className="text-xs text-[#6B7570]">{t("student.teacherLabel")}</div>
+            <div className="text-xs text-[#5A625E]">{t("student.teacherLabel")}</div>
             <div className="font-medium mt-0.5">
               {ctx.teachers.map((tc) => tc.fullName).join(", ") || "—"}
             </div>

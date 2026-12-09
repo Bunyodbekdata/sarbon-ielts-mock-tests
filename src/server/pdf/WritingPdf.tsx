@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     fontSize: 8,
-    color: "#6B7570",
+    color: "#5A625E",
     textTransform: "uppercase",
   },
   metaValue: {
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   promptLabel: {
     fontSize: 8,
     fontWeight: "bold",
-    color: "#6B7570",
+    color: "#5A625E",
     marginBottom: 3,
   },
   promptText: {
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   responseLabel: {
     fontSize: 8,
     fontWeight: "bold",
-    color: "#6B7570",
+    color: "#5A625E",
     marginBottom: 4,
   },
   responseText: {
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     borderTopColor: "#E4E2DA",
     paddingTop: 8,
     fontSize: 8,
-    color: "#6B7570",
+    color: "#5A625E",
     textAlign: "center",
   },
 });

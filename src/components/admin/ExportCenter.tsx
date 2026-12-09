@@ -77,7 +77,7 @@ export function ExportCenter({ groups }: { groups: GroupOption[] }) {
               <CardTitle>{c.title}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-[#6B7570]">{c.desc}</p>
+              <p className="text-sm text-[#5A625E]">{c.desc}</p>
               <div className="flex flex-wrap gap-2">
                 <a
                   href={buildUrl(c.type, "xlsx", c.supportsGroup)}

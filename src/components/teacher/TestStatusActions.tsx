@@ -97,7 +97,11 @@ export function TestStatusActions({
           size="sm"
           variant="danger"
           disabled={busy}
-          onClick={() => void handleDelete()}
+          onClick={() => {
+            if (window.confirm(t("teacher.confirmDeleteTest"))) {
+              void handleDelete();
+            }
+          }}
         >
           <Trash2 className="h-3.5 w-3.5" />
           {t("common.delete")}

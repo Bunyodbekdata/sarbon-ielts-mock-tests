@@ -40,6 +40,11 @@ export const dynamic = "force-dynamic";
 
 type ModuleKey = "full_mock" | "listening" | "reading" | "writing" | "speaking";
 
+/** Whole days until a timestamp; kept outside the component so render stays pure. */
+function daysUntil(timestamp: number): number {
+  return Math.ceil((timestamp - Date.now()) / 86_400_000);
+}
+
 export default async function StudentDashboardPage() {
   const user = await requirePortalRole("student");
   const t = await getTranslations();
@@ -199,6 +204,26 @@ export default async function StudentDashboardPage() {
   ];
 
   const latestFeedback = feedback[0] ?? null;
+
+  // Band movement vs the previous exam, per module and overall (Stitch v2 idea:
+  // the summary strip shows whether each band is trending up or down).
+  const resultsDesc = [...results].sort((a, b) => b.dateMs - a.dateMs);
+  const bandDelta = (
+    pick: (row: (typeof resultsDesc)[number]) => number | null
+  ): number | null => {
+    const values = resultsDesc
+      .map(pick)
+      .filter((v): v is number => typeof v === "number");
+    if (values.length < 2) return null;
+    return Math.round((values[0] - values[1]) * 2) / 2;
+  };
+  const perfDeltas: Record<string, number | null> = {
+    overall: bandDelta((r) => r.overallBand),
+    listening: bandDelta((r) => r.listeningBand),
+    reading: bandDelta((r) => r.readingBand),
+    writing: bandDelta((r) => r.writingBand),
+    speaking: bandDelta((r) => r.speakingBand),
+  };
 
   // Brand-new students used to see four separate "nothing here yet" cards; show a
   // single actionable onboarding panel instead.
@@ -493,12 +518,17 @@ export default async function StudentDashboardPage() {
                 <div
                   key={mod.key}
                   className={cn(
-                    "flex flex-col justify-between rounded-2xl p-4 transition-all duration-200",
+                    "relative flex flex-col justify-between rounded-2xl p-4 transition-all duration-200",
                     mod.featured
                       ? "bg-gradient-to-b from-[#F5E7BC]/85 via-white/95 to-[#F3E3B3]/75 border-2 border-[#D4B45A]/80 shadow-[0_12px_28px_rgba(200,166,75,0.22)] hover:-translate-y-0.5"
                       : "bg-white/90 backdrop-blur-sm border border-white shadow-[0_8px_24px_rgba(12,63,48,0.08)] hover:shadow-[0_12px_28px_rgba(12,63,48,0.13)] hover:-translate-y-0.5"
                   )}
                 >
+                  {mod.featured && (
+                    <span className="ml-auto shrink-0 rounded-md border border-[#D4B45A]/60 bg-[#FBF3DC] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#7D6117]">
+                      {t("student.featuredChip")}
+                    </span>
+                  )}
                   <div>
                     <div className="flex items-center gap-3">
                       <div
@@ -618,13 +648,39 @@ export default async function StudentDashboardPage() {
                       {t("common.waitingForReview")}
                     </Badge>
                   ) : (
-                    <div
-                      className={cn(
-                        "text-3xl font-bold tabular-nums",
-                        card.highlight ? "text-white" : "text-[#0C3F30]"
-                      )}
-                    >
-                      {card.data.score !== null ? formatBand(card.data.score) : "—"}
+                    <div className="flex items-baseline gap-2">
+                      <div
+                        className={cn(
+                          "text-3xl font-bold tabular-nums",
+                          card.highlight ? "text-white" : "text-[#0C3F30]"
+                        )}
+                      >
+                        {card.data.score !== null ? formatBand(card.data.score) : "—"}
+                      </div>
+                      {perfDeltas[card.key] !== null &&
+                        perfDeltas[card.key] !== undefined &&
+                        card.data.score !== null && (
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                              card.highlight
+                                ? "bg-white/15 text-[#E5C873]"
+                                : perfDeltas[card.key]! > 0
+                                  ? "bg-[#DCEAE0] text-[#0C3F30]"
+                                  : perfDeltas[card.key]! < 0
+                                    ? "bg-[#FEE2E2] text-[#991B1B]"
+                                    : "bg-[#F5F4EF] text-[#5A625E]"
+                            )}
+                            title={t("student.bandChange")}
+                          >
+                            {perfDeltas[card.key]! > 0
+                              ? "▲"
+                              : perfDeltas[card.key]! < 0
+                                ? "▼"
+                                : ""}
+                            {Math.abs(perfDeltas[card.key]!).toFixed(1)}
+                          </span>
+                        )}
                     </div>
                   )}
                 </div>
@@ -638,6 +694,17 @@ export default async function StudentDashboardPage() {
                     ? `${t("student.lastExam")}: ${formatDate(card.data.dateMs, locale)}`
                     : t("student.noExamsYet")}
                 </div>
+                {card.highlight && (
+                  <div className="mt-1 text-[11px] text-[#DCEAE0]/75 tabular-nums">
+                    {t("student.targetToGo", {
+                      target: context.targetBand.toFixed(1),
+                      gap: Math.max(
+                        0,
+                        context.targetBand - (card.data.score ?? 0)
+                      ).toFixed(1),
+                    })}
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}
@@ -685,6 +752,10 @@ export default async function StudentDashboardPage() {
                       ? `${item.questionCount} ${t("common.questions")}`
                       : `${item.sectionCount} ${t("common.tasks")}`;
 
+                const daysLeft = daysUntil(item.assignment.closesAt);
+                const showDaysLeft =
+                  item.windowStatus === "available" && daysLeft >= 0 && daysLeft <= 14;
+
                 return (
                   <Card key={item.assignment.id} className="flex flex-col justify-between">
                     <CardHeader>
@@ -692,25 +763,32 @@ export default async function StudentDashboardPage() {
                         <Badge variant="sage">
                           {t(`modules.${item.test.module}`)}
                         </Badge>
-                        <Badge
-                          variant={
-                            isInProgress
-                              ? "gold"
+                        <div className="flex items-center gap-1.5">
+                          {showDaysLeft && (
+                            <Badge variant="muted" className="tabular-nums">
+                              {t("student.daysLeft", { count: daysLeft })}
+                            </Badge>
+                          )}
+                          <Badge
+                            variant={
+                              isInProgress
+                                ? "gold"
+                                : isCompleted
+                                  ? "sage"
+                                  : item.windowStatus === "available"
+                                    ? "forest"
+                                    : "muted"
+                            }
+                          >
+                            {isInProgress
+                              ? t("status.in_progress")
                               : isCompleted
-                                ? "sage"
-                                : item.windowStatus === "available"
-                                  ? "forest"
-                                  : "muted"
-                          }
-                        >
-                          {isInProgress
-                            ? t("status.in_progress")
-                            : isCompleted
-                              ? t("status.completed")
-                              : t(
-                                  `status.${item.windowStatus === "closed" ? "archived" : item.windowStatus}`
-                                )}
-                        </Badge>
+                                ? t("status.completed")
+                                : t(
+                                    `status.${item.windowStatus === "closed" ? "archived" : item.windowStatus}`
+                                  )}
+                          </Badge>
+                        </div>
                       </div>
                       <CardTitle>{item.test.title}</CardTitle>
                     </CardHeader>
@@ -783,6 +861,9 @@ export default async function StudentDashboardPage() {
           <Card className="lg:col-span-2">
             <CardHeader>
               <CardTitle>{t("student.bandProgress")}</CardTitle>
+              <p className="mt-1 text-xs text-[#5A625E]">
+                {t("student.bandProgressSubtitle")}
+              </p>
             </CardHeader>
             <CardContent>
               {chartData.length === 0 ? (
@@ -849,6 +930,9 @@ export default async function StudentDashboardPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-3">
             <CardTitle>{t("student.resultsHistory")}</CardTitle>
+            <p className="mt-1 text-xs text-[#5A625E]">
+              {t("student.resultsHistorySubtitle")}
+            </p>
             <Link
               href="/student/results"
               className="shrink-0 whitespace-nowrap text-sm font-medium text-[#0C3F30] hover:underline"

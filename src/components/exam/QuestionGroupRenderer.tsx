@@ -350,15 +350,17 @@ export function QuestionGroupRenderer({
                     <button
                       type="button"
                       onClick={() => onToggleFlag(q.id)}
+                      aria-label={t("flagQuestion", { number: q.number })}
+                      aria-pressed={isFlagged}
+                      title={t("flagQuestion", { number: q.number })}
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs shrink-0 cursor-pointer",
+                        "inline-flex h-9 w-9 items-center justify-center rounded-lg border shrink-0 cursor-pointer transition-colors",
                         isFlagged
-                          ? "border-[#C8A64B] bg-[#FBF3DC] text-[#7D6117] font-semibold"
+                          ? "border-[#C8A64B] bg-[#FBF3DC] text-[#7D6117]"
                           : "border-[#E4E2DA] text-[#5A625E] hover:bg-[#F5F4EF]"
                       )}
                     >
-                      <Flag className="h-3 w-3" />
-                      {q.number}
+                      <Flag className="h-3.5 w-3.5" />
                     </button>
                   </div>
 
@@ -399,13 +401,13 @@ export function QuestionGroupRenderer({
                           <label
                             key={opt.label}
                             className={cn(
-                              "cursor-pointer border transition-colors",
+                              "cursor-pointer border transition-colors focus-within:ring-2 focus-within:ring-[#0C3F30]/60",
                               isTriChoice
                                 ? cn(
                                     "flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-center text-xs font-semibold",
                                     checked
-                                      ? "border-[#0C3F30] bg-[#DCEAE0]/60 text-[#0C3F30]"
-                                      : "border-[#E4E2DA] text-[#1F2A26] hover:bg-[#F5F4EF]"
+                                      ? "border-[#0C3F30] bg-white text-[#0C3F30] shadow-sm"
+                                      : "border-[#E4E2DA] bg-[#F5F4EF]/60 text-[#1F2A26] hover:bg-[#F5F4EF]"
                                   )
                                 : cn(
                                     "flex items-start gap-2.5 rounded-lg px-3 py-2 text-sm",
@@ -423,7 +425,7 @@ export function QuestionGroupRenderer({
                               onChange={() => onAnswerChange(q.id, opt.label)}
                               className={cn(
                                 "h-4 w-4 shrink-0 accent-[#0C3F30]",
-                                isTriChoice ? "mt-0" : "mt-0.5"
+                                isTriChoice ? "sr-only" : "mt-0.5"
                               )}
                             />
                             <span>

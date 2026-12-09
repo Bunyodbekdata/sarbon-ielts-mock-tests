@@ -546,7 +546,7 @@ export function ReadingExam({
           onTouchEnd={captureSelectionFromDom}
           onKeyUp={captureSelectionFromDom}
           onScroll={() => setSelectionPopup(null)}
-          className="flex-1 min-h-0 border-b lg:border-b-0 lg:border-r border-[#E4E2DA] bg-white lg:overflow-y-auto p-4 sm:p-6 space-y-4 select-text"
+          className="flex-1 min-h-0 border-b lg:border-b-0 lg:border-r border-[#E4E2DA] bg-[#FAF9F4] lg:overflow-y-auto p-4 sm:p-6 space-y-4 select-text"
         >
           {notesOpen && (
             <div className="rounded-xl border border-[#E4E2DA] bg-[#F5F4EF] p-4 space-y-3 mb-4">

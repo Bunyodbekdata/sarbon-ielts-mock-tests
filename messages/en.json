@@ -204,7 +204,13 @@
     "completedCount": "Completed",
     "rawScore": "Raw Score: {raw} / {total}",
     "assessmentTitle": "{module} Assessment — Band {band}",
-    "taskHeading": "Task {number}"
+    "taskHeading": "Task {number}",
+    "featuredChip": "Featured",
+    "targetToGo": "Target {target} • {gap} to go",
+    "daysLeft": "{count, plural, one {# day left} other {# days left}}",
+    "bandChange": "Change vs previous exam",
+    "bandProgressSubtitle": "Mock test trajectory over the last 8 weeks",
+    "resultsHistorySubtitle": "Completed computer-delivered mock tests"
   },
   "exam": {
     "candidate": "Candidate",
@@ -226,7 +232,7 @@
     "clearHighlight": "Remove highlight",
     "passageNotes": "Passage Notes",
     "fontSize": "Text Size",
-    "flagQuestion": "Flag",
+    "flagQuestion": "Flag question {number}",
     "flagged": "Flagged",
     "wordCount": "Word count",
     "minimumWords": "Recommended minimum: {count, plural, one {# word} other {# words}}",

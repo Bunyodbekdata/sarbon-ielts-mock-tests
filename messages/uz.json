@@ -204,7 +204,13 @@
     "completedCount": "Topshirilgan",
     "rawScore": "Toʻgʻri javoblar: {raw} / {total}",
     "assessmentTitle": "{module} baholashi — Ball {band}",
-    "taskHeading": "{number}-topshiriq"
+    "taskHeading": "{number}-topshiriq",
+    "featuredChip": "Tanlangan",
+    "targetToGo": "Maqsad {target} • {gap} qoldi",
+    "daysLeft": "{count} kun qoldi",
+    "bandChange": "Oldingi imtihonga nisbatan oʻzgarish",
+    "bandProgressSubtitle": "Soʻnggi 8 haftadagi mock test dinamikasi",
+    "resultsHistorySubtitle": "Yakunlangan kompyuter formatidagi mock testlar"
   },
   "exam": {
     "candidate": "Nomzod",
@@ -226,7 +232,7 @@
     "clearHighlight": "Belgilashni olib tashlash",
     "passageNotes": "Matn eslatmalari",
     "fontSize": "Matn oʻlchami",
-    "flagQuestion": "Belgilab qoʻyish",
+    "flagQuestion": "{number}-savolni belgilash",
     "flagged": "Belgilangan",
     "wordCount": "Soʻzlar soni",
     "minimumWords": "Tavsiya etilgan eng kam soʻz: {count} ta",

@@ -384,17 +384,35 @@ export function QuestionGroupRenderer({
                       group.type === "tfng" ||
                       group.type === "ynng") &&
                     choiceOptions.length > 0 ? (
-                    <div className="space-y-1.5">
+                    <div
+                      className={cn(
+                        group.type === "mcq_single"
+                          ? "space-y-1.5"
+                          : "grid grid-cols-3 gap-2"
+                      )}
+                    >
                       {choiceOptions.map((opt) => {
                         const checked = val === opt.label;
+                        const isTriChoice =
+                          group.type === "tfng" || group.type === "ynng";
                         return (
                           <label
                             key={opt.label}
                             className={cn(
-                              "flex items-start gap-2.5 rounded-lg border px-3 py-2 text-sm cursor-pointer transition-colors",
-                              checked
-                                ? "border-[#0C3F30] bg-[#DCEAE0]/45 font-medium"
-                                : "border-[#E4E2DA] hover:bg-[#F5F4EF]"
+                              "cursor-pointer border transition-colors",
+                              isTriChoice
+                                ? cn(
+                                    "flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-center text-xs font-semibold",
+                                    checked
+                                      ? "border-[#0C3F30] bg-[#DCEAE0]/60 text-[#0C3F30]"
+                                      : "border-[#E4E2DA] text-[#1F2A26] hover:bg-[#F5F4EF]"
+                                  )
+                                : cn(
+                                    "flex items-start gap-2.5 rounded-lg px-3 py-2 text-sm",
+                                    checked
+                                      ? "border-[#0C3F30] bg-[#DCEAE0]/45 font-medium"
+                                      : "border-[#E4E2DA] hover:bg-[#F5F4EF]"
+                                  )
                             )}
                           >
                             <input
@@ -403,7 +421,10 @@ export function QuestionGroupRenderer({
                               value={opt.label}
                               checked={checked}
                               onChange={() => onAnswerChange(q.id, opt.label)}
-                              className="mt-0.5 h-4 w-4 accent-[#0C3F30]"
+                              className={cn(
+                                "h-4 w-4 shrink-0 accent-[#0C3F30]",
+                                isTriChoice ? "mt-0" : "mt-0.5"
+                              )}
                             />
                             <span>
                               {group.type === "mcq_single" && (

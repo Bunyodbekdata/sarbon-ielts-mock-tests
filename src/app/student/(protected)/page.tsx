@@ -329,11 +329,7 @@ export default async function StudentDashboardPage() {
                       </span>
                     </div>
 
-                    <div className="relative h-[108px] flex items-end justify-between gap-2 pt-3 px-1">
-                      {/* Horizontal guide lines */}
-                      <div className="pointer-events-none absolute inset-x-0 top-3 border-t border-dashed border-white/10" />
-                      <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-white/10" />
-
+                    <div className="relative h-[118px] flex items-end justify-between gap-2 pt-4 px-1">
                       {heroBarSeries.map((bar) => {
                         const hasPositiveScore = bar.score !== null && bar.score > 0;
                         const pct = hasPositiveScore
@@ -342,15 +338,15 @@ export default async function StudentDashboardPage() {
                         return (
                           <div
                             key={bar.key}
-                            className="flex-1 flex flex-col items-center gap-1 h-full justify-end"
+                            className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
                           >
-                            <span className="text-[10px] font-bold text-white/90 tabular-nums">
+                            <span className="text-[11px] font-bold text-white tabular-nums">
                               {bar.score !== null ? formatBand(bar.score) : "—"}
                             </span>
-                            <div className="w-full max-w-[26px] h-[72px] rounded-md bg-white/[0.08] flex items-end overflow-hidden p-0.5">
+                            <div className="w-full max-w-[34px] h-[86px] rounded-lg bg-white/[0.07] flex items-end overflow-hidden p-[3px]">
                               <div
                                 className={cn(
-                                  "w-full rounded-sm bg-gradient-to-t transition-all",
+                                  "w-full rounded-md bg-gradient-to-t transition-all",
                                   hasPositiveScore
                                     ? bar.color
                                     : "from-white/20 to-white/10"
@@ -358,7 +354,7 @@ export default async function StudentDashboardPage() {
                                 style={{ height: `${pct}%` }}
                               />
                             </div>
-                            <span className="text-[10px] font-semibold text-[#A8D5BE]">
+                            <span className="text-[11px] font-semibold text-[#A8D5BE]">
                               {bar.key}
                             </span>
                           </div>
@@ -510,7 +506,7 @@ export default async function StudentDashboardPage() {
                           "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-sm",
                           mod.featured
                             ? "bg-[#0C3F30] text-[#E5C873]"
-                            : "bg-[#0C3F30] text-[#DCEAE0]"
+                            : "bg-[#DCEAE0] text-[#0C3F30]"
                         )}
                       >
                         <Icon className="h-5 w-5" />

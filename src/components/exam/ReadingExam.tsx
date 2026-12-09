@@ -585,10 +585,10 @@ export function ReadingExam({
           {activeSection?.passage ? (
             <>
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-[#0C3F30]">
-                  {activeSection.title}
+                <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A6D1F]">
+                  {t("passageLabel", { number: activePassageIdx + 1 })}
                 </div>
-                <h2 className="text-xl font-bold text-[#1F2A26] mt-1">
+                <h2 className="text-2xl font-semibold tracking-tight text-[#1F2A26] mt-2">
                   {activeSection.passage.title}
                 </h2>
                 {activeSection.passage.subtitle && (

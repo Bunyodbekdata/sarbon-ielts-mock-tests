@@ -1,5 +1,10 @@
 # IELTS MOCK TESTS — By Sarbon Learning Center
 
+> **Live deployment:** <https://sarbon-ielts-mock-tests.vercel.app> (Vercel project
+> `sarbon-ielts-mock-tests`, production branch `main`). Pushing to `main` triggers an
+> automatic production deployment once the Vercel Git integration is connected; see
+> [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#4-deploying).
+
 A full-stack, bilingual (**English / Oʻzbekcha**) computer-delivered IELTS Mock Testing Platform built exclusively for **Sarbon Learning Center** students, teachers, and administrators.
 
 ---

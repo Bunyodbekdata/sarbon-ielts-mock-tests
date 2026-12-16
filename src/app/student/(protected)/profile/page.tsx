@@ -96,7 +96,7 @@ export default async function StudentProfilePage() {
       badge: summary.writing.score !== null
         ? t("status.completed")
         : summary.writing.pending
-          ? t("status.waiting_for_review")
+          ? t("status.awaiting_review")
           : null,
     },
     {
@@ -106,7 +106,7 @@ export default async function StudentProfilePage() {
       badge: summary.speaking.score !== null
         ? t("status.completed")
         : summary.speaking.pending
-          ? t("status.waiting_for_review")
+          ? t("status.awaiting_review")
           : t("common.comingSoon"),
     },
   ];

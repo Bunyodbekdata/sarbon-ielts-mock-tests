@@ -40,10 +40,10 @@ export function LanguageSelector({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-1 rounded-lg border p-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-xl border p-0.5 text-xs font-medium",
         variant === "light"
-          ? "border-[#E4E2DA] bg-[#F5F4EF] text-[#1F2A26]"
-          : "border-white/20 bg-white/10 text-white",
+          ? "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-ink)]"
+          : "border-white/20 bg-white/10 text-[var(--brand-topbar-text)]",
         isPending && "opacity-60",
         className
       )}
@@ -55,13 +55,14 @@ export function LanguageSelector({
         type="button"
         onClick={() => switchLocale("en")}
         disabled={isPending}
+        aria-pressed={locale === "en"}
         data-testid="lang-en"
         className={cn(
-          "rounded-md px-2 py-1 transition-colors duration-150 cursor-pointer",
+          "rounded-lg px-2 py-1 transition-colors duration-150 cursor-pointer",
           locale === "en"
             ? variant === "light"
-              ? "bg-[#0C3F30] text-white"
-              : "bg-[#C8A64B] text-[#1F2A26] font-semibold"
+              ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] font-semibold"
+              : "bg-[var(--brand-cta)] text-[var(--brand-cta-ink)] font-semibold"
             : "hover:opacity-80"
         )}
       >
@@ -71,13 +72,14 @@ export function LanguageSelector({
         type="button"
         onClick={() => switchLocale("uz")}
         disabled={isPending}
+        aria-pressed={locale === "uz"}
         data-testid="lang-uz"
         className={cn(
-          "rounded-md px-2 py-1 transition-colors duration-150 cursor-pointer",
+          "rounded-lg px-2 py-1 transition-colors duration-150 cursor-pointer",
           locale === "uz"
             ? variant === "light"
-              ? "bg-[#0C3F30] text-white"
-              : "bg-[#C8A64B] text-[#1F2A26] font-semibold"
+              ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] font-semibold"
+              : "bg-[var(--brand-cta)] text-[var(--brand-cta-ink)] font-semibold"
             : "hover:opacity-80"
         )}
       >

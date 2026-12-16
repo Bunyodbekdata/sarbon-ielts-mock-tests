@@ -256,24 +256,28 @@ body {
 }
 
 /* ============================================================================
-   Theme-surface safety overrides inside Student Portal & Exam Shell
-   so legacy bg-white / bg-[#F5F4EF] / text-[#1F2A26] classes harmonize
+   Theme-surface safety overrides inside Student, Exam & Staff (Teacher/Admin)
+   surfaces so legacy bg-white / bg-[#F5F4EF] / text-[#1F2A26] classes harmonize
    across all 5 eye-comfort palettes (especially Velvet Twilight dark mode).
    ============================================================================ */
 [data-student-surface] .bg-white,
-[data-exam-surface] .bg-white {
+[data-exam-surface] .bg-white,
+[data-staff-surface] .bg-white {
   background-color: var(--bg-card);
 }
 
 [data-student-surface] .bg-\[\#F5F4EF\],
 [data-student-surface] .bg-\[\#F6F5F0\],
 [data-exam-surface] .bg-\[\#F5F4EF\],
-[data-exam-surface] .bg-\[\#F6F5F0\] {
+[data-exam-surface] .bg-\[\#F6F5F0\],
+[data-staff-surface] .bg-\[\#F5F4EF\],
+[data-staff-surface] .bg-\[\#F6F5F0\] {
   background-color: var(--bg-canvas);
 }
 
 [data-student-surface] .text-\[\#1F2A26\],
-[data-exam-surface] .text-\[\#1F2A26\] {
+[data-exam-surface] .text-\[\#1F2A26\],
+[data-staff-surface] .text-\[\#1F2A26\] {
   color: var(--text-ink);
 }
 
@@ -282,26 +286,33 @@ body {
 [data-student-surface] .text-\[\#525C57\],
 [data-exam-surface] .text-\[\#5A625E\],
 [data-exam-surface] .text-\[\#6B7570\],
-[data-exam-surface] .text-\[\#525C57\] {
+[data-exam-surface] .text-\[\#525C57\],
+[data-staff-surface] .text-\[\#5A625E\],
+[data-staff-surface] .text-\[\#6B7570\],
+[data-staff-surface] .text-\[\#525C57\] {
   color: var(--text-muted);
 }
 
 [data-student-surface] .border-\[\#E4E2DA\],
-[data-exam-surface] .border-\[\#E4E2DA\] {
+[data-exam-surface] .border-\[\#E4E2DA\],
+[data-staff-surface] .border-\[\#E4E2DA\] {
   border-color: var(--border-subtle);
 }
 
 [data-student-surface] .bg-\[\#DCEAE0\],
-[data-exam-surface] .bg-\[\#DCEAE0\] {
+[data-exam-surface] .bg-\[\#DCEAE0\],
+[data-staff-surface] .bg-\[\#DCEAE0\] {
   background-color: var(--soft-accent-bg);
 }
 
 [data-student-surface] .text-\[\#0C3F30\],
-[data-exam-surface] .text-\[\#0C3F30\] {
+[data-exam-surface] .text-\[\#0C3F30\],
+[data-staff-surface] .text-\[\#0C3F30\] {
   color: var(--soft-accent-ink);
 }
 
 [data-student-surface] .bg-\[\#0C3F30\],
-[data-exam-surface] .bg-\[\#0C3F30\] {
+[data-exam-surface] .bg-\[\#0C3F30\],
+[data-staff-surface] .bg-\[\#0C3F30\] {
   background-color: var(--brand-primary);
 }

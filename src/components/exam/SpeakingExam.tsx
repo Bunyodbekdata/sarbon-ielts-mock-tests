@@ -463,7 +463,7 @@ export function SpeakingExam({
               );
             })}
           </div>
-          <span className="text-xs font-medium text-[#6B7570] whitespace-nowrap shrink-0 tabular-nums">
+          <span className="text-xs font-medium text-[#5A625E] whitespace-nowrap shrink-0 tabular-nums">
             {t("uploadedProgress", { done: uploadedCount, total: slots.length })}
           </span>
         </div>
@@ -479,7 +479,7 @@ export function SpeakingExam({
               <h2 className="text-xl font-bold text-[#1F2A26]">
                 {t("micPermissionTitle")}
               </h2>
-              <p className="text-sm text-[#6B7570] mt-1">
+              <p className="text-sm text-[#5A625E] mt-1">
                 {t("micPermissionDesc")}
               </p>
             </div>
@@ -553,7 +553,7 @@ export function SpeakingExam({
 
               {currentSlot.isPart2 && (
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-[#6B7570] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase text-[#5A625E] mb-1.5">
                     Part 2 Notes (Scratchpad)
                   </label>
                   <Textarea

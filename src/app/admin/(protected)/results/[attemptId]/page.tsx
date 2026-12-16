@@ -50,12 +50,12 @@ export default async function AdminResultDetailPage({
         <div>
           <Link
             href="/admin/results"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#6B7570] hover:text-[#0C3F30] mb-1"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#5A625E] hover:text-[#0C3F30] mb-1"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> {t("nav.results")}
           </Link>
           <h1 className="text-2xl font-bold text-[#1F2A26]">{test.title}</h1>
-          <p className="text-sm text-[#6B7570]">
+          <p className="text-sm text-[#5A625E]">
             {student.fullName} (<span className="font-mono">{student.loginId}</span>) •{" "}
             {studentContext.groups.map((g) => g.name).join(", ") || "—"} •{" "}
             {formatDateTime(attempt.submittedAt ?? attempt.updatedAt, locale)}
@@ -160,7 +160,7 @@ export default async function AdminResultDetailPage({
                 <div>
                   <strong className="text-[#0C3F30] mr-2">Q{item.number}</strong>
                   {item.studentAnswer || "—"}
-                  <div className="text-xs text-[#6B7570]">Key: {item.correctAnswer}</div>
+                  <div className="text-xs text-[#5A625E]">Key: {item.correctAnswer}</div>
                 </div>
                 {item.isCorrect ? (
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />

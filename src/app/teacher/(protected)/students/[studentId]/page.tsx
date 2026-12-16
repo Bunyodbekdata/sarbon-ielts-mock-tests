@@ -52,7 +52,7 @@ export default async function TeacherStudentDetailPage({
       <div>
         <Link
           href="/teacher/groups"
-          className="inline-flex items-center gap-1 text-xs font-medium text-[#6B7570] hover:text-[#0C3F30] mb-1"
+          className="inline-flex items-center gap-1 text-xs font-medium text-[#5A625E] hover:text-[#0C3F30] mb-1"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> {t("nav.groups")}
         </Link>
@@ -61,7 +61,7 @@ export default async function TeacherStudentDetailPage({
             <h1 className="text-2xl font-bold text-[#1F2A26]">
               {data.student.fullName}
             </h1>
-            <p className="text-sm text-[#6B7570] tabular-nums">
+            <p className="text-sm text-[#5A625E] tabular-nums">
               <span className="font-mono">{data.student.loginId}</span> •{" "}
               {data.context.groups.map((g) => g.name).join(", ") || "—"} •{" "}
               {t("teacher.targetShort", {
@@ -85,7 +85,7 @@ export default async function TeacherStudentDetailPage({
         ].map(([label, val]) => (
           <Card key={String(label)}>
             <CardHeader className="pb-1">
-              <CardTitle className="text-xs text-[#6B7570] uppercase">
+              <CardTitle className="text-xs text-[#5A625E] uppercase">
                 {label}
               </CardTitle>
             </CardHeader>
@@ -115,7 +115,7 @@ export default async function TeacherStudentDetailPage({
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {data.results.length === 0 ? (
-            <p className="px-6 py-4 text-sm text-[#6B7570]">{t("common.noData")}</p>
+            <p className="px-6 py-4 text-sm text-[#5A625E]">{t("common.noData")}</p>
           ) : (
             <Table>
               <TableHeader>
@@ -134,7 +134,7 @@ export default async function TeacherStudentDetailPage({
               <TableBody>
                 {data.results.map((r) => (
                   <TableRow key={r.attemptId}>
-                    <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                    <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                       {formatDate(r.dateMs, locale)}
                     </TableCell>
                     <TableCell className="font-medium">{r.testTitle}</TableCell>

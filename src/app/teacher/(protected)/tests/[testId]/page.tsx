@@ -41,7 +41,7 @@ export default async function TeacherTestDetailPage({
         <div>
           <Link
             href="/teacher/tests"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#6B7570] hover:text-[#0C3F30] mb-1"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#5A625E] hover:text-[#0C3F30] mb-1"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> {t("nav.tests")}
           </Link>
@@ -51,7 +51,7 @@ export default async function TeacherTestDetailPage({
             <Badge variant={test.status === "published" ? "sage" : "gold"}>
               {t(`status.${test.status}`)}
             </Badge>
-            <span className="text-xs text-[#6B7570] tabular-nums">
+            <span className="text-xs text-[#5A625E] tabular-nums">
               {Math.round(test.durationSeconds / 60)} {t("common.minutes")} •{" "}
               {test.module === "full_mock"
                 ? t("common.modulesCount", { count: mockComponents.length })
@@ -125,7 +125,7 @@ export default async function TeacherTestDetailPage({
                 <div className="rounded-xl bg-[#F5F4EF] p-4 text-sm text-[#1F2A26]">
                   <div className="font-semibold mb-1">{passage.title}</div>
                   {passage.subtitle && (
-                    <div className="text-xs text-[#6B7570] mb-2">{passage.subtitle}</div>
+                    <div className="text-xs text-[#5A625E] mb-2">{passage.subtitle}</div>
                   )}
                 </div>
               )}
@@ -147,7 +147,7 @@ export default async function TeacherTestDetailPage({
               {content.cueCard && (
                 <div className="rounded-xl bg-[#F5F4EF] p-4 text-sm space-y-1">
                   <div className="font-semibold">{content.cueCard.topic}</div>
-                  <ul className="list-disc pl-5 text-xs text-[#6B7570]">
+                  <ul className="list-disc pl-5 text-xs text-[#5A625E]">
                     {content.cueCard.bullets.map((b, i) => (
                       <li key={i}>{b}</li>
                     ))}

@@ -8,7 +8,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "flex h-10 w-full rounded-[10px] border border-[#E4E2DA] bg-white px-3.5 py-2 text-sm text-[#1F2A26] placeholder:text-[#6B7570]/70 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#0C3F30]/25 focus:border-[#0C3F30] disabled:cursor-not-allowed disabled:bg-[#F5F4EF] disabled:opacity-60",
+      "flex h-10 w-full rounded-[10px] border border-[#E4E2DA] bg-white px-3.5 py-2 text-sm text-[#1F2A26] placeholder:text-[#5A625E]/70 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#0C3F30]/60 focus:border-[#0C3F30] disabled:cursor-not-allowed disabled:bg-[#F5F4EF] disabled:opacity-60",
       className
     )}
     {...props}
@@ -35,7 +35,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "flex min-h-[100px] w-full rounded-[10px] border border-[#E4E2DA] bg-white px-3.5 py-2.5 text-sm text-[#1F2A26] placeholder:text-[#6B7570]/70 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#0C3F30]/25 focus:border-[#0C3F30] disabled:cursor-not-allowed disabled:bg-[#F5F4EF]",
+      "flex min-h-[100px] w-full rounded-[10px] border border-[#E4E2DA] bg-white px-3.5 py-2.5 text-sm text-[#1F2A26] placeholder:text-[#5A625E]/70 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#0C3F30]/60 focus:border-[#0C3F30] disabled:cursor-not-allowed disabled:bg-[#F5F4EF]",
       className
     )}
     {...props}
@@ -50,7 +50,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      "flex h-10 w-full rounded-[10px] border border-[#E4E2DA] bg-white px-3 py-2 text-sm text-[#1F2A26] transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#0C3F30]/25 focus:border-[#0C3F30] disabled:cursor-not-allowed disabled:bg-[#F5F4EF]",
+      "flex h-10 w-full rounded-[10px] border border-[#E4E2DA] bg-white px-3 py-2 text-sm text-[#1F2A26] transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#0C3F30]/60 focus:border-[#0C3F30] disabled:cursor-not-allowed disabled:bg-[#F5F4EF]",
       className
     )}
     {...props}

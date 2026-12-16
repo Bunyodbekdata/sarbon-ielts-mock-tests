@@ -22,7 +22,7 @@ export function TableHeader({
   return (
     <thead
       className={cn(
-        "border-b border-[#E4E2DA] bg-[#F5F4EF]/70 text-xs font-semibold uppercase tracking-wider text-[#6B7570]",
+        "border-b border-[#E4E2DA] bg-[#F5F4EF]/70 text-xs font-semibold uppercase tracking-wider text-[#5A625E]",
         className
       )}
       {...props}
@@ -54,9 +54,12 @@ export function TableRow({
 
 export function TableHead({
   className,
+  scope = "col",
   ...props
 }: React.ThHTMLAttributes<HTMLTableCellElement>) {
-  return <th className={cn("px-4 py-3 font-semibold", className)} {...props} />;
+  return (
+    <th scope={scope} className={cn("px-4 py-3 font-semibold", className)} {...props} />
+  );
 }
 
 export function TableCell({

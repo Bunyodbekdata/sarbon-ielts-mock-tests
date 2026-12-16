@@ -307,7 +307,7 @@ export function AssignmentManager({
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {assignments.length === 0 ? (
-            <p className="px-6 py-4 text-sm text-[#6B7570]">{t("common.noData")}</p>
+            <p className="px-6 py-4 text-sm text-[#5A625E]">{t("common.noData")}</p>
           ) : (
             <Table>
               <TableHeader>
@@ -333,15 +333,15 @@ export function AssignmentManager({
                     <TableRow key={a.id}>
                       <TableCell>
                         <div className="font-medium text-[#1F2A26]">{a.testTitle}</div>
-                        <div className="text-xs text-[#6B7570]">
+                        <div className="text-xs text-[#5A625E]">
                           {t(`modules.${a.module}`)}
                         </div>
                       </TableCell>
                       <TableCell className="text-sm">{a.targetLabel}</TableCell>
-                      <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                      <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                         {fmt.format(a.opensAt)}
                       </TableCell>
-                      <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                      <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                         {fmt.format(a.closesAt)}
                       </TableCell>
                       <TableCell className="text-xs tabular-nums">
@@ -397,7 +397,13 @@ export function AssignmentManager({
                           <Button
                             size="sm"
                             variant="ghost"
-                            onClick={() => void handleDelete(a.id)}
+                            aria-label={t("teacher.deleteAssignment")}
+                            title={t("teacher.deleteAssignment")}
+                            onClick={() => {
+                              if (window.confirm(t("teacher.confirmDeleteAssignment"))) {
+                                void handleDelete(a.id);
+                              }
+                            }}
                           >
                             <Trash2 className="h-3.5 w-3.5 text-red-600" />
                           </Button>

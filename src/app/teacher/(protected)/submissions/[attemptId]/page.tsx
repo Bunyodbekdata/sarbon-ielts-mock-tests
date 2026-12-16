@@ -55,14 +55,14 @@ export default async function TeacherSubmissionDetailPage({
         <div>
           <Link
             href="/teacher/submissions"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#6B7570] hover:text-[#0C3F30] mb-1"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#5A625E] hover:text-[#0C3F30] mb-1"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> {t("nav.submissions")}
           </Link>
           <h1 className="text-2xl font-bold text-[#1F2A26]">
             {test.title}
           </h1>
-          <p className="text-sm text-[#6B7570] mt-0.5">
+          <p className="text-sm text-[#5A625E] mt-0.5">
             <Link
               href={`/teacher/students/${student.id}`}
               className="font-semibold text-[#0C3F30] hover:underline"
@@ -112,7 +112,7 @@ export default async function TeacherSubmissionDetailPage({
                 <CardHeader className="flex flex-row items-center justify-between gap-4 border-b border-[#E4E2DA] pb-3">
                   <div>
                     <CardTitle>{sec.title}</CardTitle>
-                    <p className="text-xs text-[#6B7570] mt-0.5">
+                    <p className="text-xs text-[#5A625E] mt-0.5">
                       Min words: {sec.minWords ?? (idx === 0 ? 150 : 250)}
                     </p>
                   </div>
@@ -166,7 +166,7 @@ export default async function TeacherSubmissionDetailPage({
           </h2>
           {recordingRows.length === 0 ? (
             <Card>
-              <CardContent className="p-6 text-sm text-[#6B7570]">
+              <CardContent className="p-6 text-sm text-[#5A625E]">
                 No Speaking recordings uploaded for this attempt.
               </CardContent>
             </Card>
@@ -181,7 +181,7 @@ export default async function TeacherSubmissionDetailPage({
                         <div className="text-sm font-semibold text-[#1F2A26]">
                           {sec?.title ?? "Speaking Part"} — Question {rec.questionIndex + 1}
                         </div>
-                        <div className="text-xs text-[#6B7570] mt-0.5">
+                        <div className="text-xs text-[#5A625E] mt-0.5">
                           Recording #{idx + 1} • {(rec.size / 1024).toFixed(1)} KB
                           {rec.durationMs ? ` • ${Math.round(rec.durationMs / 1000)}s` : ""}
                         </div>
@@ -241,7 +241,7 @@ export default async function TeacherSubmissionDetailPage({
                   <span className="text-[#1F2A26]">
                     {item.studentAnswer || "—"}
                   </span>
-                  <div className="text-xs text-[#6B7570] mt-0.5">
+                  <div className="text-xs text-[#5A625E] mt-0.5">
                     Key: {item.correctAnswer}
                   </div>
                 </div>
@@ -274,7 +274,7 @@ export default async function TeacherSubmissionDetailPage({
                   <div className="font-semibold text-sm text-[#1F2A26]">
                     {ch.testTitle}
                   </div>
-                  <div className="text-xs text-[#6B7570]">
+                  <div className="text-xs text-[#5A625E]">
                     {t(`modules.${ch.module}`)} • {t(`status.${ch.status}`)}
                   </div>
                 </div>
@@ -306,7 +306,7 @@ export default async function TeacherSubmissionDetailPage({
               {t("teacher.integrityLog")} ({events.length})
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-1.5 text-xs text-[#6B7570]">
+          <CardContent className="space-y-1.5 text-xs text-[#5A625E]">
             {events.map((ev) => (
               <div key={ev.id} className="flex justify-between border-b border-[#E4E2DA]/60 py-1">
                 <span className="font-mono text-[#1F2A26]">{ev.type}</span>

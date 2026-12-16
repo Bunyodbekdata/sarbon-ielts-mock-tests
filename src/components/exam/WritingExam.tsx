@@ -35,6 +35,9 @@ export function WritingExam({
   const taskNum = activeTaskIdx + 1;
   const responseText = writingTexts[taskNum] ?? "";
   const wordCount = countWords(responseText);
+  const tasksAnswered = sections.filter((_, idx) =>
+    Boolean((writingTexts[idx + 1] ?? "").trim())
+  ).length;
 
   let content: { prompt?: string; imageFileId?: string | null } = {};
   if (activeSection) {
@@ -94,6 +97,8 @@ export function WritingExam({
       saveStatus={saveStatus}
       submitting={submitting}
       lockViewport
+      answeredCount={tasksAnswered}
+      totalQuestions={sections.length}
       onSubmit={() => void handleSubmit(false)}
       onAutoExpire={() => void handleSubmit(true)}
       bottomBar={
@@ -121,7 +126,7 @@ export function WritingExam({
             ))}
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-medium text-[#6B7570] shrink-0 whitespace-nowrap tabular-nums">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#5A625E] shrink-0 whitespace-nowrap tabular-nums">
             {sections.map((sec, idx) => {
               const tNum = idx + 1;
               const wc = countWords(writingTexts[tNum] ?? "");
@@ -133,7 +138,7 @@ export function WritingExam({
                     "inline-flex items-center gap-1 rounded-md px-2 py-0.5 border",
                     activeTaskIdx === idx
                       ? "border-[#0C3F30]/30 bg-[#F5F4EF] text-[#1F2A26]"
-                      : "border-transparent text-[#6B7570]"
+                      : "border-transparent text-[#5A625E]"
                   )}
                 >
                   <span>T{tNum}:</span>
@@ -166,7 +171,7 @@ export function WritingExam({
             </div>
 
             {activeSection.instructions && (
-              <p className="text-xs text-[#6B7570]">{activeSection.instructions}</p>
+              <p className="text-xs text-[#5A625E]">{activeSection.instructions}</p>
             )}
 
             <div className="rounded-xl border border-[#E4E2DA] bg-[#F5F4EF] p-4 text-sm text-[#1F2A26] leading-relaxed whitespace-pre-line font-medium">
@@ -184,7 +189,7 @@ export function WritingExam({
               </div>
             )}
 
-            <p className="text-xs font-semibold text-[#6B7570]">
+            <p className="text-xs font-semibold text-[#5A625E]">
               {t("minimumWords", { count: minWords })}
             </p>
           </section>
@@ -192,7 +197,7 @@ export function WritingExam({
           {/* Right: Essay Editor */}
           <section className="flex-1 min-h-0 p-4 sm:p-6 flex flex-col gap-3 lg:overflow-y-auto">
             <div className="space-y-1.5 shrink-0">
-              <div className="flex items-center justify-between gap-2 text-xs text-[#6B7570]">
+              <div className="flex items-center justify-between gap-2 text-xs text-[#5A625E]">
                 <span className="font-semibold text-[#1F2A26]">
                   {t("taskEditorLabel", { number: taskNum })}
                 </span>

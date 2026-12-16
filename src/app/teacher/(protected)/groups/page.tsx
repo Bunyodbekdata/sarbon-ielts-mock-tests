@@ -24,7 +24,7 @@ export default async function TeacherGroupsPage() {
 
       {groups.length === 0 ? (
         <Card>
-          <CardContent className="p-8 text-center text-sm text-[#6B7570]">
+          <CardContent className="p-8 text-center text-sm text-[#5A625E]">
             {t("common.noData")}
           </CardContent>
         </Card>
@@ -39,7 +39,7 @@ export default async function TeacherGroupsPage() {
                   </div>
                   <div>
                     <CardTitle className="text-base">{grp.name}</CardTitle>
-                    <p className="text-xs text-[#6B7570]">{grp.level}</p>
+                    <p className="text-xs text-[#5A625E]">{grp.level}</p>
                   </div>
                 </div>
                 <Badge variant={grp.status === "active" ? "sage" : "muted"}>
@@ -53,7 +53,7 @@ export default async function TeacherGroupsPage() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F5F4EF] p-3">
                   <div>
-                    <div className="text-[11px] uppercase text-[#6B7570]">
+                    <div className="text-[11px] uppercase text-[#5A625E]">
                       {t("teacher.studentCount")}
                     </div>
                     <div className="text-lg font-bold text-[#1F2A26]">
@@ -61,7 +61,7 @@ export default async function TeacherGroupsPage() {
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] uppercase text-[#6B7570]">
+                    <div className="text-[11px] uppercase text-[#5A625E]">
                       {t("teacher.overallAverage")}
                     </div>
                     <div className="text-lg font-bold text-[#0C3F30]">

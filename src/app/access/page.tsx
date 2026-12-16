@@ -53,7 +53,7 @@ export default function AccessGatePage() {
             <Shield className="h-5 w-5" />
           </div>
           <h1 className="text-xl font-bold text-[#1F2A26]">{t("accessGate.title")}</h1>
-          <p className="mt-1.5 text-sm text-[#6B7570] mb-6">
+          <p className="mt-1.5 text-sm text-[#5A625E] mb-6">
             {t("accessGate.description")}
           </p>
 

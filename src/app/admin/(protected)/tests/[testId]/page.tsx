@@ -40,7 +40,7 @@ export default async function AdminTestDetailPage({
         <div>
           <Link
             href="/admin/tests"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#6B7570] hover:text-[#0C3F30] mb-1"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#5A625E] hover:text-[#0C3F30] mb-1"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> {t("nav.testBank")}
           </Link>
@@ -50,7 +50,7 @@ export default async function AdminTestDetailPage({
             <Badge variant={test.status === "published" ? "sage" : "gold"}>
               {t(`status.${test.status}`)}
             </Badge>
-            <span className="text-xs text-[#6B7570] tabular-nums">
+            <span className="text-xs text-[#5A625E] tabular-nums">
               {Math.round(test.durationSeconds / 60)} {t("common.minutes")} •{" "}
               {test.module === "full_mock"
                 ? t("common.modulesCount", { count: mockComponents.length })

@@ -131,10 +131,10 @@ export function TeacherManager({
           <CardContent className="p-4 flex flex-wrap items-center justify-between gap-2 text-sm">
             <div>
               <strong>{issuedCred.fullName}</strong>{" "}
-              <span className="font-mono text-xs text-[#6B7570]">({issuedCred.loginId})</span>
+              <span className="font-mono text-xs text-[#5A625E]">({issuedCred.loginId})</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-[#6B7570]">{t("admin.oneTimeCode")}:</span>
+              <span className="text-xs text-[#5A625E]">{t("admin.oneTimeCode")}:</span>
               <code className="rounded bg-[#DCEAE0] px-2.5 py-1 font-mono font-bold text-[#0C3F30]">
                 {issuedCred.code}
               </code>
@@ -248,7 +248,7 @@ export function TeacherManager({
                 <TableRow key={tc.id}>
                   <TableCell className="font-mono text-xs">{tc.loginId}</TableCell>
                   <TableCell className="font-medium">{tc.fullName}</TableCell>
-                  <TableCell className="text-xs text-[#6B7570]">
+                  <TableCell className="text-xs text-[#5A625E]">
                     {tc.groupNames.join(", ") || "—"}
                   </TableCell>
                   <TableCell>

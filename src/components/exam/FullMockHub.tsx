@@ -125,7 +125,7 @@ export function FullMockHub({ state }: { state: ExamStateFullMock }) {
                       total: totalModules,
                     })}
                   </span>
-                  <span className="tabular-nums text-[#6B7570]">
+                  <span className="tabular-nums text-[#5A625E]">
                     {progressPct}%
                   </span>
                 </div>
@@ -143,7 +143,7 @@ export function FullMockHub({ state }: { state: ExamStateFullMock }) {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#E4E2DA] bg-[#F5F4EF] p-4 text-xs text-[#6B7570]">
+              <div className="rounded-xl border border-[#E4E2DA] bg-[#F5F4EF] p-4 text-xs text-[#5A625E]">
                 {t("exam.overallPendingNotice")}
               </div>
 
@@ -183,7 +183,7 @@ export function FullMockHub({ state }: { state: ExamStateFullMock }) {
                           <div className="font-semibold text-[#1F2A26] leading-snug">
                             {comp.test?.title || t(`modules.${mod}`)}
                           </div>
-                          <div className="text-xs text-[#6B7570]">
+                          <div className="text-xs text-[#5A625E]">
                             {t(`modules.${mod}`)} •{" "}
                             {Math.round((comp.test?.durationSeconds ?? 0) / 60)}{" "}
                             {t("common.minutes")}
@@ -221,14 +221,14 @@ export function FullMockHub({ state }: { state: ExamStateFullMock }) {
                 {!state.components.some((c) => c.test?.module === "speaking") && (
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-[#D6D3C8] bg-[#F5F4EF]/70 p-4 opacity-85">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E4E2DA] text-sm font-bold text-[#6B7570] tabular-nums">
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E4E2DA] text-sm font-bold text-[#5A625E] tabular-nums">
                         {state.components.length + 1}
                       </span>
                       <div className="min-w-0">
                         <div className="font-semibold text-[#54635C]">
                           {t("modules.speaking")}
                         </div>
-                        <div className="text-xs text-[#6B7570]">
+                        <div className="text-xs text-[#5A625E]">
                           {t("student.speakingMeta")}
                         </div>
                       </div>

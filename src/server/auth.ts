@@ -283,8 +283,64 @@ export async function loginWithPasswordCore(
     return { ok: false, errorKey: "auth.invalidCredentials", statusCode: 401 };
   }
 
+  // Password is verified BEFORE any account-state branching, so an attacker
+  // cannot use the error text to discover whether a login ID exists, which role
+  // it belongs to, or whether the account is deactivated/locked.
+  const passwordValid =
+    user.status === "active" && user.passwordHash
+      ? await verifyPassword(user.passwordHash, input.password)
+      : await verifyPassword(await getDummyHash(), input.password);
+
+  if (!passwordValid) {
+    // If previous lock expired, restart counter from 1
+    const baseFailures =
+      user.lockedUntil && user.lockedUntil <= now ? 0 : user.failedLoginCount;
+    const nextFailures = baseFailures + 1;
+    const shouldLock = nextFailures >= lockoutThreshold;
+    const lockedUntil = shouldLock ? now + lockoutMinutes * 60_000 : null;
+
+    await dbInstance
+      .update(users)
+      .set({
+        failedLoginCount: nextFailures,
+        lockedUntil,
+        updatedAt: now,
+      })
+      .where(eq(users.id, user.id));
+
+    await dbInstance.insert(loginAttempts).values({
+      id: crypto.randomUUID(),
+      loginId,
+      ip: input.ip,
+      portal: input.portal,
+      success: false,
+      reason: shouldLock ? "locked_after_failures" : "bad_password",
+      createdAt: now,
+    });
+
+    await logActivity(
+      {
+        actorUserId: user.id,
+        actorRole: user.role,
+        action: shouldLock ? "auth.account_locked" : "auth.login_failed",
+        targetType: "user",
+        targetId: user.id,
+        ip: input.ip,
+        userAgent: input.userAgent,
+        metadata: { failedCount: nextFailures },
+        now,
+      },
+      dbInstance
+    );
+
+    return {
+      ok: false,
+      errorKey: shouldLock ? "auth.accountLocked" : "auth.invalidCredentials",
+      statusCode: shouldLock ? 423 : 401,
+    };
+  }
+
   if (user.role !== input.portal) {
-    await verifyPassword(await getDummyHash(), input.password);
     await dbInstance.insert(loginAttempts).values({
       id: crypto.randomUUID(),
       loginId,
@@ -338,7 +394,6 @@ export async function loginWithPasswordCore(
   }
 
   if (user.status !== "active" || !user.passwordHash) {
-    await verifyPassword(await getDummyHash(), input.password);
     await dbInstance.insert(loginAttempts).values({
       id: crypto.randomUUID(),
       loginId,
@@ -349,57 +404,6 @@ export async function loginWithPasswordCore(
       createdAt: now,
     });
     return { ok: false, errorKey: "auth.invalidCredentials", statusCode: 401 };
-  }
-
-  const passwordValid = await verifyPassword(user.passwordHash, input.password);
-
-  if (!passwordValid) {
-    // If previous lock expired, restart counter from 1
-    const baseFailures =
-      user.lockedUntil && user.lockedUntil <= now ? 0 : user.failedLoginCount;
-    const nextFailures = baseFailures + 1;
-    const shouldLock = nextFailures >= lockoutThreshold;
-    const lockedUntil = shouldLock ? now + lockoutMinutes * 60_000 : null;
-
-    await dbInstance
-      .update(users)
-      .set({
-        failedLoginCount: nextFailures,
-        lockedUntil,
-        updatedAt: now,
-      })
-      .where(eq(users.id, user.id));
-
-    await dbInstance.insert(loginAttempts).values({
-      id: crypto.randomUUID(),
-      loginId,
-      ip: input.ip,
-      portal: input.portal,
-      success: false,
-      reason: shouldLock ? "locked_after_failures" : "bad_password",
-      createdAt: now,
-    });
-
-    await logActivity(
-      {
-        actorUserId: user.id,
-        actorRole: user.role,
-        action: shouldLock ? "auth.account_locked" : "auth.login_failed",
-        targetType: "user",
-        targetId: user.id,
-        ip: input.ip,
-        userAgent: input.userAgent,
-        metadata: { failedCount: nextFailures },
-        now,
-      },
-      dbInstance
-    );
-
-    return {
-      ok: false,
-      errorKey: shouldLock ? "auth.accountLocked" : "auth.invalidCredentials",
-      statusCode: shouldLock ? 423 : 401,
-    };
   }
 
   // Successful login

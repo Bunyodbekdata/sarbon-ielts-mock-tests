@@ -19,6 +19,10 @@ const cspDirectives = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Next blocks its dev assets (HMR + client chunks) for hosts other than
+  // localhost; without this, opening the dev server via 127.0.0.1 silently
+  // serves a page with no JavaScript at all.
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   serverExternalPackages: [
     "@libsql/client",
     "@node-rs/argon2",

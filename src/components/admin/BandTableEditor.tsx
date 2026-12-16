@@ -63,7 +63,7 @@ export function BandTableEditor({ tables }: { tables: BandTableData[] }) {
   if (!activeTable) {
     return (
       <Card>
-        <CardContent className="p-8 text-center text-sm text-[#6B7570]">
+        <CardContent className="p-8 text-center text-sm text-[#5A625E]">
           {t("common.noData")}
         </CardContent>
       </Card>
@@ -154,7 +154,7 @@ export function BandTableEditor({ tables }: { tables: BandTableData[] }) {
         <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-4">
           <div>
             <CardTitle>{activeTable.name}</CardTitle>
-            <p className="text-xs text-[#6B7570] mt-1">
+            <p className="text-xs text-[#5A625E] mt-1">
               Total questions: {activeTable.totalQuestions} •{" "}
               {validation.valid ? (
                 <span className="text-emerald-700 font-medium">

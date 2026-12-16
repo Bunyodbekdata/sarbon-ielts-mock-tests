@@ -62,7 +62,7 @@ export default async function TeacherAnalyticsPage({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="pb-1">
-            <CardTitle className="text-xs text-[#6B7570] uppercase">
+            <CardTitle className="text-xs text-[#5A625E] uppercase">
               {t("teacher.completionRate")}
             </CardTitle>
           </CardHeader>
@@ -74,7 +74,7 @@ export default async function TeacherAnalyticsPage({
         </Card>
         <Card>
           <CardHeader className="pb-1">
-            <CardTitle className="text-xs text-[#6B7570] uppercase">
+            <CardTitle className="text-xs text-[#5A625E] uppercase">
               {t("teacher.studentsByGroup")}
             </CardTitle>
           </CardHeader>
@@ -86,12 +86,12 @@ export default async function TeacherAnalyticsPage({
         </Card>
         <Card>
           <CardHeader className="pb-1">
-            <CardTitle className="text-xs text-[#6B7570] uppercase">
+            <CardTitle className="text-xs text-[#5A625E] uppercase">
               {t("teacher.needsSupport")}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-[#C8A64B]">
+            <div className="text-2xl font-bold text-[#8A6D1F]">
               {data.needsSupport.length}
             </div>
           </CardContent>
@@ -109,7 +109,7 @@ export default async function TeacherAnalyticsPage({
         </CardHeader>
         <CardContent>
           {data.needsSupport.length === 0 ? (
-            <p className="text-sm text-[#6B7570]">{t("common.noData")}</p>
+            <p className="text-sm text-[#5A625E]">{t("common.noData")}</p>
           ) : (
             <Table>
               <TableHeader>
@@ -118,7 +118,7 @@ export default async function TeacherAnalyticsPage({
                   <TableHead>{t("student.groupLabel")}</TableHead>
                   <TableHead>{t("teacher.targetBand")}</TableHead>
                   <TableHead>{t("teacher.overallAverage")}</TableHead>
-                  <TableHead>Gap</TableHead>
+                  <TableHead>{t("teacher.bandGap")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -131,11 +131,11 @@ export default async function TeacherAnalyticsPage({
                       >
                         {s.fullName}
                       </Link>
-                      <div className="text-xs text-[#6B7570] font-mono">
+                      <div className="text-xs text-[#5A625E] font-mono">
                         {s.loginId}
                       </div>
                     </TableCell>
-                    <TableCell className="text-xs text-[#6B7570]">
+                    <TableCell className="text-xs text-[#5A625E]">
                       {s.groupName}
                     </TableCell>
                     <TableCell>{s.targetBand.toFixed(1)}</TableCell>

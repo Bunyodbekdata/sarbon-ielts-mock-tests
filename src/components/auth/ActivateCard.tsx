@@ -88,7 +88,7 @@ export function ActivateCard({ portal, loginHref }: ActivateCardProps) {
           <h2 className="text-2xl font-bold text-[#1F2A26] tracking-tight">
             {t("auth.activateTitle")}
           </h2>
-          <p className="mt-1.5 text-sm text-[#6B7570] mb-6">{t("auth.activateDesc")}</p>
+          <p className="mt-1.5 text-sm text-[#5A625E] mb-6">{t("auth.activateDesc")}</p>
 
           {error && (
             <div
@@ -103,7 +103,7 @@ export function ActivateCard({ portal, loginHref }: ActivateCardProps) {
             <div>
               <Label htmlFor="loginId">{t("auth.loginIdLabel")}</Label>
               <div className="relative">
-                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7570]" />
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5A625E]" />
                 <Input
                   id="loginId"
                   required
@@ -118,7 +118,7 @@ export function ActivateCard({ portal, loginHref }: ActivateCardProps) {
             <div>
               <Label htmlFor="code">{t("auth.activationCodeLabel")}</Label>
               <div className="relative">
-                <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7570]" />
+                <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5A625E]" />
                 <Input
                   id="code"
                   required
@@ -133,7 +133,7 @@ export function ActivateCard({ portal, loginHref }: ActivateCardProps) {
             <div>
               <Label htmlFor="newPassword">{t("auth.newPasswordLabel")}</Label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7570]" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5A625E]" />
                 <Input
                   id="newPassword"
                   type="password"
@@ -149,7 +149,7 @@ export function ActivateCard({ portal, loginHref }: ActivateCardProps) {
             <div>
               <Label htmlFor="confirmPassword">{t("auth.confirmPasswordLabel")}</Label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7570]" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5A625E]" />
                 <Input
                   id="confirmPassword"
                   type="password"

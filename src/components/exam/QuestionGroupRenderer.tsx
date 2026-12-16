@@ -206,7 +206,7 @@ export function QuestionGroupRenderer({
                     "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs cursor-pointer",
                     flagged[q.id]
                       ? "border-[#C8A64B] bg-[#FBF3DC] text-[#7D6117] font-semibold"
-                      : "border-[#E4E2DA] bg-white text-[#6B7570]"
+                      : "border-[#E4E2DA] bg-white text-[#5A625E]"
                   )}
                 >
                   <Flag className="h-3 w-3" /> Q{q.number}
@@ -243,7 +243,7 @@ export function QuestionGroupRenderer({
                     "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs cursor-pointer scroll-mt-24",
                     flagged[q.id]
                       ? "border-[#C8A64B] bg-[#FBF3DC] text-[#7D6117] font-semibold"
-                      : "border-[#E4E2DA] bg-white text-[#6B7570] hover:bg-[#F5F4EF]"
+                      : "border-[#E4E2DA] bg-white text-[#5A625E] hover:bg-[#F5F4EF]"
                   )}
                 >
                   <Flag className="h-3 w-3" /> Q{q.number}
@@ -350,15 +350,17 @@ export function QuestionGroupRenderer({
                     <button
                       type="button"
                       onClick={() => onToggleFlag(q.id)}
+                      aria-label={t("flagQuestion", { number: q.number })}
+                      aria-pressed={isFlagged}
+                      title={t("flagQuestion", { number: q.number })}
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs shrink-0 cursor-pointer",
+                        "inline-flex h-9 w-9 items-center justify-center rounded-lg border shrink-0 cursor-pointer transition-colors",
                         isFlagged
-                          ? "border-[#C8A64B] bg-[#FBF3DC] text-[#7D6117] font-semibold"
-                          : "border-[#E4E2DA] text-[#6B7570] hover:bg-[#F5F4EF]"
+                          ? "border-[#C8A64B] bg-[#FBF3DC] text-[#7D6117]"
+                          : "border-[#E4E2DA] text-[#5A625E] hover:bg-[#F5F4EF]"
                       )}
                     >
-                      <Flag className="h-3 w-3" />
-                      {q.number}
+                      <Flag className="h-3.5 w-3.5" />
                     </button>
                   </div>
 
@@ -384,17 +386,35 @@ export function QuestionGroupRenderer({
                       group.type === "tfng" ||
                       group.type === "ynng") &&
                     choiceOptions.length > 0 ? (
-                    <div className="space-y-1.5">
+                    <div
+                      className={cn(
+                        group.type === "mcq_single"
+                          ? "space-y-1.5"
+                          : "grid grid-cols-3 gap-2"
+                      )}
+                    >
                       {choiceOptions.map((opt) => {
                         const checked = val === opt.label;
+                        const isTriChoice =
+                          group.type === "tfng" || group.type === "ynng";
                         return (
                           <label
                             key={opt.label}
                             className={cn(
-                              "flex items-start gap-2.5 rounded-lg border px-3 py-2 text-sm cursor-pointer transition-colors",
-                              checked
-                                ? "border-[#0C3F30] bg-[#DCEAE0]/45 font-medium"
-                                : "border-[#E4E2DA] hover:bg-[#F5F4EF]"
+                              "cursor-pointer border transition-colors focus-within:ring-2 focus-within:ring-[#0C3F30]/60",
+                              isTriChoice
+                                ? cn(
+                                    "flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-center text-xs font-semibold",
+                                    checked
+                                      ? "border-[#0C3F30] bg-white text-[#0C3F30] shadow-sm"
+                                      : "border-[#E4E2DA] bg-[#F5F4EF]/60 text-[#1F2A26] hover:bg-[#F5F4EF]"
+                                  )
+                                : cn(
+                                    "flex items-start gap-2.5 rounded-lg px-3 py-2 text-sm",
+                                    checked
+                                      ? "border-[#0C3F30] bg-[#DCEAE0]/45 font-medium"
+                                      : "border-[#E4E2DA] hover:bg-[#F5F4EF]"
+                                  )
                             )}
                           >
                             <input
@@ -403,7 +423,10 @@ export function QuestionGroupRenderer({
                               value={opt.label}
                               checked={checked}
                               onChange={() => onAnswerChange(q.id, opt.label)}
-                              className="mt-0.5 h-4 w-4 accent-[#0C3F30]"
+                              className={cn(
+                                "h-4 w-4 shrink-0 accent-[#0C3F30]",
+                                isTriChoice ? "sr-only" : "mt-0.5"
+                              )}
                             />
                             <span>
                               {group.type === "mcq_single" && (

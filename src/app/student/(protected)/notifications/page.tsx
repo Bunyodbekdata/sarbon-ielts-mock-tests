@@ -36,7 +36,7 @@ export default async function StudentNotificationsPage() {
 
       {rows.length === 0 ? (
         <Card>
-          <CardContent className="p-8 text-center text-sm text-[#6B7570]">
+          <CardContent className="p-8 text-center text-sm text-[#5A625E]">
             {t("notifications.empty")}
           </CardContent>
         </Card>
@@ -58,7 +58,7 @@ export default async function StudentNotificationsPage() {
                       {!n.readAt && (
                         <Badge variant="gold">{t("common.newBadge")}</Badge>
                       )}
-                      <span className="text-xs text-[#6B7570]">
+                      <span className="text-xs text-[#5A625E]">
                         {formatDateTime(n.createdAt, locale)}
                       </span>
                     </div>

@@ -369,6 +369,9 @@ export function ReadingExam({
       saveStatus={saveStatus}
       submitting={submitting}
       lockViewport
+      answeredCount={answeredCount}
+      totalQuestions={allQuestions.length}
+      flaggedCount={Object.values(flagged).filter(Boolean).length}
       onSubmit={() => void handleSubmit(false)}
       onAutoExpire={() => void handleSubmit(true)}
       bottomBar={
@@ -395,7 +398,7 @@ export function ReadingExam({
                 </button>
               ))}
             </div>
-            <span className="text-xs font-medium text-[#6B7570] tabular-nums whitespace-nowrap shrink-0">
+            <span className="text-xs font-medium text-[#5A625E] tabular-nums whitespace-nowrap shrink-0">
               {t("answeredProgress", {
                 answered: answeredCount,
                 total: allQuestions.length,
@@ -515,7 +518,7 @@ export function ReadingExam({
         </div>
 
         <div className="flex items-center gap-1.5 text-xs shrink-0">
-          <span className="text-[#6B7570] mr-1">{t("fontSize")}:</span>
+          <span className="text-[#5A625E] mr-1">{t("fontSize")}:</span>
           {(["sm", "md", "lg"] as const).map((sz) => (
             <button
               key={sz}
@@ -543,7 +546,7 @@ export function ReadingExam({
           onTouchEnd={captureSelectionFromDom}
           onKeyUp={captureSelectionFromDom}
           onScroll={() => setSelectionPopup(null)}
-          className="flex-1 min-h-0 border-b lg:border-b-0 lg:border-r border-[#E4E2DA] bg-white lg:overflow-y-auto p-4 sm:p-6 space-y-4 select-text"
+          className="flex-1 min-h-0 border-b lg:border-b-0 lg:border-r border-[#E4E2DA] bg-[#FAF9F4] lg:overflow-y-auto p-4 sm:p-6 space-y-4 select-text"
         >
           {notesOpen && (
             <div className="rounded-xl border border-[#E4E2DA] bg-[#F5F4EF] p-4 space-y-3 mb-4">
@@ -582,19 +585,19 @@ export function ReadingExam({
           {activeSection?.passage ? (
             <>
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-[#0C3F30]">
-                  {activeSection.title}
+                <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A6D1F]">
+                  {t("passageLabel", { number: activePassageIdx + 1 })}
                 </div>
-                <h2 className="text-xl font-bold text-[#1F2A26] mt-1">
+                <h2 className="text-2xl font-semibold tracking-tight text-[#1F2A26] mt-2">
                   {activeSection.passage.title}
                 </h2>
                 {activeSection.passage.subtitle && (
-                  <p className="text-sm italic text-[#6B7570] mt-1">
+                  <p className="text-sm italic text-[#5A625E] mt-1">
                     {activeSection.passage.subtitle}
                   </p>
                 )}
                 {activeSection.passage.intro && (
-                  <p className="text-sm font-medium text-[#6B7570] mt-2">
+                  <p className="text-sm font-medium text-[#5A625E] mt-2">
                     {activeSection.passage.intro}
                   </p>
                 )}
@@ -632,7 +635,7 @@ export function ReadingExam({
               </div>
             </>
           ) : (
-            <p className="text-sm text-[#6B7570]">{activeSection?.instructions}</p>
+            <p className="text-sm text-[#5A625E]">{activeSection?.instructions}</p>
           )}
         </section>
 

@@ -44,20 +44,20 @@ export function GroupAnalyticsCharts({
           Module Averages by Group
         </div>
         {groupMetrics.length === 0 ? (
-          <p className="text-sm text-[#6B7570] py-12 text-center">No group data yet.</p>
+          <p className="text-sm text-[#5A625E] py-12 text-center">No group data yet.</p>
         ) : (
           <div className="h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={groupMetrics} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E4E2DA" />
-                <XAxis dataKey="groupName" tick={{ fontSize: 11, fill: "#6B7570" }} stroke="#E4E2DA" />
-                <YAxis domain={[0, 9]} ticks={[0, 3, 4, 5, 6, 7, 8, 9]} tick={{ fontSize: 11, fill: "#6B7570" }} stroke="#E4E2DA" />
+                <XAxis dataKey="groupName" tick={{ fontSize: 11, fill: "#5A625E" }} stroke="#E4E2DA" />
+                <YAxis domain={[0, 9]} ticks={[0, 3, 4, 5, 6, 7, 8, 9]} tick={{ fontSize: 11, fill: "#5A625E" }} stroke="#E4E2DA" />
                 <Tooltip contentStyle={{ borderRadius: "10px", borderColor: "#E4E2DA", fontSize: "12px" }} />
                 <Legend wrapperStyle={{ fontSize: "12px" }} />
                 <Bar dataKey="listeningAvg" name="Listening" fill="#C8A64B" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 <Bar dataKey="readingAvg" name="Reading" fill="#2E7D62" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 <Bar dataKey="writingAvg" name="Writing" fill="#0C3F30" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                <Bar dataKey="speakingAvg" name="Speaking" fill="#6B7570" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="speakingAvg" name="Speaking" fill="#5A625E" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -69,14 +69,14 @@ export function GroupAnalyticsCharts({
           Cohort Band Progression
         </div>
         {trend.length === 0 ? (
-          <p className="text-sm text-[#6B7570] py-12 text-center">No scored submissions yet.</p>
+          <p className="text-sm text-[#5A625E] py-12 text-center">No scored submissions yet.</p>
         ) : (
           <div className="h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trend} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E4E2DA" />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6B7570" }} stroke="#E4E2DA" />
-                <YAxis domain={[0, 9]} ticks={[0, 3, 4, 5, 6, 7, 8, 9]} tick={{ fontSize: 11, fill: "#6B7570" }} stroke="#E4E2DA" />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#5A625E" }} stroke="#E4E2DA" />
+                <YAxis domain={[0, 9]} ticks={[0, 3, 4, 5, 6, 7, 8, 9]} tick={{ fontSize: 11, fill: "#5A625E" }} stroke="#E4E2DA" />
                 <Tooltip contentStyle={{ borderRadius: "10px", borderColor: "#E4E2DA", fontSize: "12px" }} />
                 <Line type="monotone" dataKey="averageBand" name="Average Band" stroke="#0C3F30" strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={false} />
               </LineChart>

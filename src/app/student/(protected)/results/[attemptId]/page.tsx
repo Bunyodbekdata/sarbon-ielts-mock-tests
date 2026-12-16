@@ -53,7 +53,7 @@ export default async function StudentResultDetailPage({
                 {t(`modules.${summary.module}`)}
               </Badge>
               <CardTitle className="text-xl">{summary.testTitle}</CardTitle>
-              <p className="text-xs text-[#6B7570] mt-1">
+              <p className="text-xs text-[#5A625E] mt-1">
                 {formatDateTime(summary.dateMs, locale)}
               </p>
             </div>
@@ -72,19 +72,19 @@ export default async function StudentResultDetailPage({
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="rounded-xl border border-[#E4E2DA] p-4">
-              <div className="text-xs text-[#6B7570]">{t("modules.listening")}</div>
+              <div className="text-xs text-[#5A625E]">{t("modules.listening")}</div>
               <div className="min-h-[34px] flex items-center text-2xl font-bold text-[#0C3F30] mt-1 tabular-nums">
                 {formatBand(summary.listeningBand)}
               </div>
             </div>
             <div className="rounded-xl border border-[#E4E2DA] p-4">
-              <div className="text-xs text-[#6B7570]">{t("modules.reading")}</div>
+              <div className="text-xs text-[#5A625E]">{t("modules.reading")}</div>
               <div className="min-h-[34px] flex items-center text-2xl font-bold text-[#0C3F30] mt-1 tabular-nums">
                 {formatBand(summary.readingBand)}
               </div>
             </div>
             <div className="rounded-xl border border-[#E4E2DA] p-4">
-              <div className="text-xs text-[#6B7570]">{t("modules.writing")}</div>
+              <div className="text-xs text-[#5A625E]">{t("modules.writing")}</div>
               <div className="min-h-[34px] flex items-center text-2xl font-bold text-[#0C3F30] mt-1 tabular-nums">
                 {summary.waitingModules.includes("writing") ? (
                   <Badge variant="gold">{t("common.waitingForReview")}</Badge>
@@ -94,7 +94,7 @@ export default async function StudentResultDetailPage({
               </div>
             </div>
             <div className="rounded-xl border border-[#E4E2DA] p-4">
-              <div className="text-xs text-[#6B7570]">{t("modules.speaking")}</div>
+              <div className="text-xs text-[#5A625E]">{t("modules.speaking")}</div>
               <div className="min-h-[34px] flex items-center text-2xl font-bold text-[#0C3F30] mt-1 tabular-nums">
                 {summary.speakingOmitted ? (
                   <Badge variant="muted">{t("common.comingSoon")}</Badge>
@@ -108,7 +108,7 @@ export default async function StudentResultDetailPage({
           </div>
 
           {summary.rawScore !== null && (
-            <div className="mt-4 text-sm text-[#6B7570] tabular-nums">
+            <div className="mt-4 text-sm text-[#5A625E] tabular-nums">
               <strong className="text-[#1F2A26]">
                 {t("student.rawScore", {
                   raw: summary.rawScore,
@@ -187,7 +187,7 @@ export default async function StudentResultDetailPage({
               )}
               {ar.comments && (
                 <div>
-                  <div className="text-xs font-semibold uppercase text-[#6B7570] mb-1">
+                  <div className="text-xs font-semibold uppercase text-[#5A625E] mb-1">
                     {t("teacher.comments")}
                   </div>
                   <p className="text-sm text-[#1F2A26] whitespace-pre-wrap">
@@ -197,7 +197,7 @@ export default async function StudentResultDetailPage({
               )}
               {ar.strengths && (
                 <div>
-                  <div className="text-xs font-semibold uppercase text-[#6B7570] mb-1">
+                  <div className="text-xs font-semibold uppercase text-[#5A625E] mb-1">
                     {t("teacher.strengths")}
                   </div>
                   <p className="text-sm text-[#1F2A26] whitespace-pre-wrap">
@@ -207,7 +207,7 @@ export default async function StudentResultDetailPage({
               )}
               {ar.improvements && (
                 <div>
-                  <div className="text-xs font-semibold uppercase text-[#6B7570] mb-1">
+                  <div className="text-xs font-semibold uppercase text-[#5A625E] mb-1">
                     {t("teacher.improvements")}
                   </div>
                   <p className="text-sm text-[#1F2A26] whitespace-pre-wrap">

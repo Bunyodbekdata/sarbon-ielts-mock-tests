@@ -37,12 +37,12 @@ export default async function TeacherGroupDetailPage({
         <div>
           <Link
             href="/teacher/groups"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#6B7570] hover:text-[#0C3F30] mb-1"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#5A625E] hover:text-[#0C3F30] mb-1"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> {t("nav.groups")}
           </Link>
           <h1 className="text-2xl font-bold text-[#1F2A26]">{data.group.name}</h1>
-          <p className="text-sm text-[#6B7570]">
+          <p className="text-sm text-[#5A625E]">
             {data.group.level} •{" "}
             {t("teacher.studentsInline", { count: data.students.length })}
           </p>
@@ -61,7 +61,7 @@ export default async function TeacherGroupDetailPage({
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {data.students.length === 0 ? (
-            <p className="px-6 py-4 text-sm text-[#6B7570]">{t("common.noData")}</p>
+            <p className="px-6 py-4 text-sm text-[#5A625E]">{t("common.noData")}</p>
           ) : (
             <Table>
               <TableHeader>
@@ -83,7 +83,7 @@ export default async function TeacherGroupDetailPage({
                     <TableCell className="font-medium text-[#1F2A26]">
                       {s.fullName}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-[#6B7570]">
+                    <TableCell className="font-mono text-xs text-[#5A625E]">
                       {s.loginId}
                     </TableCell>
                     <TableCell className="tabular-nums">{s.targetBand.toFixed(1)}</TableCell>
@@ -116,7 +116,7 @@ export default async function TeacherGroupDetailPage({
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {data.assignments.length === 0 ? (
-            <p className="px-6 py-4 text-sm text-[#6B7570]">{t("common.noData")}</p>
+            <p className="px-6 py-4 text-sm text-[#5A625E]">{t("common.noData")}</p>
           ) : (
             <Table>
               <TableHeader>
@@ -134,10 +134,10 @@ export default async function TeacherGroupDetailPage({
                     <TableCell>
                       <Badge variant="sage">{t(`modules.${a.module}`)}</Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                    <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                       {formatDateTime(a.opensAt, locale)}
                     </TableCell>
-                    <TableCell className="text-xs text-[#6B7570] whitespace-nowrap tabular-nums">
+                    <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
                       {formatDateTime(a.closesAt, locale)}
                     </TableCell>
                   </TableRow>

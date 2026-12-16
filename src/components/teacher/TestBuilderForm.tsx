@@ -617,7 +617,7 @@ export function TestBuilderForm({
 
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold uppercase text-[#6B7570]">
+                        <span className="text-xs font-semibold uppercase text-[#5A625E]">
                           Questions ({part.questions.length})
                         </span>
                         <Button
@@ -812,7 +812,7 @@ export function TestBuilderForm({
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold uppercase text-[#6B7570]">
+                        <span className="text-xs font-semibold uppercase text-[#5A625E]">
                           Questions ({pas.questions.length})
                         </span>
                         <Button

@@ -38,7 +38,7 @@ export function SarbonLogo({
             </span>
             <div className="mt-0.5 flex items-center gap-1.5">
               <span className="h-px w-3 bg-[#C8A64B]" />
-              <span className="text-[8px] font-semibold tracking-[0.22em] text-[#6B7570] uppercase">
+              <span className="text-[8px] font-semibold tracking-[0.22em] text-[#5A625E] uppercase">
                 LEARNING CENTER
               </span>
               <span className="h-px w-3 bg-[#C8A64B]" />

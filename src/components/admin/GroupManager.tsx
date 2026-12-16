@@ -147,7 +147,7 @@ export function GroupManager({
                   </div>
                   <div>
                     <CardTitle className="text-base">{grp.name}</CardTitle>
-                    <p className="text-xs text-[#6B7570]">
+                    <p className="text-xs text-[#5A625E]">
                       {grp.level} • {grp.teachers.length} {t("nav.teachers")} •{" "}
                       {grp.students.length} {t("nav.students")}
                     </p>
@@ -179,7 +179,7 @@ export function GroupManager({
                 {!isEditing ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                     <div>
-                      <div className="text-xs font-semibold uppercase text-[#6B7570] mb-1">
+                      <div className="text-xs font-semibold uppercase text-[#5A625E] mb-1">
                         {t("nav.teachers")}
                       </div>
                       <div className="text-[#1F2A26]">
@@ -187,7 +187,7 @@ export function GroupManager({
                       </div>
                     </div>
                     <div>
-                      <div className="text-xs font-semibold uppercase text-[#6B7570] mb-1">
+                      <div className="text-xs font-semibold uppercase text-[#5A625E] mb-1">
                         {t("nav.students")}
                       </div>
                       <div className="text-[#1F2A26]">

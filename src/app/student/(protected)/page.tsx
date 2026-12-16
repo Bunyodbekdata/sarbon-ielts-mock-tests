@@ -33,7 +33,6 @@ export default async function StudentDashboardPage() {
     getStudentPracticeCatalog(user.id),
   ]);
 
-  // Resolve configured modules for any full_mock assignments so cards show e.g. "Listening • Reading • Writing"
   const fullMockTestIds = Array.from(
     new Set(
       assignments
@@ -59,7 +58,6 @@ export default async function StudentDashboardPage() {
     }
   }
 
-  // Sort assigned mocks: in-progress first, then available, then scheduled, then completed/closed
   const sortedMocks = [...assignments].sort((a, b) => {
     const rank = (item: (typeof assignments)[number]) => {
       if (item.inProgressAttempt) return 0;
@@ -102,14 +100,15 @@ export default async function StudentDashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* Greeting Header (Clean Warm Ivory Surface — Scores live in Profile) */}
+      {/* Greeting Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1F2A26]">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-ink)]">
             {t("student.welcomeBack", { name: user.fullName })}
           </h1>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-full bg-[#DCEAE0] px-3 py-1 text-xs font-semibold text-[#0C3F30]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--soft-accent-bg)] border border-[var(--soft-accent-border)] px-3 py-1 text-xs font-semibold text-[var(--soft-accent-ink)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-primary)]" />
               {t("student.groupLabel")}: {groupNames} • Academic IELTS
             </span>
           </div>
@@ -117,35 +116,36 @@ export default async function StudentDashboardPage() {
 
         <Link
           href="/student/profile"
-          className="inline-flex items-center justify-center gap-2 self-start sm:self-auto rounded-xl border border-[#E4E2DA] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0C3F30] shadow-xs hover:bg-[#F5F4EF] hover:border-[#0C3F30]/25 transition-colors whitespace-nowrap"
+          className="inline-flex h-10 items-center justify-center gap-2 self-start sm:self-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 text-xs sm:text-sm font-semibold text-[var(--soft-accent-ink)] shadow-xs hover:bg-[var(--bg-paper)] transition-colors whitespace-nowrap"
         >
           {t("student.viewProgressInProfile")}
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
-      {/* Top 4 Learning Pillars: 1. Mock · 2. IELTS Practice · 3. Lessons · 4. Daily Activities */}
+      {/* Top 4 Learning Pillars */}
       <section
         aria-label="Student learning sections"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
-        {/* 1. Mock (Highlighted Deep Forest Green Card) */}
-        <div className="relative flex flex-col justify-between rounded-2xl border-2 border-[#C8A64B]/70 bg-[#0C3F30] p-5 text-white shadow-[0_10px_28px_rgba(12,63,48,0.18)]">
+        {/* 1. Mock */}
+        <div className="relative flex flex-col justify-between rounded-2xl border-2 border-[var(--brand-cta)]/65 bg-[var(--brand-topbar)] p-5 text-[var(--brand-topbar-text)] shadow-[var(--card-shadow)]">
           <div>
             <div className="flex items-start justify-between gap-2 mb-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 border border-[#C8A64B]/40 text-[#E5C873]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 border border-[var(--brand-cta)]/40 text-[var(--brand-cta)]">
                 <ClipboardCheck className="h-5 w-5" />
               </div>
-              <span className="inline-flex items-center rounded-full bg-[#FBF3DC] px-2.5 py-0.5 text-[11px] font-semibold text-[#7D6117]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold-soft-bg)] border border-[var(--gold-soft-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--gold-soft-ink)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-cta)]" />
                 {activeMockCount > 0
                   ? t("student.pillarMockActiveCount", { count: activeMockCount })
                   : t("student.pillarMockNone")}
               </span>
             </div>
-            <h2 className="text-lg font-bold tracking-tight text-white">
+            <h2 className="text-lg font-bold tracking-tight text-[var(--brand-topbar-text)]">
               {t("student.pillarMockTitle")}
             </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#DCEAE0]/85">
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--brand-topbar-sub)]">
               {t("student.pillarMockDesc")}
             </p>
           </div>
@@ -154,7 +154,7 @@ export default async function StudentDashboardPage() {
             {firstActionableMock?.inProgressAttempt ? (
               <Link
                 href={`/student/exam/${firstActionableMock.inProgressAttempt.id}`}
-                className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#C8A64B] px-4 text-sm font-semibold text-[#1F2A26] hover:bg-[#B6943C] transition-colors whitespace-nowrap"
+                className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-cta)] px-4 text-sm font-semibold text-[var(--brand-cta-ink)] hover:bg-[var(--brand-cta-hover)] transition-colors whitespace-nowrap"
               >
                 {t("student.resumeTest")}
                 <ArrowRight className="h-4 w-4" />
@@ -162,7 +162,7 @@ export default async function StudentDashboardPage() {
             ) : (
               <a
                 href="#mock-section"
-                className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#C8A64B] px-4 text-sm font-semibold text-[#1F2A26] hover:bg-[#B6943C] transition-colors whitespace-nowrap"
+                className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-cta)] px-4 text-sm font-semibold text-[var(--brand-cta-ink)] hover:bg-[var(--brand-cta-hover)] transition-colors whitespace-nowrap"
               >
                 {t("student.pillarMockCta")}
                 <ArrowRight className="h-4 w-4" />
@@ -171,21 +171,21 @@ export default async function StudentDashboardPage() {
           </div>
         </div>
 
-        {/* 2. IELTS Practice (Cambridge 19 Library) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[#E4E2DA] bg-white p-5 shadow-[0_2px_12px_rgba(12,63,48,0.05)] hover:border-[#0C3F30]/35 transition-colors">
+        {/* 2. IELTS Practice */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-[var(--card-shadow)] hover:border-[var(--brand-primary)]/40 transition-colors">
           <div>
             <div className="flex items-start justify-between gap-2 mb-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#DCEAE0]/60 text-[#0C3F30]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--soft-accent-bg)] text-[var(--soft-accent-ink)]">
                 <BookOpen className="h-5 w-5" />
               </div>
-              <span className="inline-flex items-center rounded-full bg-[#DCEAE0] px-2.5 py-0.5 text-[11px] font-semibold text-[#0C3F30]">
+              <span className="inline-flex items-center rounded-full bg-[var(--soft-accent-bg)] border border-[var(--soft-accent-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--soft-accent-ink)]">
                 {t("student.pillarPracticeBadge", { count: cambridgeTestCount })}
               </span>
             </div>
-            <h2 className="text-lg font-bold tracking-tight text-[#1F2A26]">
+            <h2 className="text-lg font-bold tracking-tight text-[var(--text-ink)]">
               {t("student.pillarPracticeTitle")}
             </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#525C57]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
               {t("student.pillarPracticeDesc")}
             </p>
           </div>
@@ -193,7 +193,7 @@ export default async function StudentDashboardPage() {
           <div className="mt-5">
             <Link
               href="/student/practice"
-              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[#0C3F30] bg-white px-4 text-sm font-semibold text-[#0C3F30] hover:bg-[#0C3F30] hover:text-white transition-colors whitespace-nowrap"
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--brand-primary)] bg-[var(--bg-paper)] px-4 text-sm font-semibold text-[var(--soft-accent-ink)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-text)] transition-colors whitespace-nowrap"
             >
               {t("student.pillarPracticeCta")}
               <ArrowRight className="h-4 w-4" />
@@ -201,59 +201,61 @@ export default async function StudentDashboardPage() {
           </div>
         </div>
 
-        {/* 3. Lessons (Open & Coming Soon) */}
+        {/* 3. Lessons */}
         <Link
           href="/student/lessons"
-          className="group flex flex-col justify-between rounded-2xl border border-[#E4E2DA] bg-white p-5 shadow-[0_2px_12px_rgba(12,63,48,0.05)] hover:border-[#C8A64B]/60 transition-colors"
+          className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-[var(--card-shadow)] hover:border-[var(--brand-cta)]/60 transition-colors"
         >
           <div>
             <div className="flex items-start justify-between gap-2 mb-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5F4EF] text-[#525C57] group-hover:bg-[#FBF3DC] group-hover:text-[#7D6117] transition-colors">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-canvas)] text-[var(--text-muted)] group-hover:bg-[var(--gold-soft-bg)] group-hover:text-[var(--gold-soft-ink)] transition-colors">
                 <PlaySquare className="h-5 w-5" />
               </div>
-              <span className="inline-flex items-center rounded-full bg-[#FBF3DC] border border-[#E8D59C] px-2.5 py-0.5 text-[11px] font-semibold text-[#7D6117]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold-soft-bg)] border border-[var(--gold-soft-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--gold-soft-ink)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-cta)]" />
                 {t("common.comingSoon")}
               </span>
             </div>
-            <h2 className="text-lg font-bold tracking-tight text-[#1F2A26]">
+            <h2 className="text-lg font-bold tracking-tight text-[var(--text-ink)]">
               {t("student.pillarLessonsTitle")}
             </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#525C57]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
               {t("student.pillarLessonsDesc")}
             </p>
           </div>
 
           <div className="mt-5">
-            <span className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-[#F5F4EF] px-4 text-sm font-semibold text-[#525C57] group-hover:bg-[#EFECE3] transition-colors">
+            <span className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-4 text-sm font-semibold text-[var(--text-muted)] group-hover:bg-[var(--bg-paper)] transition-colors">
               {t("common.comingSoon")}
             </span>
           </div>
         </Link>
 
-        {/* 4. Daily Activities (Open & Coming Soon) */}
+        {/* 4. Daily Activities */}
         <Link
           href="/student/daily-activities"
-          className="group flex flex-col justify-between rounded-2xl border border-[#E4E2DA] bg-white p-5 shadow-[0_2px_12px_rgba(12,63,48,0.05)] hover:border-[#C8A64B]/60 transition-colors"
+          className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-[var(--card-shadow)] hover:border-[var(--brand-cta)]/60 transition-colors"
         >
           <div>
             <div className="flex items-start justify-between gap-2 mb-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5F4EF] text-[#525C57] group-hover:bg-[#FBF3DC] group-hover:text-[#7D6117] transition-colors">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-canvas)] text-[var(--text-muted)] group-hover:bg-[var(--gold-soft-bg)] group-hover:text-[var(--gold-soft-ink)] transition-colors">
                 <Flame className="h-5 w-5" />
               </div>
-              <span className="inline-flex items-center rounded-full bg-[#FBF3DC] border border-[#E8D59C] px-2.5 py-0.5 text-[11px] font-semibold text-[#7D6117]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold-soft-bg)] border border-[var(--gold-soft-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--gold-soft-ink)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-cta)]" />
                 {t("common.comingSoon")}
               </span>
             </div>
-            <h2 className="text-lg font-bold tracking-tight text-[#1F2A26]">
+            <h2 className="text-lg font-bold tracking-tight text-[var(--text-ink)]">
               {t("student.pillarDailyTitle")}
             </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#525C57]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
               {t("student.pillarDailyDesc")}
             </p>
           </div>
 
           <div className="mt-5">
-            <span className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-[#F5F4EF] px-4 text-sm font-semibold text-[#525C57] group-hover:bg-[#EFECE3] transition-colors">
+            <span className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-4 text-sm font-semibold text-[var(--text-muted)] group-hover:bg-[var(--bg-paper)] transition-colors">
               {t("common.comingSoon")}
             </span>
           </div>
@@ -263,27 +265,27 @@ export default async function StudentDashboardPage() {
       {/* Mock Section — Exclusively Teacher/Admin Assigned Exams */}
       <section id="mock-section" className="space-y-4 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg sm:text-xl font-bold text-[#1F2A26]">
+          <h2 className="text-lg sm:text-xl font-bold text-[var(--text-ink)]">
             {primaryGroup
               ? t("student.assignedMocksHeading", { group: primaryGroup })
               : t("student.assignedMocksDefaultHeading")}
           </h2>
-          <span className="text-xs font-medium text-[#525C57]">
+          <span className="text-xs font-medium text-[var(--text-muted)]">
             {t("student.assignedCount", { count: sortedMocks.length })}
           </span>
         </div>
 
         {sortedMocks.length === 0 ? (
-          <div className="rounded-2xl border border-[#E4E2DA] bg-white p-8 text-center shadow-xs">
-            <p className="text-sm font-medium text-[#1F2A26]">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-8 text-center shadow-xs">
+            <p className="text-sm font-medium text-[var(--text-ink)]">
               {t("student.noAssignedMocks")}
             </p>
-            <p className="mt-1.5 text-xs text-[#525C57]">
+            <p className="mt-1.5 text-xs text-[var(--text-muted)]">
               {t("student.practiceHint")}
             </p>
             <Link
               href="/student/practice"
-              className="mt-4 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#0C3F30] px-4 text-xs font-semibold text-white hover:bg-[#093226] transition-colors"
+              className="mt-4 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-4 text-xs font-semibold text-[var(--brand-primary-text)] hover:bg-[var(--brand-primary-hover)] transition-colors"
             >
               {t("student.pillarPracticeCta")}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -312,9 +314,7 @@ export default async function StudentDashboardPage() {
               const moduleLabelText =
                 item.test.module === "full_mock" && compModules.length > 0
                   ? compModules
-                      .map((m) =>
-                        m.charAt(0).toUpperCase() + m.slice(1)
-                      )
+                      .map((m) => m.charAt(0).toUpperCase() + m.slice(1))
                       .join(" • ")
                   : t(`modules.${item.test.module}`);
 
@@ -322,29 +322,27 @@ export default async function StudentDashboardPage() {
                 <div
                   key={item.assignment.id}
                   className={cn(
-                    "relative overflow-hidden rounded-2xl border bg-white p-5 shadow-[0_2px_12px_rgba(12,63,48,0.05)] transition-colors",
+                    "relative overflow-hidden rounded-2xl border bg-[var(--bg-card)] p-5 shadow-[var(--card-shadow)] transition-colors",
                     isInProgress || canStart
-                      ? "border-[#E4E2DA] border-l-4 border-l-[#C8A64B]"
-                      : "border-[#E4E2DA]"
+                      ? "border-[var(--border-subtle)] border-l-4 border-l-[var(--brand-cta)]"
+                      : "border-[var(--border-subtle)]"
                   )}
                 >
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0 space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base sm:text-lg font-bold text-[#1F2A26] truncate">
-                          {item.test.title}
-                        </h3>
-                      </div>
+                      <h3 className="text-base sm:text-lg font-bold text-[var(--text-ink)] truncate">
+                        {item.test.title}
+                      </h3>
 
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="inline-flex items-center rounded-full bg-[#DCEAE0] px-2.5 py-0.5 font-semibold text-[#0C3F30]">
+                        <span className="inline-flex items-center rounded-full bg-[var(--soft-accent-bg)] border border-[var(--soft-accent-border)] px-2.5 py-0.5 font-semibold text-[var(--soft-accent-ink)]">
                           {moduleLabelText}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F4EF] px-2.5 py-0.5 font-medium text-[#525C57]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-2.5 py-0.5 font-medium text-[var(--text-muted)]">
                           <Clock className="h-3 w-3" />
                           {durationMin} {t("common.minutes")}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F4EF] px-2.5 py-0.5 font-medium text-[#525C57]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-2.5 py-0.5 font-medium text-[var(--text-muted)]">
                           <Calendar className="h-3 w-3" />
                           {t("student.assignedByTeacher")} •{" "}
                           {t("student.closesAt")}:{" "}
@@ -377,7 +375,7 @@ export default async function StudentDashboardPage() {
                       {isInProgress && item.inProgressAttempt ? (
                         <Link
                           href={`/student/exam/${item.inProgressAttempt.id}`}
-                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#C8A64B] px-5 text-sm font-semibold text-[#1F2A26] hover:bg-[#B6943C] transition-colors whitespace-nowrap"
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-cta)] px-5 text-sm font-semibold text-[var(--brand-cta-ink)] hover:bg-[var(--brand-cta-hover)] transition-colors whitespace-nowrap"
                         >
                           {t("student.resumeTest")}
                           <ArrowRight className="h-4 w-4" />
@@ -392,7 +390,7 @@ export default async function StudentDashboardPage() {
                       ) : item.latestAttempt ? (
                         <Link
                           href={`/student/results/${item.latestAttempt.id}`}
-                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#E4E2DA] bg-[#F5F4EF] px-4 text-sm font-semibold text-[#0C3F30] hover:bg-[#EAE7DD] transition-colors whitespace-nowrap"
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--soft-accent-border)] bg-[var(--soft-accent-bg)] px-4 text-sm font-semibold text-[var(--soft-accent-ink)] hover:opacity-90 transition-opacity whitespace-nowrap"
                         >
                           {t("nav.results")}
                         </Link>
@@ -400,7 +398,7 @@ export default async function StudentDashboardPage() {
 
                       <Link
                         href={`/student/tests/${item.assignment.id}`}
-                        className="inline-flex h-10 items-center justify-center rounded-xl border border-[#E4E2DA] bg-white px-4 text-sm font-medium text-[#1F2A26] hover:bg-[#F5F4EF] transition-colors whitespace-nowrap"
+                        className="inline-flex h-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-4 text-sm font-medium text-[var(--text-ink)] hover:bg-[var(--bg-canvas)] transition-colors whitespace-nowrap"
                       >
                         {t("student.viewDetails")}
                       </Link>
@@ -412,11 +410,11 @@ export default async function StudentDashboardPage() {
           </div>
         )}
 
-        <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[#525C57]">
+        <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
           <span>{t("student.practiceHint")}</span>
           <Link
             href="/student/practice"
-            className="inline-flex items-center gap-1 font-semibold text-[#0C3F30] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[var(--soft-accent-ink)] hover:underline"
           >
             {t("student.pillarPracticeTitle")}
             <ArrowRight className="h-3.5 w-3.5" />

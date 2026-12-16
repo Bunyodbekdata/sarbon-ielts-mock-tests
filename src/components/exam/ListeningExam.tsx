@@ -321,23 +321,30 @@ export function ListeningExam({
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {sections.map((sec, idx) => (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => setActiveTab(idx)}
-                  className={cn(
-                    "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0",
-                    activeTab === idx
-                      ? "bg-[#0C3F30] text-white"
-                      : "bg-[#F5F4EF] text-[#1F2A26] hover:bg-[#DCEAE0]"
-                  )}
-                >
-                  {t("partLabel", { number: idx + 1 })}
-                </button>
-              ))}
+              {sections.map((sec, idx) => {
+                const secQs = sec.questionGroups.flatMap((g) => g.questions);
+                const secAns = secQs.filter((q) => Boolean(answeredMap[q.id])).length;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => setActiveTab(idx)}
+                    className={cn(
+                      "rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 border",
+                      activeTab === idx
+                        ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)]"
+                        : "bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:bg-[var(--soft-accent-bg)] hover:text-[var(--soft-accent-ink)]"
+                    )}
+                  >
+                    {t("partLabel", { number: idx + 1 })}{" "}
+                    <span className="opacity-80 tabular-nums">
+                      {secAns}/{secQs.length}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-            <span className="text-xs font-medium text-[#5A625E] tabular-nums whitespace-nowrap shrink-0">
+            <span className="text-xs font-medium text-[var(--text-muted)] tabular-nums whitespace-nowrap shrink-0">
               {t("answeredProgress", {
                 answered: answeredCount,
                 total: allQuestions.length,
@@ -345,8 +352,11 @@ export function ListeningExam({
             </span>
           </div>
 
-          <div className="flex flex-nowrap overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible items-center gap-1">
-            {allQuestions.map((q) => {
+          <div className="flex flex-nowrap overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden items-center gap-1.5">
+            {(sections[activeTab]
+              ? sections[activeTab].questionGroups.flatMap((g) => g.questions)
+              : allQuestions
+            ).map((q) => {
               const isAnswered = Boolean(answeredMap[q.id]);
               const isFlagged = Boolean(flagged[q.id]);
               return (
@@ -354,23 +364,26 @@ export function ListeningExam({
                   key={q.id}
                   type="button"
                   onClick={() => {
-                    const secIdx = sections.findIndex((s) => s.id === q.sectionId);
-                    if (secIdx >= 0) setActiveTab(secIdx);
                     window.setTimeout(() => {
                       document
                         .getElementById(`exam-q-${q.number}`)
                         ?.scrollIntoView({ behavior: "smooth", block: "center" });
-                    }, 50);
+                    }, 30);
                   }}
                   className={cn(
-                    "h-7 min-w-7 shrink-0 rounded text-[11px] font-semibold px-1 cursor-pointer border tabular-nums",
+                    "relative h-8 min-w-8 shrink-0 rounded-[9px] text-xs font-bold px-1.5 cursor-pointer border transition-colors tabular-nums",
                     isAnswered
-                      ? "bg-[#0C3F30] text-white border-[#0C3F30]"
-                      : "bg-white text-[#1F2A26] border-[#E4E2DA]",
-                    isFlagged && "ring-2 ring-[#C8A64B]"
+                      ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)]"
+                      : "bg-[var(--bg-card)] text-[var(--text-ink)] border-[var(--border-subtle)] hover:border-[var(--brand-primary)]/50"
                   )}
                 >
                   {q.number}
+                  {isFlagged && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-[var(--brand-cta)]"
+                    />
+                  )}
                 </button>
               );
             })}

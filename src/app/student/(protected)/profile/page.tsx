@@ -1,11 +1,25 @@
+import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Palette } from "lucide-react";
 import { requirePortalRole } from "@/server/authz";
 import { getStudentProfileProgressData } from "@/server/student/queries";
+import {
+  DEFAULT_THEME,
+  THEME_COOKIE_NAME,
+  isValidSarbonTheme,
+} from "@/lib/theme";
 import { formatBand, formatDate } from "@/lib/utils";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LanguageSelector } from "@/components/common/LanguageSelector";
 import { PasswordChangeForm } from "@/components/student/ProfileForms";
+import { ThemePicker } from "@/components/student/ThemePicker";
 import {
   BandProgressChart,
   type BandProgressPoint,
@@ -15,11 +29,16 @@ export const dynamic = "force-dynamic";
 
 export default async function StudentProfilePage() {
   const user = await requirePortalRole("student");
-  const t = await getTranslations();
-  const locale = await getLocale();
-  const { context, results, summary } = await getStudentProfileProgressData(
-    user.id
-  );
+  const [t, locale, cookieStore, { context, results, summary }] =
+    await Promise.all([
+      getTranslations(),
+      getLocale(),
+      cookies(),
+      getStudentProfileProgressData(user.id),
+    ]);
+
+  const rawTheme = cookieStore.get(THEME_COOKIE_NAME)?.value;
+  const activeTheme = isValidSarbonTheme(rawTheme) ? rawTheme : DEFAULT_THEME;
 
   const initials =
     user.fullName
@@ -32,7 +51,6 @@ export default async function StudentProfilePage() {
   const groupNames =
     context.groups.map((g) => g.name).join(", ") || t("common.notAvailable");
 
-  // Compute overall band display for the circular ring
   const moduleScores = [
     summary.listening.score,
     summary.reading.score,
@@ -57,7 +75,6 @@ export default async function StudentProfilePage() {
     : 0;
   const ringOffset = ringCircumference * (1 - ringRatio);
 
-  // Delta vs previous scored result (newest-first `results`)
   const scoredResults = results.filter(
     (r) => typeof r.overallBand === "number"
   );
@@ -93,21 +110,23 @@ export default async function StudentProfilePage() {
       key: "writing" as const,
       label: "Writing",
       data: summary.writing,
-      badge: summary.writing.score !== null
-        ? t("status.completed")
-        : summary.writing.pending
-          ? t("status.awaiting_review")
-          : null,
+      badge:
+        summary.writing.score !== null
+          ? t("status.completed")
+          : summary.writing.pending
+            ? t("status.awaiting_review")
+            : null,
     },
     {
       key: "speaking" as const,
       label: "Speaking",
       data: summary.speaking,
-      badge: summary.speaking.score !== null
-        ? t("status.completed")
-        : summary.speaking.pending
-          ? t("status.awaiting_review")
-          : t("common.comingSoon"),
+      badge:
+        summary.speaking.score !== null
+          ? t("status.completed")
+          : summary.speaking.pending
+            ? t("status.awaiting_review")
+            : t("common.comingSoon"),
     },
   ];
 
@@ -126,44 +145,44 @@ export default async function StudentProfilePage() {
   return (
     <div className="space-y-6">
       {/* Top Student Identity & Overall Band Score Banner Card */}
-      <section className="rounded-2xl border-2 border-[#C8A64B]/65 bg-[#0C3F30] p-6 sm:p-7 text-white shadow-[0_12px_32px_rgba(12,63,48,0.18)]">
+      <section className="rounded-2xl border-2 border-[var(--brand-cta)]/55 bg-[var(--brand-topbar)] p-6 sm:p-7 text-[var(--brand-topbar-text)] shadow-[var(--card-shadow)] transition-colors duration-150">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          {/* Left Identity */}
           <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-            <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full border-2 border-[#C8A64B] bg-[#F6F5F0] text-xl sm:text-2xl font-bold text-[#0C3F30]">
+            <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full border-2 border-[var(--brand-cta)] bg-[var(--bg-paper)] text-xl sm:text-2xl font-bold text-[var(--brand-primary)]">
               {initials}
             </div>
             <div className="min-w-0 space-y-1.5">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white truncate">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--brand-topbar-text)] truncate">
                 {user.fullName}
               </h1>
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[#DCEAE0]/90">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[var(--brand-topbar-sub)]">
                 <span>
                   {t("auth.loginIdLabel")}:{" "}
-                  <strong className="font-mono text-white">
+                  <strong className="font-mono text-[var(--brand-topbar-text)]">
                     {user.loginId}
                   </strong>
                 </span>
                 <span aria-hidden="true">•</span>
                 <span>
                   {t("student.groupLabel")}:{" "}
-                  <strong className="text-white">{groupNames}</strong>
+                  <strong className="text-[var(--brand-topbar-text)]">
+                    {groupNames}
+                  </strong>
                 </span>
                 <span aria-hidden="true">•</span>
                 <span>
                   {t("student.targetBandLabel")}:{" "}
-                  <strong className="text-[#E5C873] tabular-nums">
+                  <strong className="text-[var(--brand-cta)] tabular-nums">
                     {context.targetBand.toFixed(1)}
                   </strong>
                 </span>
               </div>
-              <p className="text-xs text-[#DCEAE0]/75">
+              <p className="text-xs text-[var(--brand-topbar-sub)]/80">
                 {t("student.profileExamsCompleted", { count: results.length })}
               </p>
             </div>
           </div>
 
-          {/* Right Overall Band Score Ring */}
           <div className="flex items-center gap-4 sm:gap-5 shrink-0">
             <div className="relative h-24 w-24 shrink-0">
               <svg
@@ -176,7 +195,7 @@ export default async function StudentProfilePage() {
                   cy="50"
                   r={ringRadius}
                   fill="none"
-                  stroke="rgba(255,255,255,0.14)"
+                  stroke="rgba(255,255,255,0.16)"
                   strokeWidth="8"
                 />
                 {hasRingArc && (
@@ -185,7 +204,7 @@ export default async function StudentProfilePage() {
                     cy="50"
                     r={ringRadius}
                     fill="none"
-                    stroke="#C8A64B"
+                    stroke="var(--brand-cta)"
                     strokeWidth="8"
                     strokeLinecap="round"
                     strokeDasharray={ringCircumference}
@@ -194,10 +213,10 @@ export default async function StudentProfilePage() {
                 )}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-2xl font-bold tabular-nums text-white leading-none">
+                <span className="text-2xl font-bold tabular-nums text-[var(--brand-topbar-text)] leading-none">
                   {ringScore !== null ? formatBand(ringScore) : "—"}
                 </span>
-                <span className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-[#DCEAE0]/80">
+                <span className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-[var(--brand-topbar-sub)]">
                   {t("student.overallBand")}
                 </span>
               </div>
@@ -205,11 +224,11 @@ export default async function StudentProfilePage() {
 
             <div className="space-y-1.5">
               {deltaText && (
-                <span className="inline-flex items-center rounded-full bg-[#DCEAE0] px-2.5 py-0.5 text-xs font-semibold text-[#0C3F30]">
+                <span className="inline-flex items-center rounded-full bg-[var(--soft-accent-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--soft-accent-ink)]">
                   {t("student.profileDeltaLast", { delta: deltaText })}
                 </span>
               )}
-              <div className="text-xs sm:text-sm font-medium text-[#DCEAE0]/90 tabular-nums">
+              <div className="text-xs sm:text-sm font-medium text-[var(--brand-topbar-sub)] tabular-nums">
                 {targetGap !== null && targetGap > 0
                   ? t("student.profileTargetGap", {
                       target: context.targetBand.toFixed(1),
@@ -226,6 +245,24 @@ export default async function StudentProfilePage() {
         </div>
       </section>
 
+      {/* Eye-Comfort Color Theme Selector */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--soft-accent-bg)] text-[var(--soft-accent-ink)]">
+              <Palette className="h-4 w-4" />
+            </div>
+            <div>
+              <CardTitle>{t("student.themeSectionTitle")}</CardTitle>
+              <CardDescription>{t("student.themeSectionSubtitle")}</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <ThemePicker initialTheme={activeTheme} />
+        </CardContent>
+      </Card>
+
       {/* 4-Card Module Band Breakdown Row */}
       <section
         aria-label="Module band breakdown"
@@ -239,10 +276,10 @@ export default async function StudentProfilePage() {
           return (
             <div
               key={mod.key}
-              className="rounded-2xl border border-[#E4E2DA] bg-white p-5 shadow-[0_2px_10px_rgba(12,63,48,0.04)]"
+              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-[var(--card-shadow)] transition-colors duration-150"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-[#1F2A26]">
+                <span className="text-sm font-semibold text-[var(--text-ink)]">
                   {mod.label}
                 </span>
                 {mod.badge && (
@@ -260,18 +297,18 @@ export default async function StudentProfilePage() {
                 )}
               </div>
 
-              <div className="mt-3 text-3xl font-bold tabular-nums text-[#0C3F30]">
+              <div className="mt-3 text-3xl font-bold tabular-nums text-[var(--soft-accent-ink)]">
                 {score !== null ? formatBand(score) : "—"}
               </div>
 
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)]">
                 <div
-                  className="h-full rounded-full bg-[#0C3F30] transition-all"
+                  className="h-full rounded-full bg-[var(--brand-primary)] transition-all"
                   style={{ width: `${pct}%` }}
                 />
               </div>
 
-              <div className="mt-2.5 text-xs text-[#525C57]">
+              <div className="mt-2.5 text-xs text-[var(--text-muted)]">
                 {score !== null
                   ? t("student.profileBandOfNine", { band: formatBand(score) })
                   : mod.data.pending
@@ -296,7 +333,7 @@ export default async function StudentProfilePage() {
                 targetBand={context.targetBand}
               />
             ) : (
-              <div className="rounded-xl border border-dashed border-[#E4E2DA] bg-[#F6F5F0] px-6 py-12 text-center text-sm text-[#525C57]">
+              <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-paper)] px-6 py-12 text-center text-sm text-[var(--text-muted)]">
                 {t("student.bandProgressEmpty")}
               </div>
             )}
@@ -309,14 +346,14 @@ export default async function StudentProfilePage() {
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#525C57]">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {t("student.preferredLanguage")}
               </div>
               <LanguageSelector variant="light" />
             </div>
 
-            <div className="border-t border-[#E4E2DA] pt-5 space-y-3">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#525C57]">
+            <div className="border-t border-[var(--border-subtle)] pt-5 space-y-3">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {t("student.changePassword")}
               </div>
               <PasswordChangeForm />

@@ -257,7 +257,21 @@
     "daysLeft": "{count} kun qoldi",
     "bandChange": "Oldingi imtihonga nisbatan oʻzgarish",
     "bandProgressSubtitle": "Soʻnggi 8 haftadagi mock test dinamikasi",
-    "resultsHistorySubtitle": "Yakunlangan kompyuter formatidagi mock testlar"
+    "resultsHistorySubtitle": "Yakunlangan kompyuter formatidagi mock testlar",
+    "themeSectionTitle": "Koʻzga qulay rang mavzusi",
+    "themeSectionSubtitle": "Uzoq oʻqish va mock ishlashda koʻzingizga eng yoqimli, yaltirashsiz rang palitrasini tanlang.",
+    "themeActiveBadge": "Faol",
+    "themeUpdatedToast": "Rang mavzusi oʻzgartirildi: {name}",
+    "themeBotanicalName": "Yumshoq Shalfey-Zigʻir",
+    "themeBotanicalDesc": "Koʻzni tinchlantiruvchi shalfey qogʻoz va baxmal evkalipt",
+    "themeIvoryName": "Iliq Kitob Qogʻozi",
+    "themeIvoryDesc": "Koʻk nursiz iliq pergament va yumshoq zaytun",
+    "themeSkyName": "Tinch Osmon-Kulrang",
+    "themeSkyDesc": "Diqqatni jamlovchi tumanli moviy qogʻoz",
+    "themeSandName": "Tabiiy Qumtosh",
+    "themeSandDesc": "Oqartirilmagan iliq qumtosh qogʻozi va qaragʻay",
+    "themeTwilightName": "Baxmal Oqshom (Tungi)",
+    "themeTwilightDesc": "Kechki oʻqish uchun koʻzni charchatmaydigan qorongʻi rejim"
   },
   "exam": {
     "candidate": "Nomzod",

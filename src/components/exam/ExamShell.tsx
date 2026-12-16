@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, CheckCircle2, Clock, CloudOff, Loader2 } from "lucide-react";
+import { AlertTriangle, Clock, CloudOff, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -123,49 +123,52 @@ export function ExamShell({
 
   return (
     <div
+      data-exam-surface="true"
       className={cn(
-        "min-h-screen flex flex-col bg-[#F5F4EF]",
+        "min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-ink)] transition-colors duration-150",
         lockViewport && "lg:h-screen lg:overflow-hidden"
       )}
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
     >
       {/* Top Examination Bar */}
-      <header className="sticky top-0 z-30 h-16 shrink-0 bg-[#0C3F30] text-white px-4 sm:px-6 flex items-center justify-between gap-3 border-b border-white/10">
+      <header className="sticky top-0 z-30 h-16 shrink-0 bg-[var(--brand-topbar)] text-[var(--brand-topbar-text)] px-4 sm:px-6 flex items-center justify-between gap-3 border-b border-white/10">
         <div className="flex items-center gap-3 min-w-0">
           <div className="hidden sm:flex flex-col leading-none pr-3 border-r border-white/15">
             <span className="text-sm font-extrabold tracking-[0.14em]">
               SARBON
             </span>
-            <span className="text-[9px] font-semibold tracking-[0.18em] text-[#C8A64B] mt-0.5">
+            <span className="text-[9px] font-semibold tracking-[0.18em] text-[var(--brand-cta)] mt-0.5">
               IELTS MOCK
             </span>
           </div>
           <div className="min-w-0">
             <div className="text-sm font-semibold truncate">{examTitle}</div>
-            <div className="text-xs text-[#DCEAE0] truncate">
+            <div className="text-xs text-[var(--brand-topbar-sub)] truncate">
               {t("candidate")}: {studentName} ({studentLoginId})
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          {/* Save status */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Save status (always visible dot on mobile, full pill on sm+) */}
           <div
             data-testid="exam-save-status"
             className={cn(
-              "hidden md:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium",
-              saveStatus === "saved" && "bg-white/10 text-[#DCEAE0]",
-              saveStatus === "saving" && "bg-white/15 text-white",
-              saveStatus === "offline" && "bg-[#FEE2E2] text-[#991B1B]"
+              "inline-flex h-9 items-center gap-1.5 rounded-[10px] px-2.5 sm:px-3 text-xs font-medium",
+              saveStatus === "saved" && "bg-white/10 text-[var(--brand-topbar-sub)]",
+              saveStatus === "saving" && "bg-white/15 text-[var(--brand-topbar-text)]",
+              saveStatus === "offline" && "bg-[var(--danger-soft-bg)] text-[var(--danger-soft-ink)]"
             )}
           >
-            {saveStatus === "saved" && <CheckCircle2 className="h-3.5 w-3.5" />}
-            {saveStatus === "saving" && (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            {saveStatus === "saved" && (
+              <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
             )}
-            {saveStatus === "offline" && <CloudOff className="h-3.5 w-3.5" />}
-            <span>
+            {saveStatus === "saving" && (
+              <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
+            )}
+            {saveStatus === "offline" && <CloudOff className="h-3.5 w-3.5 shrink-0" />}
+            <span className="hidden sm:inline">
               {saveStatus === "saved"
                 ? t("saveStatusSaved")
                 : saveStatus === "saving"
@@ -179,12 +182,12 @@ export function ExamShell({
             <div
               data-testid="exam-timer"
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-sm font-bold",
+                "inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 font-mono text-sm font-bold",
                 isCritical
-                  ? "bg-[#B91C1C] text-white"
+                  ? "bg-[#C2413B] text-white"
                   : isLowTime
-                    ? "bg-[#C8A64B] text-[#1F2A26]"
-                    : "bg-white/15 text-white"
+                    ? "bg-[var(--brand-cta)] text-[var(--brand-cta-ink)]"
+                    : "bg-white/15 text-[var(--brand-topbar-text)]"
               )}
             >
               <Clock className="h-4 w-4 shrink-0" />
@@ -232,7 +235,7 @@ export function ExamShell({
 
       {/* Bottom Question / Section Navigator */}
       {bottomBar && (
-        <footer className="sticky bottom-0 z-20 shrink-0 bg-white border-t border-[#E4E2DA] px-4 py-2">
+        <footer className="sticky bottom-0 z-20 shrink-0 bg-[var(--bg-chrome)] border-t border-[var(--border-subtle)] px-4 py-2.5 transition-colors duration-150">
           {bottomBar}
         </footer>
       )}

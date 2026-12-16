@@ -8,6 +8,9 @@ import {
   BookOpen,
   Check,
   Clock,
+  Headphones,
+  Mic,
+  PenTool,
   Sparkles,
   Loader2,
   ChevronRight,
@@ -32,6 +35,13 @@ const MODULE_SHORT_LABELS: Record<PracticeModule, string> = {
   reading: "Reading",
   writing: "Writing",
   speaking: "Speaking",
+};
+
+const MODULE_ICONS: Record<PracticeModule, typeof Headphones> = {
+  listening: Headphones,
+  reading: BookOpen,
+  writing: PenTool,
+  speaking: Mic,
 };
 
 export function PracticeLibraryClient({
@@ -95,23 +105,23 @@ export function PracticeLibraryClient({
       <div className="space-y-2">
         <nav
           aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[#525C57]"
+          className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]"
         >
-          <Link href="/student" className="hover:text-[#0C3F30] transition-colors">
+          <Link href="/student" className="hover:text-[var(--soft-accent-ink)] transition-colors">
             {t("nav.dashboard")}
           </Link>
-          <ChevronRight className="h-3.5 w-3.5 text-[#525C57]/60" />
+          <ChevronRight className="h-3.5 w-3.5 opacity-60" />
           <span>{t("student.pillarPracticeTitle")}</span>
-          <ChevronRight className="h-3.5 w-3.5 text-[#525C57]/60" />
-          <span className="font-semibold text-[#1F2A26]">
+          <ChevronRight className="h-3.5 w-3.5 opacity-60" />
+          <span className="font-semibold text-[var(--text-ink)]">
             {activeBreadcrumbTitle}
           </span>
         </nav>
 
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0C3F30]">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-ink)]">
           {t("student.practiceLibraryTitle")}
         </h1>
-        <p className="text-sm text-[#525C57]">
+        <p className="text-sm text-[var(--text-muted)]">
           {t("student.practiceLibrarySubtitle")}
         </p>
       </div>
@@ -129,8 +139,8 @@ export function PracticeLibraryClient({
               className={cn(
                 "text-left rounded-2xl p-5 transition-all cursor-pointer",
                 isSelected
-                  ? "border-2 border-[#C8A64B] bg-[#0C3F30] text-white shadow-[0_10px_28px_rgba(12,63,48,0.18)]"
-                  : "border border-[#E4E2DA] bg-white text-[#1F2A26] shadow-xs hover:border-[#0C3F30]/35"
+                  ? "border-2 border-[var(--brand-cta)] bg-[var(--brand-topbar)] text-[var(--brand-topbar-text)] shadow-[var(--card-shadow)]"
+                  : "border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-ink)] shadow-xs hover:border-[var(--brand-primary)]/40"
               )}
             >
               <div className="flex items-start justify-between gap-2">
@@ -138,7 +148,7 @@ export function PracticeLibraryClient({
                   <BookOpen
                     className={cn(
                       "h-5 w-5 shrink-0",
-                      isSelected ? "text-[#E5C873]" : "text-[#0C3F30]"
+                      isSelected ? "text-[var(--brand-cta)]" : "text-[var(--soft-accent-ink)]"
                     )}
                   />
                   <span className="text-base font-bold truncate">
@@ -146,8 +156,8 @@ export function PracticeLibraryClient({
                   </span>
                 </div>
                 {isSelected && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0C3F30]">
-                    <Check className="h-3 w-3" />
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--bg-paper)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--soft-accent-ink)]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     {t("student.bookSelected")}
                   </span>
                 )}
@@ -155,7 +165,7 @@ export function PracticeLibraryClient({
               <p
                 className={cn(
                   "mt-2 text-xs font-medium",
-                  isSelected ? "text-[#E5C873]" : "text-[#525C57]"
+                  isSelected ? "text-[var(--brand-topbar-sub)]" : "text-[var(--text-muted)]"
                 )}
               >
                 {t("student.bookTestsRange", { count: book.tests.length })}
@@ -164,20 +174,20 @@ export function PracticeLibraryClient({
           );
         })}
 
-        {/* Cambridge IELTS 18 (Coming Soon placeholder) */}
-        <div className="rounded-2xl border border-[#E4E2DA] bg-white p-5 opacity-85">
+        {/* Cambridge IELTS 18 (Coming Soon) */}
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 opacity-85">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <BookOpen className="h-5 w-5 shrink-0 text-[#525C57]" />
-              <span className="text-base font-bold text-[#1F2A26] truncate">
+              <BookOpen className="h-5 w-5 shrink-0 text-[var(--text-muted)]" />
+              <span className="text-base font-bold text-[var(--text-ink)] truncate">
                 {t("student.bookCambridge18")}
               </span>
             </div>
-            <span className="inline-flex shrink-0 items-center rounded-full bg-[#F5F4EF] border border-[#E4E2DA] px-2.5 py-0.5 text-[11px] font-semibold text-[#525C57]">
+            <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
               {t("common.comingSoon")}
             </span>
           </div>
-          <p className="mt-2 text-xs text-[#525C57]">
+          <p className="mt-2 text-xs text-[var(--text-muted)]">
             {t("student.bookCambridge18Sub")}
           </p>
         </div>
@@ -191,8 +201,8 @@ export function PracticeLibraryClient({
             className={cn(
               "text-left rounded-2xl p-5 transition-all cursor-pointer",
               selectedBookId === "sarbon-extra"
-                ? "border-2 border-[#C8A64B] bg-[#0C3F30] text-white shadow-[0_10px_28px_rgba(12,63,48,0.18)]"
-                : "border border-[#E4E2DA] bg-white text-[#1F2A26] shadow-xs hover:border-[#0C3F30]/35"
+                ? "border-2 border-[var(--brand-cta)] bg-[var(--brand-topbar)] text-[var(--brand-topbar-text)] shadow-[var(--card-shadow)]"
+                : "border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-ink)] shadow-xs hover:border-[var(--brand-primary)]/40"
             )}
           >
             <div className="flex items-start justify-between gap-2">
@@ -201,8 +211,8 @@ export function PracticeLibraryClient({
                   className={cn(
                     "h-5 w-5 shrink-0",
                     selectedBookId === "sarbon-extra"
-                      ? "text-[#E5C873]"
-                      : "text-[#0C3F30]"
+                      ? "text-[var(--brand-cta)]"
+                      : "text-[var(--soft-accent-ink)]"
                   )}
                 />
                 <span className="text-base font-bold truncate">
@@ -213,8 +223,8 @@ export function PracticeLibraryClient({
                 className={cn(
                   "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
                   selectedBookId === "sarbon-extra"
-                    ? "bg-white text-[#0C3F30]"
-                    : "bg-[#F5F4EF] text-[#525C57]"
+                    ? "bg-[var(--bg-paper)] text-[var(--soft-accent-ink)]"
+                    : "bg-[var(--soft-accent-bg)] text-[var(--soft-accent-ink)]"
                 )}
               >
                 {selectedBookId === "sarbon-extra"
@@ -226,8 +236,8 @@ export function PracticeLibraryClient({
               className={cn(
                 "mt-2 text-xs font-medium",
                 selectedBookId === "sarbon-extra"
-                  ? "text-[#E5C873]"
-                  : "text-[#525C57]"
+                  ? "text-[var(--brand-topbar-sub)]"
+                  : "text-[var(--text-muted)]"
               )}
             >
               {t("student.bookSarbonExtraSub")} ({catalog.sarbonExtra.length})
@@ -244,35 +254,36 @@ export function PracticeLibraryClient({
             return (
               <div
                 key={testRow.testNumber}
-                className="rounded-2xl border border-[#E4E2DA] bg-white p-4 sm:p-5 shadow-[0_2px_10px_rgba(12,63,48,0.04)]"
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-5 shadow-[var(--card-shadow)]"
               >
                 <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0C3F30] text-sm font-bold text-white tabular-nums">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-sm font-bold text-[var(--brand-primary-text)] tabular-nums">
                       {numFormatted}
                     </div>
                     <div className="min-w-0">
-                      <h2 className="text-base font-bold text-[#1F2A26] truncate">
+                      <h2 className="text-base font-bold text-[var(--text-ink)] truncate">
                         {testRow.label}
                       </h2>
-                      <p className="text-xs text-[#525C57] mt-0.5">
+                      <p className="text-xs text-[var(--text-muted)] mt-0.5">
                         {t("student.officialPracticeMeta")}
                       </p>
                     </div>
                   </div>
 
-                  {/* 4 Ordered Module Pills: Listening, Reading, Writing, Speaking */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
                     {MODULE_ORDER.map((mod) => {
                       const item = testRow.modules[mod];
                       const modLabel = MODULE_SHORT_LABELS[mod];
+                      const ModIcon = MODULE_ICONS[mod];
 
                       if (!item) {
                         return (
                           <div
                             key={mod}
-                            className="inline-flex h-10 items-center justify-center rounded-full border border-[#E4E2DA] bg-[#F5F4EF] px-3.5 text-xs font-medium text-[#525C57] whitespace-nowrap"
+                            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-xs font-medium text-[var(--text-muted)] whitespace-nowrap"
                           >
+                            <ModIcon className="h-3.5 w-3.5 shrink-0 opacity-70" />
                             {modLabel} • {t("common.comingSoon")}
                           </div>
                         );
@@ -289,19 +300,22 @@ export function PracticeLibraryClient({
                           disabled={startingTestId !== null}
                           onClick={() => handleStartPractice(item)}
                           className={cn(
-                            "inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap disabled:opacity-60",
+                            "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap disabled:opacity-60",
                             isInProgress
-                              ? "bg-[#C8A64B] text-[#1F2A26] hover:bg-[#B6943C] shadow-xs"
+                              ? "bg-[var(--brand-cta)] text-[var(--brand-cta-ink)] hover:bg-[var(--brand-cta-hover)] shadow-xs"
                               : hasBand
-                                ? "bg-[#DCEAE0] text-[#0C3F30] hover:bg-[#CBE0D1]"
+                                ? "bg-[var(--soft-accent-bg)] border border-[var(--soft-accent-border)] text-[var(--soft-accent-ink)] hover:opacity-90"
                                 : item.waitingReview
-                                  ? "bg-[#FBF3DC] border border-[#E8D59C] text-[#7D6117] hover:bg-[#F5E7BC]"
-                                  : "border border-[#0C3F30]/35 bg-white text-[#1F2A26] hover:bg-[#0C3F30] hover:text-white hover:border-[#0C3F30]"
+                                  ? "bg-[var(--gold-soft-bg)] border border-[var(--gold-soft-border)] text-[var(--gold-soft-ink)] hover:opacity-90"
+                                  : "border border-[var(--border-subtle)] bg-[var(--bg-paper)] text-[var(--text-ink)] hover:bg-[var(--soft-accent-bg)] hover:border-[var(--brand-primary)] hover:text-[var(--soft-accent-ink)]"
                           )}
                         >
                           {isStarting ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : isInProgress ? (
+                          ) : (
+                            <ModIcon className="h-3.5 w-3.5 shrink-0" />
+                          )}
+                          {isInProgress ? (
                             <span>
                               {modLabel} • {t("student.practiceResume")}
                             </span>
@@ -331,28 +345,29 @@ export function PracticeLibraryClient({
           })}
         </div>
       ) : (
-        /* Sarbon Extra Practice List */
         <div className="space-y-3">
           {catalog.sarbonExtra.map((item, idx) => {
             const isStarting = startingTestId === item.testId;
             const isInProgress = Boolean(item.inProgressAttemptId);
             const hasBand = item.latestBand !== null;
+            const ModIcon = MODULE_ICONS[item.module];
             return (
               <div
                 key={item.testId}
-                className="rounded-2xl border border-[#E4E2DA] bg-white p-4 sm:p-5 shadow-[0_2px_10px_rgba(12,63,48,0.04)]"
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-5 shadow-[var(--card-shadow)]"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#DCEAE0] text-xs font-bold text-[#0C3F30] tabular-nums">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--soft-accent-bg)] text-xs font-bold text-[var(--soft-accent-ink)] tabular-nums">
                       {String(idx + 1).padStart(2, "0")}
                     </div>
                     <div className="min-w-0">
-                      <h2 className="text-sm sm:text-base font-bold text-[#1F2A26] truncate">
+                      <h2 className="text-sm sm:text-base font-bold text-[var(--text-ink)] truncate">
                         {item.title}
                       </h2>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#525C57]">
-                        <span className="inline-flex items-center rounded-full bg-[#F5F4EF] px-2 py-0.5 font-semibold text-[#0C3F30]">
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-canvas)] px-2.5 py-0.5 font-semibold text-[var(--soft-accent-ink)]">
+                          <ModIcon className="h-3 w-3" />
                           {MODULE_SHORT_LABELS[item.module]}
                         </span>
                         <span className="inline-flex items-center gap-1">
@@ -367,7 +382,7 @@ export function PracticeLibraryClient({
                     {hasBand && item.latestAttemptId && (
                       <Link
                         href={`/student/results/${item.latestAttemptId}`}
-                        className="inline-flex h-9 items-center gap-1 rounded-full bg-[#DCEAE0] px-3 text-xs font-semibold text-[#0C3F30] hover:bg-[#CBE0D1] transition-colors"
+                        className="inline-flex h-10 items-center gap-1 rounded-xl bg-[var(--soft-accent-bg)] border border-[var(--soft-accent-border)] px-3.5 text-xs font-semibold text-[var(--soft-accent-ink)] hover:opacity-90 transition-opacity"
                       >
                         Band {formatBand(item.latestBand)}
                         <Check className="h-3.5 w-3.5" />
@@ -378,10 +393,10 @@ export function PracticeLibraryClient({
                       disabled={startingTestId !== null}
                       onClick={() => handleStartPractice(item)}
                       className={cn(
-                        "inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60",
+                        "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60",
                         isInProgress
-                          ? "bg-[#C8A64B] text-[#1F2A26] hover:bg-[#B6943C]"
-                          : "bg-[#0C3F30] text-white hover:bg-[#093226]"
+                          ? "bg-[var(--brand-cta)] text-[var(--brand-cta-ink)] hover:bg-[var(--brand-cta-hover)]"
+                          : "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] hover:bg-[var(--brand-primary-hover)]"
                       )}
                     >
                       {isStarting ? (

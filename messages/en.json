@@ -257,7 +257,21 @@
     "daysLeft": "{count, plural, one {# day left} other {# days left}}",
     "bandChange": "Change vs previous exam",
     "bandProgressSubtitle": "Mock test trajectory over the last 8 weeks",
-    "resultsHistorySubtitle": "Completed computer-delivered mock tests"
+    "resultsHistorySubtitle": "Completed computer-delivered mock tests",
+    "themeSectionTitle": "Eye-Comfort Color Theme",
+    "themeSectionSubtitle": "Choose a low-glare reading and exam color palette comfortable for your eyes.",
+    "themeActiveBadge": "Active",
+    "themeUpdatedToast": "Color theme updated: {name}",
+    "themeBotanicalName": "Soft Botanical Linen",
+    "themeBotanicalDesc": "Calming sage-linen paper with velvety eucalyptus",
+    "themeIvoryName": "Warm Book Ivory",
+    "themeIvoryDesc": "Low blue-light book parchment with moss olive",
+    "themeSkyName": "Serene Sky Mist",
+    "themeSkyDesc": "Cool misty slate-blue paper for sharp focus",
+    "themeSandName": "Organic Sand Stone",
+    "themeSandDesc": "Natural warm stone paper with forest slate",
+    "themeTwilightName": "Velvet Twilight Dark",
+    "themeTwilightDesc": "Soft low-contrast dark mode for night study"
   },
   "exam": {
     "candidate": "Candidate",

@@ -77,8 +77,11 @@ export function StudentShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F5F0]">
-      <header className="sticky top-0 z-30 bg-[#0C3F30] border-b border-white/10 shadow-sm">
+    <div
+      data-student-surface="true"
+      className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-ink)] transition-colors duration-150"
+    >
+      <header className="sticky top-0 z-30 bg-[var(--brand-topbar)] text-[var(--brand-topbar-text)] border-b border-white/10 shadow-sm transition-colors duration-150">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="flex h-16 items-center justify-between gap-4">
             <Link href="/student" className="shrink-0 flex items-center">
@@ -99,15 +102,15 @@ export function StudentShell({
                     className={cn(
                       "relative flex h-full items-center text-sm font-medium transition-colors duration-150 whitespace-nowrap",
                       active
-                        ? "text-white font-semibold"
-                        : "text-white/75 hover:text-white"
+                        ? "text-[var(--brand-topbar-text)] font-semibold"
+                        : "text-[var(--brand-topbar-text)]/75 hover:text-[var(--brand-topbar-text)]"
                     )}
                   >
                     {item.label}
                     {active && (
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute bottom-0 inset-x-0 h-[3px] rounded-t-full bg-[#C8A64B]"
+                        className="pointer-events-none absolute bottom-0 inset-x-0 h-[3px] rounded-t-full bg-[var(--brand-cta)]"
                       />
                     )}
                   </Link>
@@ -119,12 +122,12 @@ export function StudentShell({
               <LanguageSelector variant="dark" className="hidden sm:inline-flex" />
               <Link
                 href="/student/notifications"
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/15 transition-colors duration-150"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[var(--brand-topbar-text)] hover:bg-white/15 transition-colors duration-150"
                 aria-label={t("nav.notifications")}
               >
                 <Bell className="h-4 w-4" />
                 {unreadNotifications > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C8A64B] px-1 text-[10px] font-bold text-[#0C261D]">
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-cta)] ring-2 ring-[var(--brand-topbar)] px-1 text-[10px] font-bold text-[var(--brand-cta-ink)]">
                     {unreadNotifications}
                   </span>
                 )}
@@ -134,15 +137,19 @@ export function StudentShell({
                   href="/student/profile"
                   className="text-right leading-tight hover:opacity-90 transition-opacity"
                 >
-                  <div className="text-xs font-semibold text-white">{user.fullName}</div>
-                  <div className="text-[11px] text-[#DCEAE0]/80 font-mono">{user.loginId}</div>
+                  <div className="text-xs font-semibold text-[var(--brand-topbar-text)]">
+                    {user.fullName}
+                  </div>
+                  <div className="text-[11px] text-[var(--brand-topbar-sub)] font-mono">
+                    {user.loginId}
+                  </div>
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
                   title={t("common.logout")}
                   aria-label={t("common.logout")}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white/80 hover:text-red-200 hover:bg-red-500/20 hover:border-red-400/30 transition-colors duration-150 cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[var(--brand-topbar-text)]/80 hover:text-red-200 hover:bg-red-500/20 hover:border-red-400/30 transition-colors duration-150 cursor-pointer"
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -150,7 +157,7 @@ export function StudentShell({
               <button
                 type="button"
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white cursor-pointer"
+                className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[var(--brand-topbar-text)] cursor-pointer"
                 aria-label="Toggle navigation"
                 aria-expanded={mobileOpen}
               >
@@ -167,21 +174,21 @@ export function StudentShell({
               onClick={() => setMobileOpen(false)}
               aria-hidden="true"
             />
-            <div className="relative z-30 md:hidden border-t border-white/10 bg-[#093226] px-4 py-3.5 space-y-1.5 shadow-xl">
+            <div className="relative z-30 md:hidden border-t border-white/10 bg-[var(--brand-topbar)] px-4 py-3.5 space-y-1.5 shadow-xl">
               <Link
                 href="/student/profile"
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/[0.07] px-3.5 py-2.5 mb-2"
               >
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-white truncate">
+                  <div className="text-sm font-semibold text-[var(--brand-topbar-text)] truncate">
                     {user.fullName}
                   </div>
-                  <div className="text-[11px] font-mono text-[#DCEAE0]/80 truncate">
+                  <div className="text-[11px] font-mono text-[var(--brand-topbar-sub)] truncate">
                     {user.loginId}
                   </div>
                 </div>
-                <span className="shrink-0 rounded-lg bg-[#C8A64B]/20 border border-[#C8A64B]/40 px-2 py-0.5 text-[10px] font-semibold text-[#E5C873]">
+                <span className="shrink-0 rounded-lg bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-[var(--brand-cta)]">
                   {t("nav.profile")}
                 </span>
               </Link>
@@ -197,8 +204,8 @@ export function StudentShell({
                     className={cn(
                       "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium",
                       active
-                        ? "bg-white/15 text-[#E5C873]"
-                        : "text-white/85 hover:bg-white/10"
+                        ? "bg-white/15 text-[var(--brand-cta)]"
+                        : "text-[var(--brand-topbar-text)]/85 hover:bg-white/10"
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" />

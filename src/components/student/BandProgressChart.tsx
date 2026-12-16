@@ -71,11 +71,11 @@ export function BandProgressChart({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-medium text-[#525C57]">
+        <div className="text-xs font-medium text-[var(--text-muted)]">
           {activeConfig.name}
         </div>
         <div
-          className="inline-flex items-center gap-1 rounded-full bg-[#F5F4EF] p-1 border border-[#E4E2DA]"
+          className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-canvas)] p-1 border border-[var(--border-subtle)]"
           role="group"
           aria-label="Chart module filter"
         >
@@ -90,8 +90,8 @@ export function BandProgressChart({
                 className={cn(
                   "rounded-full px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap",
                   active
-                    ? "bg-[#0C3F30] text-white shadow-xs"
-                    : "text-[#525C57] hover:text-[#1F2A26]"
+                    ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] shadow-xs"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-ink)]"
                 )}
               >
                 {btn.shortLabel}
@@ -102,7 +102,7 @@ export function BandProgressChart({
       </div>
 
       {!hasSeriesData ? (
-        <div className="flex h-[260px] items-center justify-center rounded-xl border border-dashed border-[#E4E2DA] bg-[#F6F5F0] px-6 text-center text-sm text-[#525C57]">
+        <div className="flex h-[260px] items-center justify-center rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-paper)] px-6 text-center text-sm text-[var(--text-muted)]">
           {tStudent("noExamsYet")}
         </div>
       ) : (
@@ -112,38 +112,39 @@ export function BandProgressChart({
               data={data}
               margin={{ top: 14, right: 18, left: -12, bottom: 4 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#E4E2DA" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
               <XAxis
                 dataKey="label"
                 padding={{ left: 16, right: 16 }}
-                tick={{ fontSize: 12, fill: "#525C57" }}
-                stroke="#E4E2DA"
+                tick={{ fontSize: 12, fill: "var(--text-muted)" }}
+                stroke="var(--border-subtle)"
               />
               <YAxis
                 domain={[0, 9]}
                 ticks={[0, 3, 4, 5, 6, 7, 8, 9]}
-                tick={{ fontSize: 12, fill: "#525C57" }}
-                stroke="#E4E2DA"
+                tick={{ fontSize: 12, fill: "var(--text-muted)" }}
+                stroke="var(--border-subtle)"
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#FFFFFF",
-                  borderColor: "#E4E2DA",
+                  backgroundColor: "var(--bg-card)",
+                  borderColor: "var(--border-subtle)",
+                  color: "var(--text-ink)",
                   borderRadius: "10px",
                   fontSize: "12px",
-                  boxShadow: "0 6px 20px rgba(12, 63, 48, 0.08)",
+                  boxShadow: "var(--card-shadow)",
                 }}
               />
               {typeof targetBand === "number" && targetBand > 0 && (
                 <ReferenceLine
                   y={targetBand}
-                  stroke="#C8A64B"
+                  stroke="var(--brand-cta)"
                   strokeWidth={1.5}
                   strokeDasharray="6 4"
                   label={{
                     value: `${tStudent("targetBandLabel")} ${targetBand.toFixed(1)}`,
                     position: "insideTopRight",
-                    fill: "#7D6117",
+                    fill: "var(--gold-soft-ink)",
                     fontSize: 11,
                     fontWeight: 600,
                   }}
@@ -153,9 +154,9 @@ export function BandProgressChart({
                 type="monotone"
                 dataKey={activeConfig.key}
                 name={activeConfig.name}
-                stroke={activeConfig.color}
+                stroke={activeConfig.key === "overall" ? "var(--brand-primary)" : activeConfig.color}
                 strokeWidth={2.75}
-                dot={{ r: 4.5, fill: activeConfig.color, strokeWidth: 2, stroke: "#FFFFFF" }}
+                dot={{ r: 4.5, fill: activeConfig.key === "overall" ? "var(--brand-primary)" : activeConfig.color, strokeWidth: 2, stroke: "var(--bg-card)" }}
                 activeDot={{ r: 6 }}
                 connectNulls
                 isAnimationActive={false}

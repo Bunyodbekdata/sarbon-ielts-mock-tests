@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { ToastProvider } from "@/components/ui/toast";
+import {
+  DEFAULT_THEME,
+  THEME_COOKIE_NAME,
+  isValidSarbonTheme,
+} from "@/lib/theme";
 import "./globals.css";
 
 const inter = Inter({
@@ -22,12 +28,21 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = await getLocale();
-  const messages = await getMessages();
+  const [locale, messages, cookieStore] = await Promise.all([
+    getLocale(),
+    getMessages(),
+    cookies(),
+  ]);
+  const rawTheme = cookieStore.get(THEME_COOKIE_NAME)?.value;
+  const activeTheme = isValidSarbonTheme(rawTheme) ? rawTheme : DEFAULT_THEME;
 
   return (
-    <html lang={locale} className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full bg-[#F5F4EF] text-[#1F2A26]">
+    <html
+      lang={locale}
+      data-theme={activeTheme}
+      className={`${inter.variable} h-full antialiased`}
+    >
+      <body className="min-h-full bg-[var(--bg-canvas)] text-[var(--text-ink)]">
         <NextIntlClientProvider key={locale} locale={locale} messages={messages}>
           <ToastProvider>{children}</ToastProvider>
         </NextIntlClientProvider>

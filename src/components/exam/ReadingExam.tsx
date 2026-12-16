@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { ExamShell } from "./ExamShell";
 import { QuestionGroupRenderer } from "./QuestionGroupRenderer";
+import { ThemePicker } from "@/components/student/ThemePicker";
 import { useExamAutosave } from "@/lib/exam/useExamAutosave";
 import type { ExamStateSingle, HighlightSnippet, NoteItem } from "@/lib/exam/types";
 
@@ -378,27 +379,34 @@ export function ReadingExam({
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {sections.map((sec, idx) => (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => {
-                    setActivePassageIdx(idx);
-                    setSelectionPopup(null);
-                    lastFragmentsRef.current = null;
-                  }}
-                  className={cn(
-                    "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0",
-                    activePassageIdx === idx
-                      ? "bg-[#0C3F30] text-white"
-                      : "bg-[#F5F4EF] text-[#1F2A26] hover:bg-[#DCEAE0]"
-                  )}
-                >
-                  {t("passageLabel", { number: idx + 1 })}
-                </button>
-              ))}
+              {sections.map((sec, idx) => {
+                const secQs = sec.questionGroups.flatMap((g) => g.questions);
+                const secAns = secQs.filter((q) => Boolean(answeredMap[q.id])).length;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => {
+                      setActivePassageIdx(idx);
+                      setSelectionPopup(null);
+                      lastFragmentsRef.current = null;
+                    }}
+                    className={cn(
+                      "rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 border",
+                      activePassageIdx === idx
+                        ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)]"
+                        : "bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:bg-[var(--soft-accent-bg)] hover:text-[var(--soft-accent-ink)]"
+                    )}
+                  >
+                    {t("passageLabel", { number: idx + 1 })}{" "}
+                    <span className="opacity-80 tabular-nums">
+                      {secAns}/{secQs.length}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-            <span className="text-xs font-medium text-[#5A625E] tabular-nums whitespace-nowrap shrink-0">
+            <span className="text-xs font-medium text-[var(--text-muted)] tabular-nums whitespace-nowrap shrink-0">
               {t("answeredProgress", {
                 answered: answeredCount,
                 total: allQuestions.length,
@@ -406,8 +414,11 @@ export function ReadingExam({
             </span>
           </div>
 
-          <div className="flex flex-nowrap overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible items-center gap-1">
-            {allQuestions.map((q) => {
+          <div className="flex flex-nowrap overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden items-center gap-1.5">
+            {(activeSection
+              ? activeSection.questionGroups.flatMap((g) => g.questions)
+              : allQuestions
+            ).map((q) => {
               const isAnswered = Boolean(answeredMap[q.id]);
               const isFlagged = Boolean(flagged[q.id]);
               return (
@@ -415,27 +426,26 @@ export function ReadingExam({
                   key={q.id}
                   type="button"
                   onClick={() => {
-                    const secIdx = sections.findIndex((s) => s.id === q.sectionId);
-                    if (secIdx >= 0) {
-                      setActivePassageIdx(secIdx);
-                      setSelectionPopup(null);
-                      lastFragmentsRef.current = null;
-                    }
                     window.setTimeout(() => {
                       document
                         .getElementById(`exam-q-${q.number}`)
                         ?.scrollIntoView({ behavior: "smooth", block: "center" });
-                    }, 50);
+                    }, 30);
                   }}
                   className={cn(
-                    "h-7 min-w-7 shrink-0 rounded text-[11px] font-semibold px-1 cursor-pointer border tabular-nums",
+                    "relative h-8 min-w-8 shrink-0 rounded-[9px] text-xs font-bold px-1.5 cursor-pointer border transition-colors tabular-nums",
                     isAnswered
-                      ? "bg-[#0C3F30] text-white border-[#0C3F30]"
-                      : "bg-white text-[#1F2A26] border-[#E4E2DA]",
-                    isFlagged && "ring-2 ring-[#C8A64B]"
+                      ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)]"
+                      : "bg-[var(--bg-card)] text-[var(--text-ink)] border-[var(--border-subtle)] hover:border-[var(--brand-primary)]/50"
                   )}
                 >
                   {q.number}
+                  {isFlagged && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-[var(--brand-cta)]"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -484,7 +494,7 @@ export function ReadingExam({
       )}
 
       {/* Reading Toolbar */}
-      <div className="shrink-0 bg-white border-b border-[#E4E2DA] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+      <div className="shrink-0 bg-[var(--bg-chrome)] border-b border-[var(--border-subtle)] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3 transition-colors duration-150">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="secondary"
@@ -517,23 +527,28 @@ export function ReadingExam({
           </Button>
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs shrink-0">
-          <span className="text-[#5A625E] mr-1">{t("fontSize")}:</span>
-          {(["sm", "md", "lg"] as const).map((sz) => (
-            <button
-              key={sz}
-              type="button"
-              onClick={() => setFontSize(sz)}
-              className={cn(
-                "rounded px-2 py-1 font-semibold uppercase cursor-pointer",
-                fontSize === sz
-                  ? "bg-[#0C3F30] text-white"
-                  : "bg-[#F5F4EF] text-[#1F2A26]"
-              )}
-            >
-              {sz}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2.5 text-xs shrink-0">
+          <ThemePicker compact />
+          <div className="flex items-center gap-1">
+            <span className="text-[var(--text-muted)] mr-0.5 hidden sm:inline">
+              {t("fontSize")}:
+            </span>
+            {(["sm", "md", "lg"] as const).map((sz) => (
+              <button
+                key={sz}
+                type="button"
+                onClick={() => setFontSize(sz)}
+                className={cn(
+                  "rounded-lg px-2 py-1 font-semibold uppercase cursor-pointer border transition-colors",
+                  fontSize === sz
+                    ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)]"
+                    : "bg-[var(--bg-card)] text-[var(--text-ink)] border-[var(--border-subtle)]"
+                )}
+              >
+                {sz}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -546,7 +561,7 @@ export function ReadingExam({
           onTouchEnd={captureSelectionFromDom}
           onKeyUp={captureSelectionFromDom}
           onScroll={() => setSelectionPopup(null)}
-          className="flex-1 min-h-0 border-b lg:border-b-0 lg:border-r border-[#E4E2DA] bg-[#FAF9F4] lg:overflow-y-auto p-4 sm:p-6 space-y-4 select-text"
+          className="flex-1 min-h-0 border-b lg:border-b-0 lg:border-r border-[var(--border-subtle)] bg-[var(--bg-paper)] lg:overflow-y-auto p-4 sm:p-6 space-y-4 select-text transition-colors duration-150"
         >
           {notesOpen && (
             <div className="rounded-xl border border-[#E4E2DA] bg-[#F5F4EF] p-4 space-y-3 mb-4">

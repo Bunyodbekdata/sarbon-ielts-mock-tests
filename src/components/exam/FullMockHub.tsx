@@ -66,23 +66,26 @@ export function FullMockHub({ state }: { state: ExamStateFullMock }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F4EF] flex flex-col">
+    <div
+      data-exam-surface="true"
+      className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] flex flex-col transition-colors duration-150"
+    >
       {/* Brand Top Header Bar */}
-      <header className="sticky top-0 z-30 h-14 shrink-0 bg-[#0C3F30] text-white px-4 sm:px-6 border-b border-white/10">
+      <header className="sticky top-0 z-30 h-14 shrink-0 bg-[var(--brand-topbar)] text-[var(--brand-topbar-text)] px-4 sm:px-6 border-b border-white/10">
         <div className="max-w-3xl h-full mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex flex-col leading-none">
               <span className="text-sm font-extrabold tracking-[0.14em]">
                 SARBON
               </span>
-              <span className="text-[9px] font-semibold tracking-[0.18em] text-[#C8A64B] mt-0.5">
+              <span className="text-[9px] font-semibold tracking-[0.18em] text-[var(--brand-cta)] mt-0.5">
                 IELTS MOCK
               </span>
             </div>
           </div>
           <Link
             href="/student"
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#DCEAE0] hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-[var(--brand-topbar-sub)] hover:bg-white/10 hover:text-[var(--brand-topbar-text)] transition-colors whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
             {t("nav.dashboard")}
@@ -173,8 +176,10 @@ export function FullMockHub({ state }: { state: ExamStateFullMock }) {
                           className={cn(
                             "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums",
                             isCompleted
-                              ? "bg-[#0C3F30] text-white"
-                              : "bg-[#DCEAE0] text-[#0C3F30]"
+                              ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)]"
+                              : att?.status === "in_progress"
+                                ? "bg-[var(--gold-soft-bg)] text-[var(--gold-soft-ink)] border-2 border-[var(--brand-cta)]"
+                                : "bg-[var(--bg-canvas)] text-[var(--text-muted)] border border-[var(--border-subtle)]"
                           )}
                         >
                           {comp.orderIndex + 1}

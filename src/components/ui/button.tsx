@@ -9,22 +9,22 @@ export interface ButtonProps
 
 const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary:
-    "bg-[#0C3F30] text-white hover:bg-[#093226] focus-visible:ring-[#0C3F30]",
-  gold: "bg-[#C8A64B] text-[#1F2A26] font-semibold hover:bg-[#B6943C] focus-visible:ring-[#C8A64B]",
+    "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] hover:bg-[var(--brand-primary-hover)] focus-visible:ring-[var(--brand-primary)]",
+  gold: "bg-[var(--brand-cta)] text-[var(--brand-cta-ink)] font-semibold hover:bg-[var(--brand-cta-hover)] focus-visible:ring-[var(--brand-cta)]",
   secondary:
-    "bg-[#DCEAE0] text-[#0C3F30] hover:bg-[#CCE0D2] focus-visible:ring-[#0C3F30]",
+    "bg-[var(--soft-accent-bg)] text-[var(--soft-accent-ink)] hover:opacity-90 focus-visible:ring-[var(--brand-primary)]",
   outline:
-    "border border-[#E4E2DA] bg-white text-[#1F2A26] hover:bg-[#F5F4EF] focus-visible:ring-[#0C3F30]",
+    "border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-ink)] hover:bg-[var(--bg-paper)] focus-visible:ring-[var(--brand-primary)]",
   ghost:
-    "bg-transparent text-[#1F2A26] hover:bg-[#DCEAE0]/60 focus-visible:ring-[#0C3F30]",
+    "bg-transparent text-[var(--text-ink)] hover:bg-[var(--soft-accent-bg)]/60 focus-visible:ring-[var(--brand-primary)]",
   danger:
-    "bg-[#B91C1C] text-white hover:bg-[#991B1B] focus-visible:ring-[#B91C1C]",
+    "bg-[var(--danger-soft-bg)] text-[var(--danger-soft-ink)] border border-[var(--danger-soft-border)] hover:opacity-90 focus-visible:ring-[var(--danger-soft-ink)]",
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {
-  sm: "h-8 px-3 text-xs rounded-lg",
-  md: "h-10 px-4 text-sm rounded-[10px]",
-  lg: "h-11 px-5 text-sm rounded-[10px]",
+  sm: "h-9 px-3.5 text-xs rounded-[10px]",
+  md: "h-10 px-4 text-sm rounded-xl",
+  lg: "h-11 px-5 text-sm rounded-xl",
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(

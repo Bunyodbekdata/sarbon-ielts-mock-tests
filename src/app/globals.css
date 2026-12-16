@@ -1,46 +1,222 @@
 @import "tailwindcss";
 
-:root {
-  --background: #F5F4EF;
-  --foreground: #1F2A26;
-  --surface: #FFFFFF;
-  --forest: #0C3F30;
-  --forest-hover: #093226;
-  --gold: #C8A64B;
-  --gold-hover: #B6943C;
-  --sage: #DCEAE0;
-  --muted: #5A625E;
-  --border: #E4E2DA;
+/* ============================================================================
+   SARBON EYE-COMFORT THEME SYSTEM (5 Harmonized Zero-White Palettes)
+   Default: Soft Botanical Linen ("botanical")
+   ============================================================================ */
+:root,
+[data-theme="botanical"] {
+  --bg-canvas: #E6ECE6;
+  --bg-paper: #EFF3EE;
+  --bg-card: #F4F7F3;
+  --bg-chrome: #EAF0EA;
+  --border-subtle: #CFDAD0;
+  --brand-topbar: #235245;
+  --brand-topbar-text: #F2F6F2;
+  --brand-topbar-sub: #CCE2D6;
+  --brand-primary: #235245;
+  --brand-primary-hover: #1B4237;
+  --brand-primary-text: #F4F7F3;
+  --brand-cta: #CFA14E;
+  --brand-cta-hover: #BE903F;
+  --brand-cta-ink: #1B2822;
+  --soft-accent-bg: #DCEAE1;
+  --soft-accent-border: #B9D3C3;
+  --soft-accent-ink: #1E493D;
+  --gold-soft-bg: #F3EAD2;
+  --gold-soft-border: #DFCCA0;
+  --gold-soft-ink: #79571A;
+  --danger-soft-bg: #F6DFDF;
+  --danger-soft-border: #E5B9B9;
+  --danger-soft-ink: #992E2A;
+  --text-ink: #1E2E27;
+  --text-body: #283B33;
+  --text-muted: #51665C;
+  --highlight-bg: #EFE19C;
+  --highlight-ink: #1E2E27;
+  --card-shadow: 0 1px 2px rgba(27, 66, 55, 0.06), 0 4px 16px rgba(27, 66, 55, 0.06);
+  --scrollbar-thumb: rgba(35, 82, 69, 0.24);
+  --scrollbar-thumb-hover: rgba(35, 82, 69, 0.42);
+
+  /* Legacy alias tokens */
+  --background: var(--bg-canvas);
+  --foreground: var(--text-ink);
+  --surface: var(--bg-card);
+  --forest: var(--brand-primary);
+  --forest-hover: var(--brand-primary-hover);
+  --gold: var(--brand-cta);
+  --gold-hover: var(--brand-cta-hover);
+  --sage: var(--soft-accent-bg);
+  --muted: var(--text-muted);
+  --border: var(--border-subtle);
+}
+
+[data-theme="ivory"] {
+  --bg-canvas: #ECE5D8;
+  --bg-paper: #F4EFE4;
+  --bg-card: #F8F4EC;
+  --bg-chrome: #F0EADF;
+  --border-subtle: #D8CEBC;
+  --brand-topbar: #39463B;
+  --brand-topbar-text: #F7F3EA;
+  --brand-topbar-sub: #D5DDD3;
+  --brand-primary: #39463B;
+  --brand-primary-hover: #2E3930;
+  --brand-primary-text: #F8F4EC;
+  --brand-cta: #C9974A;
+  --brand-cta-hover: #B8863B;
+  --brand-cta-ink: #21261E;
+  --soft-accent-bg: #E3E9DC;
+  --soft-accent-border: #C5D0BA;
+  --soft-accent-ink: #313E33;
+  --gold-soft-bg: #F4E9D2;
+  --gold-soft-border: #DEC89E;
+  --gold-soft-ink: #7B561A;
+  --danger-soft-bg: #F6E0DD;
+  --danger-soft-border: #E4B9B3;
+  --danger-soft-ink: #992F29;
+  --text-ink: #2A261F;
+  --text-body: #363128;
+  --text-muted: #635B4E;
+  --highlight-bg: #F0D98A;
+  --highlight-ink: #2A261F;
+  --card-shadow: 0 1px 2px rgba(42, 38, 31, 0.06), 0 4px 16px rgba(42, 38, 31, 0.06);
+  --scrollbar-thumb: rgba(57, 70, 59, 0.24);
+  --scrollbar-thumb-hover: rgba(57, 70, 59, 0.42);
+}
+
+[data-theme="sky"] {
+  --bg-canvas: #E5ECF4;
+  --bg-paper: #EEF3F8;
+  --bg-card: #F4F7FB;
+  --bg-chrome: #E9EFF6;
+  --border-subtle: #CBD7E5;
+  --brand-topbar: #254668;
+  --brand-topbar-text: #F3F7FB;
+  --brand-topbar-sub: #C9DDF0;
+  --brand-primary: #254668;
+  --brand-primary-hover: #1C3753;
+  --brand-primary-text: #F4F7FB;
+  --brand-cta: #D2A354;
+  --brand-cta-hover: #C09244;
+  --brand-cta-ink: #182636;
+  --soft-accent-bg: #DCE8F5;
+  --soft-accent-border: #BACFE6;
+  --soft-accent-ink: #1F3E5E;
+  --gold-soft-bg: #F4ECD8;
+  --gold-soft-border: #E0CFA6;
+  --gold-soft-ink: #7D5B1E;
+  --danger-soft-bg: #F5E0E2;
+  --danger-soft-border: #E2B8BD;
+  --danger-soft-ink: #9A2E35;
+  --text-ink: #1B2A3A;
+  --text-body: #26384C;
+  --text-muted: #50647A;
+  --highlight-bg: #F2E2A2;
+  --highlight-ink: #1B2A3A;
+  --card-shadow: 0 1px 2px rgba(27, 42, 58, 0.06), 0 4px 16px rgba(27, 42, 58, 0.06);
+  --scrollbar-thumb: rgba(37, 70, 104, 0.24);
+  --scrollbar-thumb-hover: rgba(37, 70, 104, 0.42);
+}
+
+[data-theme="sand"] {
+  --bg-canvas: #E8E3DA;
+  --bg-paper: #F1EDE5;
+  --bg-card: #F6F3ED;
+  --bg-chrome: #ECE8E0;
+  --border-subtle: #D4CDC0;
+  --brand-topbar: #2C433B;
+  --brand-topbar-text: #F5F2EC;
+  --brand-topbar-sub: #CDDDD6;
+  --brand-primary: #2C433B;
+  --brand-primary-hover: #22352E;
+  --brand-primary-text: #F6F3ED;
+  --brand-cta: #CCA052;
+  --brand-cta-hover: #BA8F43;
+  --brand-cta-ink: #1E2622;
+  --soft-accent-bg: #DFE8E2;
+  --soft-accent-border: #BFCFC5;
+  --soft-accent-ink: #253B33;
+  --gold-soft-bg: #F3EAD5;
+  --gold-soft-border: #DECBA2;
+  --gold-soft-ink: #7A581C;
+  --danger-soft-bg: #F6E0DE;
+  --danger-soft-border: #E3B8B4;
+  --danger-soft-ink: #992F2B;
+  --text-ink: #232A27;
+  --text-body: #303834;
+  --text-muted: #5A635E;
+  --highlight-bg: #EFE099;
+  --highlight-ink: #232A27;
+  --card-shadow: 0 1px 2px rgba(35, 42, 39, 0.06), 0 4px 16px rgba(35, 42, 39, 0.06);
+  --scrollbar-thumb: rgba(44, 67, 59, 0.24);
+  --scrollbar-thumb-hover: rgba(44, 67, 59, 0.42);
+}
+
+[data-theme="twilight"] {
+  color-scheme: dark;
+  --bg-canvas: #192220;
+  --bg-paper: #202B28;
+  --bg-card: #25322F;
+  --bg-chrome: #1C2624;
+  --border-subtle: #344540;
+  --brand-topbar: #141C1A;
+  --brand-topbar-text: #DCE4DF;
+  --brand-topbar-sub: #9AB0A7;
+  --brand-primary: #32725D;
+  --brand-primary-hover: #3B856D;
+  --brand-primary-text: #EBF2EE;
+  --brand-cta: #CAA85D;
+  --brand-cta-hover: #D6B66F;
+  --brand-cta-ink: #161E1C;
+  --soft-accent-bg: #254037;
+  --soft-accent-border: #375E51;
+  --soft-accent-ink: #A9DCC6;
+  --gold-soft-bg: #373020;
+  --gold-soft-border: #5B4E31;
+  --gold-soft-ink: #E4C782;
+  --danger-soft-bg: #3E2424;
+  --danger-soft-border: #663838;
+  --danger-soft-ink: #F1A7A4;
+  --text-ink: #DCE4DF;
+  --text-body: #C7D2CC;
+  --text-muted: #8FA49C;
+  --highlight-bg: #4E4626;
+  --highlight-ink: #EFE3B6;
+  --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.22);
+  --scrollbar-thumb: rgba(169, 220, 198, 0.22);
+  --scrollbar-thumb-hover: rgba(169, 220, 198, 0.4);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface: var(--surface);
-  --color-forest: var(--forest);
-  --color-forest-hover: var(--forest-hover);
-  --color-gold: var(--gold);
-  --color-gold-hover: var(--gold-hover);
-  --color-sage: var(--sage);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-ink);
+  --color-surface: var(--bg-card);
+  --color-forest: var(--brand-primary);
+  --color-forest-hover: var(--brand-primary-hover);
+  --color-gold: var(--brand-cta);
+  --color-gold-hover: var(--brand-cta-hover);
+  --color-sage: var(--soft-accent-bg);
+  --color-muted: var(--text-muted);
+  --color-border: var(--border-subtle);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 @layer components {
   .sarbon-card {
-    background-color: #FFFFFF;
-    border: 1px solid #E4E2DA;
-    border-radius: 14px;
-    box-shadow: 0 1px 2px rgba(12, 63, 48, 0.06), 0 4px 16px rgba(12, 63, 48, 0.06);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
   }
 }
 
@@ -48,10 +224,10 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle Sarbon-themed scrollbars */
+/* Subtle theme-aware scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(12, 63, 48, 0.22) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -64,17 +240,68 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: rgba(12, 63, 48, 0.22);
+  background-color: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(12, 63, 48, 0.38);
+  background-color: var(--scrollbar-thumb-hover);
 }
 
 .exam-highlight {
-  background-color: #FEF08A;
-  color: #1F2A26;
-  border-radius: 2px;
-  padding: 0 1px;
+  background-color: var(--highlight-bg);
+  color: var(--highlight-ink);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* ============================================================================
+   Theme-surface safety overrides inside Student Portal & Exam Shell
+   so legacy bg-white / bg-[#F5F4EF] / text-[#1F2A26] classes harmonize
+   across all 5 eye-comfort palettes (especially Velvet Twilight dark mode).
+   ============================================================================ */
+[data-student-surface] .bg-white,
+[data-exam-surface] .bg-white {
+  background-color: var(--bg-card);
+}
+
+[data-student-surface] .bg-\[\#F5F4EF\],
+[data-student-surface] .bg-\[\#F6F5F0\],
+[data-exam-surface] .bg-\[\#F5F4EF\],
+[data-exam-surface] .bg-\[\#F6F5F0\] {
+  background-color: var(--bg-canvas);
+}
+
+[data-student-surface] .text-\[\#1F2A26\],
+[data-exam-surface] .text-\[\#1F2A26\] {
+  color: var(--text-ink);
+}
+
+[data-student-surface] .text-\[\#5A625E\],
+[data-student-surface] .text-\[\#6B7570\],
+[data-student-surface] .text-\[\#525C57\],
+[data-exam-surface] .text-\[\#5A625E\],
+[data-exam-surface] .text-\[\#6B7570\],
+[data-exam-surface] .text-\[\#525C57\] {
+  color: var(--text-muted);
+}
+
+[data-student-surface] .border-\[\#E4E2DA\],
+[data-exam-surface] .border-\[\#E4E2DA\] {
+  border-color: var(--border-subtle);
+}
+
+[data-student-surface] .bg-\[\#DCEAE0\],
+[data-exam-surface] .bg-\[\#DCEAE0\] {
+  background-color: var(--soft-accent-bg);
+}
+
+[data-student-surface] .text-\[\#0C3F30\],
+[data-exam-surface] .text-\[\#0C3F30\] {
+  color: var(--soft-accent-ink);
+}
+
+[data-student-surface] .bg-\[\#0C3F30\],
+[data-exam-surface] .bg-\[\#0C3F30\] {
+  background-color: var(--brand-primary);
 }

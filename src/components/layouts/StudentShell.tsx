@@ -37,13 +37,37 @@ export function StudentShell({
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isHome = pathname === "/student";
+  const isDashboardSection =
+    pathname === "/student" ||
+    pathname.startsWith("/student/practice") ||
+    pathname.startsWith("/student/lessons") ||
+    pathname.startsWith("/student/daily-activities");
 
   const navItems = [
-    { href: "/student", label: t("nav.dashboard"), icon: LayoutDashboard, exact: true },
-    { href: "/student/tests", label: t("nav.myTests"), icon: ClipboardList },
-    { href: "/student/results", label: t("nav.results"), icon: Award },
-    { href: "/student/profile", label: t("nav.profile"), icon: User },
+    {
+      href: "/student",
+      label: t("nav.dashboard"),
+      icon: LayoutDashboard,
+      isActive: () => isDashboardSection,
+    },
+    {
+      href: "/student/tests",
+      label: t("nav.myTests"),
+      icon: ClipboardList,
+      isActive: () => pathname.startsWith("/student/tests"),
+    },
+    {
+      href: "/student/results",
+      label: t("nav.results"),
+      icon: Award,
+      isActive: () => pathname.startsWith("/student/results"),
+    },
+    {
+      href: "/student/profile",
+      label: t("nav.profile"),
+      icon: User,
+      isActive: () => pathname.startsWith("/student/profile"),
+    },
   ];
 
   async function handleLogout() {
@@ -53,17 +77,10 @@ export function StudentShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F4EF]">
-      <header
-        className={cn(
-          "sticky top-0 z-30 transition-colors",
-          isHome
-            ? "bg-[#07261C]/95 backdrop-blur-md"
-            : "bg-[#082C21]/95 backdrop-blur-md border-b border-white/10 shadow-sm"
-        )}
-      >
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-3">
-          <div className="flex h-[60px] items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/[0.08] px-4 sm:px-5 shadow-[0_8px_28px_rgba(0,0,0,0.22)]">
+    <div className="min-h-screen flex flex-col bg-[#F6F5F0]">
+      <header className="sticky top-0 z-30 bg-[#0C3F30] border-b border-white/10 shadow-sm">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+          <div className="flex h-16 items-center justify-between gap-4">
             <Link href="/student" className="shrink-0 flex items-center">
               <SarbonLogo variant="dark" showPlatformTitle={false} />
             </Link>
@@ -73,25 +90,24 @@ export function StudentShell({
               aria-label="Student navigation"
             >
               {navItems.map((item) => {
-                const active = item.exact
-                  ? pathname === item.href
-                  : pathname.startsWith(item.href);
+                const active = item.isActive();
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
                       "relative flex h-full items-center text-sm font-medium transition-colors duration-150 whitespace-nowrap",
                       active
-                        ? "text-[#E5C873] font-semibold"
-                        : "text-white/80 hover:text-white"
+                        ? "text-white font-semibold"
+                        : "text-white/75 hover:text-white"
                     )}
                   >
                     {item.label}
                     {active && (
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#D4B45A] to-transparent shadow-[0_0_12px_rgba(212,180,90,0.9)]"
+                        className="pointer-events-none absolute bottom-0 inset-x-0 h-[3px] rounded-t-full bg-[#C8A64B]"
                       />
                     )}
                   </Link>
@@ -119,12 +135,13 @@ export function StudentShell({
                   className="text-right leading-tight hover:opacity-90 transition-opacity"
                 >
                   <div className="text-xs font-semibold text-white">{user.fullName}</div>
-                  <div className="text-[11px] text-[#A8D5BE] font-mono">{user.loginId}</div>
+                  <div className="text-[11px] text-[#DCEAE0]/80 font-mono">{user.loginId}</div>
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
                   title={t("common.logout")}
+                  aria-label={t("common.logout")}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white/80 hover:text-red-200 hover:bg-red-500/20 hover:border-red-400/30 transition-colors duration-150 cursor-pointer"
                 >
                   <LogOut className="h-4 w-4" />
@@ -135,6 +152,7 @@ export function StudentShell({
                 onClick={() => setMobileOpen(!mobileOpen)}
                 className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white cursor-pointer"
                 aria-label="Toggle navigation"
+                aria-expanded={mobileOpen}
               >
                 {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
@@ -145,11 +163,11 @@ export function StudentShell({
         {mobileOpen && (
           <>
             <div
-              className="fixed inset-0 top-[84px] z-20 bg-black/45 backdrop-blur-[1px] md:hidden"
+              className="fixed inset-0 top-16 z-20 bg-black/45 backdrop-blur-[1px] md:hidden"
               onClick={() => setMobileOpen(false)}
               aria-hidden="true"
             />
-            <div className="relative z-30 md:hidden border-t border-white/10 bg-[#07261C] px-4 py-3.5 space-y-1.5 shadow-xl">
+            <div className="relative z-30 md:hidden border-t border-white/10 bg-[#093226] px-4 py-3.5 space-y-1.5 shadow-xl">
               <Link
                 href="/student/profile"
                 onClick={() => setMobileOpen(false)}
@@ -159,7 +177,7 @@ export function StudentShell({
                   <div className="text-sm font-semibold text-white truncate">
                     {user.fullName}
                   </div>
-                  <div className="text-[11px] font-mono text-[#A8D5BE] truncate">
+                  <div className="text-[11px] font-mono text-[#DCEAE0]/80 truncate">
                     {user.loginId}
                   </div>
                 </div>
@@ -168,15 +186,14 @@ export function StudentShell({
                 </span>
               </Link>
               {navItems.map((item) => {
-                const active = item.exact
-                  ? pathname === item.href
-                  : pathname.startsWith(item.href);
+                const active = item.isActive();
                 const Icon = item.icon;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
                       "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium",
                       active
@@ -205,12 +222,7 @@ export function StudentShell({
         )}
       </header>
 
-      <main
-        className={cn(
-          "flex-1 w-full",
-          !isHome && "mx-auto max-w-[1200px] px-4 sm:px-6 py-7"
-        )}
-      >
+      <main className="flex-1 w-full mx-auto max-w-[1200px] px-4 sm:px-6 py-7 sm:py-8">
         {children}
       </main>
     </div>

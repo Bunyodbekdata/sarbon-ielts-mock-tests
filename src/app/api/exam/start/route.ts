@@ -1,13 +1,18 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/server/auth";
-import { startAttempt } from "@/server/exam/engine";
+import { startAttempt, startPracticeAttempt } from "@/server/exam/engine";
 import { verifyOrigin } from "@/server/http";
 
-const startSchema = z.object({
-  assignmentId: z.string().min(1),
-  clientSessionId: z.string().max(128).optional(),
-});
+const startSchema = z
+  .object({
+    assignmentId: z.string().min(1).optional(),
+    testId: z.string().min(1).optional(),
+    clientSessionId: z.string().max(128).optional(),
+  })
+  .refine((v) => Boolean(v.assignmentId || v.testId), {
+    message: "assignmentId or testId is required",
+  });
 
 export async function POST(request: Request) {
   if (!verifyOrigin(request)) {
@@ -31,11 +36,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  const result = await startAttempt({
-    assignmentId: parsed.data.assignmentId,
-    studentId: user.id,
-    clientSessionId: parsed.data.clientSessionId,
-  });
+  const result = parsed.data.assignmentId
+    ? await startAttempt({
+        assignmentId: parsed.data.assignmentId,
+        studentId: user.id,
+        clientSessionId: parsed.data.clientSessionId,
+      })
+    : await startPracticeAttempt({
+        testId: parsed.data.testId!,
+        studentId: user.id,
+        clientSessionId: parsed.data.clientSessionId,
+      });
 
   if (!result.ok) {
     return NextResponse.json(

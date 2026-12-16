@@ -21,6 +21,7 @@ import { roundHalf } from "@/lib/scoring/bands";
 import {
   finalizeExpiredForStudent,
   getStudentAssignments,
+  isPracticeLibraryTest,
 } from "@/server/exam/engine";
 
 export interface StudentResultRow {
@@ -663,4 +664,203 @@ export async function getStudentAttemptDetail(
     assessments: pubAssessments,
     criteriaScores: criteriaRows,
   };
+}
+
+export type PracticeModule = "listening" | "reading" | "writing" | "speaking";
+
+export interface PracticeModuleItem {
+  testId: string;
+  title: string;
+  module: PracticeModule;
+  durationMinutes: number;
+  inProgressAttemptId: string | null;
+  latestBand: number | null;
+  latestAttemptId: string | null;
+  attemptCount: number;
+  waitingReview: boolean;
+}
+
+export interface PracticeBookTestRow {
+  testNumber: number;
+  label: string;
+  modules: Partial<Record<PracticeModule, PracticeModuleItem>>;
+}
+
+export interface PracticeCambridgeBook {
+  bookNumber: number;
+  id: string;
+  title: string;
+  tests: PracticeBookTestRow[];
+}
+
+export interface StudentPracticeCatalog {
+  cambridgeBooks: PracticeCambridgeBook[];
+  sarbonExtra: PracticeModuleItem[];
+  totalPracticeTests: number;
+}
+
+function parseCambridgeMeta(test: {
+  sourceRef: string | null;
+  title: string;
+}): { bookNumber: number; testNumber: number } | null {
+  const ref = (test.sourceRef ?? "").toLowerCase();
+  const refMatch = ref.match(/^cambridge-(\d+)-t(\d+)-/);
+  if (refMatch) {
+    return {
+      bookNumber: Number.parseInt(refMatch[1], 10),
+      testNumber: Number.parseInt(refMatch[2], 10),
+    };
+  }
+  const titleMatch = test.title.match(/cambridge\s+(?:ielts\s+)?(\d+).*?test\s+(\d+)/i);
+  if (titleMatch) {
+    return {
+      bookNumber: Number.parseInt(titleMatch[1], 10),
+      testNumber: Number.parseInt(titleMatch[2], 10),
+    };
+  }
+  return null;
+}
+
+export async function getStudentPracticeCatalog(
+  studentId: string
+): Promise<StudentPracticeCatalog> {
+  const publishedTests = await db
+    .select()
+    .from(tests)
+    .where(eq(tests.status, "published"));
+
+  const practiceTests = publishedTests.filter((t) => isPracticeLibraryTest(t));
+  if (practiceTests.length === 0) {
+    return { cambridgeBooks: [], sarbonExtra: [], totalPracticeTests: 0 };
+  }
+
+  const practiceTestIds = practiceTests.map((t) => t.id);
+  const attempts = await db
+    .select()
+    .from(examAttempts)
+    .where(
+      and(
+        eq(examAttempts.studentId, studentId),
+        isNull(examAttempts.parentAttemptId),
+        inArray(examAttempts.testId, practiceTestIds)
+      )
+    )
+    .orderBy(desc(examAttempts.createdAt));
+
+  const attemptIds = attempts.map((a) => a.id);
+  const publishedAssessments =
+    attemptIds.length > 0
+      ? await db
+          .select()
+          .from(assessmentResults)
+          .where(
+            and(
+              inArray(assessmentResults.attemptId, attemptIds),
+              eq(assessmentResults.status, "published")
+            )
+          )
+      : [];
+  const assessByAttempt = new Map<string, number>();
+  for (const ar of publishedAssessments) {
+    if (ar.band !== null && ar.band !== undefined) {
+      assessByAttempt.set(ar.attemptId, ar.band);
+    }
+  }
+
+  const attemptsByTest = new Map<string, typeof attempts>();
+  for (const att of attempts) {
+    const list = attemptsByTest.get(att.testId) ?? [];
+    list.push(att);
+    attemptsByTest.set(att.testId, list);
+  }
+
+  const toItem = (t: (typeof practiceTests)[number]): PracticeModuleItem => {
+    const list = attemptsByTest.get(t.id) ?? [];
+    const inProgress = list.find((a) => a.status === "in_progress") ?? null;
+    const finished = list.filter((a) => a.status !== "in_progress");
+    const latestFinished = finished[0] ?? null;
+
+    let latestBand: number | null = null;
+    let waitingReview = false;
+    if (latestFinished) {
+      if (t.module === "listening" || t.module === "reading") {
+        latestBand = latestFinished.bandScore;
+      } else {
+        const pubBand = assessByAttempt.get(latestFinished.id);
+        if (pubBand !== undefined) {
+          latestBand = pubBand;
+        } else if (latestFinished.status === "awaiting_review") {
+          waitingReview = true;
+        }
+      }
+    }
+
+    return {
+      testId: t.id,
+      title: t.title,
+      module: t.module as PracticeModule,
+      durationMinutes: Math.max(1, Math.round(t.durationSeconds / 60)),
+      inProgressAttemptId: inProgress?.id ?? null,
+      latestBand,
+      latestAttemptId: latestFinished?.id ?? null,
+      attemptCount: finished.length,
+      waitingReview,
+    };
+  };
+
+  const bookMap = new Map<
+    number,
+    Map<number, Partial<Record<PracticeModule, PracticeModuleItem>>>
+  >();
+  const sarbonExtra: PracticeModuleItem[] = [];
+
+  for (const t of practiceTests) {
+    const item = toItem(t);
+    const meta = parseCambridgeMeta(t);
+    if (meta) {
+      let testsMap = bookMap.get(meta.bookNumber);
+      if (!testsMap) {
+        testsMap = new Map();
+        bookMap.set(meta.bookNumber, testsMap);
+      }
+      const row = testsMap.get(meta.testNumber) ?? {};
+      row[item.module] = item;
+      testsMap.set(meta.testNumber, row);
+    } else {
+      sarbonExtra.push(item);
+    }
+  }
+
+  const cambridgeBooks: PracticeCambridgeBook[] = Array.from(bookMap.entries())
+    .sort((a, b) => b[0] - a[0])
+    .map(([bookNumber, testsMap]) => ({
+      bookNumber,
+      id: `cambridge-${bookNumber}`,
+      title: `Cambridge IELTS ${bookNumber}`,
+      tests: Array.from(testsMap.entries())
+        .sort((a, b) => a[0] - b[0])
+        .map(([testNumber, modules]) => ({
+          testNumber,
+          label: `Cambridge ${bookNumber} — Test ${testNumber}`,
+          modules,
+        })),
+    }));
+
+  sarbonExtra.sort((a, b) => a.title.localeCompare(b.title));
+
+  return {
+    cambridgeBooks,
+    sarbonExtra,
+    totalPracticeTests: practiceTests.length,
+  };
+}
+
+export async function getStudentProfileProgressData(studentId: string) {
+  await finalizeExpiredForStudent(studentId);
+  const [context, results] = await Promise.all([
+    getStudentContext(studentId),
+    getStudentResultsList(studentId),
+  ]);
+  const summary = buildPerformanceSummary(results);
+  return { context, results, summary };
 }

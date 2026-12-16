@@ -4,6 +4,7 @@ import { and, eq, gte, lte } from "drizzle-orm";
 import { db } from "@/server/db";
 import { groupStudents, testAssignments, tests } from "@/server/db/schema";
 import { createNotification } from "@/server/notifications";
+import { parseAssignmentSettings } from "@/server/exam/engine";
 
 function authorizeCron(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
@@ -30,6 +31,7 @@ export async function GET(request: Request) {
       assignmentId: testAssignments.id,
       groupId: testAssignments.groupId,
       studentId: testAssignments.studentId,
+      settingsJson: testAssignments.settingsJson,
       testTitle: tests.title,
     })
     .from(testAssignments)
@@ -44,6 +46,7 @@ export async function GET(request: Request) {
 
   let sent = 0;
   for (const row of upcoming) {
+    if (parseAssignmentSettings(row.settingsJson).practiceMode) continue;
     const targetStudents: string[] = [];
     if (row.studentId) {
       targetStudents.push(row.studentId);

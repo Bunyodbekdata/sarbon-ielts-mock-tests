@@ -45,12 +45,13 @@ export function countWords(text: string): number {
   return trimmed.split(/\s+/).length;
 }
 
-function parseAssignmentSettings(raw: string | null | undefined): {
+export function parseAssignmentSettings(raw: string | null | undefined): {
   durationOverrideSeconds?: number;
   enforceComponentDeadline?: boolean;
   nextComponentGraceSeconds?: number;
   disableListeningTimer?: boolean;
   disableTimer?: boolean;
+  practiceMode?: boolean;
 } {
   const parsed = safeJsonParse<Record<string, unknown>>(raw || "{}", {});
   const dur =
@@ -72,7 +73,22 @@ function parseAssignmentSettings(raw: string | null | undefined): {
     nextComponentGraceSeconds: grace,
     disableListeningTimer: parsed.disableListeningTimer === true,
     disableTimer: parsed.disableTimer === true,
+    practiceMode: parsed.practiceMode === true,
   };
+}
+
+export function isPracticeLibraryTest(test: {
+  module: string;
+  status: string;
+  sourceRef: string | null;
+}): boolean {
+  if (test.status !== "published" || test.module === "full_mock") return false;
+  const ref = (test.sourceRef ?? "").toLowerCase();
+  if (ref.startsWith("cambridge-")) return true;
+  if (ref.startsWith("sarbon-") && !ref.startsWith("sarbon-custom-mock")) {
+    return true;
+  }
+  return false;
 }
 
 export async function getStudentAssignments(
@@ -156,6 +172,7 @@ export async function getStudentAssignments(
       if (!test) return null;
 
       const asgSettings = parseAssignmentSettings(asg.settingsJson);
+      if (asgSettings.practiceMode) return null;
       const effectiveDurationSeconds =
         asgSettings.durationOverrideSeconds ?? test.durationSeconds;
       const effectiveTest =
@@ -198,6 +215,91 @@ export async function getStudentAssignments(
     })
     .filter((x): x is NonNullable<typeof x> => x !== null)
     .sort((a, b) => a.assignment.closesAt - b.assignment.closesAt);
+}
+
+export async function startPracticeAttempt(
+  input: {
+    testId: string;
+    studentId: string;
+    clientSessionId?: string | null;
+    now?: number;
+  },
+  dbInstance: DB = db
+): Promise<
+  | { ok: true; attemptId: string; resumed: boolean }
+  | { ok: false; error: string; statusCode: number }
+> {
+  const now = input.now ?? Date.now();
+  const test = await dbInstance
+    .select()
+    .from(tests)
+    .where(eq(tests.id, input.testId))
+    .get();
+
+  if (!test || !isPracticeLibraryTest(test)) {
+    return {
+      ok: false,
+      error: "Practice test is not available",
+      statusCode: 404,
+    };
+  }
+
+  const existingAssignments = await dbInstance
+    .select()
+    .from(testAssignments)
+    .where(
+      and(
+        eq(testAssignments.testId, test.id),
+        eq(testAssignments.studentId, input.studentId)
+      )
+    );
+
+  let practiceAssignment = existingAssignments.find(
+    (a) => parseAssignmentSettings(a.settingsJson).practiceMode === true
+  );
+
+  const oneYearMs = 365 * 24 * 60 * 60 * 1000;
+  if (practiceAssignment) {
+    if (practiceAssignment.closesAt < now + 24 * 60 * 60 * 1000) {
+      await dbInstance
+        .update(testAssignments)
+        .set({ closesAt: now + oneYearMs })
+        .where(eq(testAssignments.id, practiceAssignment.id));
+    }
+  } else {
+    const newId = crypto.randomUUID();
+    await dbInstance.insert(testAssignments).values({
+      id: newId,
+      testId: test.id,
+      groupId: null,
+      studentId: input.studentId,
+      opensAt: now - 60_000,
+      closesAt: now + oneYearMs,
+      maxAttempts: 99,
+      settingsJson: JSON.stringify({ practiceMode: true }),
+      assignedBy: null,
+      createdAt: now,
+    });
+    practiceAssignment = await dbInstance
+      .select()
+      .from(testAssignments)
+      .where(eq(testAssignments.id, newId))
+      .get();
+  }
+
+  if (!practiceAssignment) {
+    return { ok: false, error: "Could not initialize practice session", statusCode: 500 };
+  }
+
+  return startAttempt(
+    {
+      assignmentId: practiceAssignment.id,
+      studentId: input.studentId,
+      clientSessionId: input.clientSessionId,
+      now,
+    },
+    dbInstance
+  );
 }
 
 export async function startAttempt(

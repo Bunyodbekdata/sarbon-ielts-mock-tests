@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   ResponsiveContainer,
@@ -10,8 +10,9 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
+  ReferenceLine,
 } from "recharts";
+import { cn } from "@/lib/utils";
 
 export interface BandProgressPoint {
   label: string;
@@ -22,90 +23,122 @@ export interface BandProgressPoint {
   speaking?: number | null;
 }
 
-export function BandProgressChart({ data }: { data: BandProgressPoint[] }) {
+type SeriesFilter = "overall" | "listening" | "reading" | "writing" | "speaking";
+
+export function BandProgressChart({
+  data,
+  targetBand,
+}: {
+  data: BandProgressPoint[];
+  targetBand?: number;
+}) {
   const tModules = useTranslations("modules");
   const tStudent = useTranslations("student");
+  const [series, setSeries] = useState<SeriesFilter>("overall");
 
   if (data.length === 0) return null;
 
+  const filterButtons: Array<{ key: SeriesFilter; shortLabel: string; name: string; color: string }> = [
+    { key: "overall", shortLabel: tStudent("profileFilterOverall"), name: tStudent("overall"), color: "#0C3F30" },
+    { key: "listening", shortLabel: "L", name: tModules("listening"), color: "#C8A64B" },
+    { key: "reading", shortLabel: "R", name: tModules("reading"), color: "#2E7D62" },
+    { key: "writing", shortLabel: "W", name: tModules("writing"), color: "#4B5563" },
+    { key: "speaking", shortLabel: "S", name: tModules("speaking"), color: "#0F766E" },
+  ];
+
+  const activeConfig =
+    filterButtons.find((f) => f.key === series) ?? filterButtons[0];
+
   return (
-    <div className="h-[280px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 16, left: -12, bottom: 4 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E4E2DA" />
-          <XAxis
-            dataKey="label"
-            padding={{ left: 14, right: 14 }}
-            tick={{ fontSize: 12, fill: "#6B7570" }}
-            stroke="#E4E2DA"
-          />
-          <YAxis
-            domain={[0, 9]}
-            ticks={[0, 3, 4, 5, 6, 7, 8, 9]}
-            tick={{ fontSize: 12, fill: "#6B7570" }}
-            stroke="#E4E2DA"
-          />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: "#FFFFFF",
-              borderColor: "#E4E2DA",
-              borderRadius: "10px",
-              fontSize: "12px",
-            }}
-          />
-          <Legend wrapperStyle={{ fontSize: "12px" }} />
-          <Line
-            type="monotone"
-            dataKey="overall"
-            name={tStudent("overall")}
-            stroke="#0C3F30"
-            strokeWidth={2.5}
-            dot={{ r: 4 }}
-            connectNulls
-            isAnimationActive={false}
-          />
-          <Line
-            type="monotone"
-            dataKey="listening"
-            name={tModules("listening")}
-            stroke="#C8A64B"
-            strokeWidth={2}
-            dot={{ r: 3 }}
-            connectNulls
-            isAnimationActive={false}
-          />
-          <Line
-            type="monotone"
-            dataKey="reading"
-            name={tModules("reading")}
-            stroke="#2E7D62"
-            strokeWidth={2}
-            dot={{ r: 3 }}
-            connectNulls
-            isAnimationActive={false}
-          />
-          <Line
-            type="monotone"
-            dataKey="writing"
-            name={tModules("writing")}
-            stroke="#6B7570"
-            strokeWidth={1.8}
-            dot={{ r: 3 }}
-            connectNulls
-            isAnimationActive={false}
-          />
-          <Line
-            type="monotone"
-            dataKey="speaking"
-            name={tModules("speaking")}
-            stroke="#0F766E"
-            strokeWidth={1.8}
-            dot={{ r: 3 }}
-            connectNulls
-            isAnimationActive={false}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-xs font-medium text-[#525C57]">
+          {activeConfig.name}
+        </div>
+        <div
+          className="inline-flex items-center gap-1 rounded-full bg-[#F5F4EF] p-1 border border-[#E4E2DA]"
+          role="group"
+          aria-label="Chart module filter"
+        >
+          {filterButtons.map((btn) => {
+            const active = series === btn.key;
+            return (
+              <button
+                key={btn.key}
+                type="button"
+                onClick={() => setSeries(btn.key)}
+                aria-pressed={active}
+                className={cn(
+                  "rounded-full px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap",
+                  active
+                    ? "bg-[#0C3F30] text-white shadow-xs"
+                    : "text-[#525C57] hover:text-[#1F2A26]"
+                )}
+              >
+                {btn.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="h-[260px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart
+            data={data}
+            margin={{ top: 14, right: 18, left: -12, bottom: 4 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#E4E2DA" />
+            <XAxis
+              dataKey="label"
+              padding={{ left: 16, right: 16 }}
+              tick={{ fontSize: 12, fill: "#525C57" }}
+              stroke="#E4E2DA"
+            />
+            <YAxis
+              domain={[0, 9]}
+              ticks={[0, 3, 4, 5, 6, 7, 8, 9]}
+              tick={{ fontSize: 12, fill: "#525C57" }}
+              stroke="#E4E2DA"
+            />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: "#FFFFFF",
+                borderColor: "#E4E2DA",
+                borderRadius: "10px",
+                fontSize: "12px",
+                boxShadow: "0 6px 20px rgba(12, 63, 48, 0.08)",
+              }}
+            />
+            {typeof targetBand === "number" && targetBand > 0 && (
+              <ReferenceLine
+                y={targetBand}
+                stroke="#C8A64B"
+                strokeWidth={1.5}
+                strokeDasharray="6 4"
+                label={{
+                  value: `${tStudent("targetBandLabel")} ${targetBand.toFixed(1)}`,
+                  position: "insideTopRight",
+                  fill: "#7D6117",
+                  fontSize: 11,
+                  fontWeight: 600,
+                }}
+              />
+            )}
+            <Line
+              type="monotone"
+              dataKey={activeConfig.key}
+              name={activeConfig.name}
+              stroke={activeConfig.color}
+              strokeWidth={2.75}
+              dot={{ r: 4.5, fill: activeConfig.color, strokeWidth: 2, stroke: "#FFFFFF" }}
+              activeDot={{ r: 6 }}
+              connectNulls
+              isAnimationActive={false}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }

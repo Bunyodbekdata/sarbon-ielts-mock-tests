@@ -1039,6 +1039,14 @@ export async function getTeacherAssignmentsData(
 
   const scopedAssignments = allAssignments
     .filter((a) => {
+      try {
+        const parsed = JSON.parse(a.settingsJson || "{}") as {
+          practiceMode?: boolean;
+        };
+        if (parsed.practiceMode === true) return false;
+      } catch {
+        // ignore malformed settingsJson
+      }
       if (isAll) return true;
       if (a.groupId && allowedGroupIds.has(a.groupId)) return true;
       if (a.studentId && allowedStudentIds.has(a.studentId)) return true;

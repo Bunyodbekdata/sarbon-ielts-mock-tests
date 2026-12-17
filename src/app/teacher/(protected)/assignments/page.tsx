@@ -26,7 +26,7 @@ export default async function TeacherAssignmentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#1F2A26]">
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-ink)]">
           {t("nav.assignments")}
         </h1>
       </div>

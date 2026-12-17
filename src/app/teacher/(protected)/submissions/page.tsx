@@ -6,7 +6,7 @@ import {
   getTeacherGroupsList,
   getTeacherSubmissionsList,
 } from "@/server/teacher/queries";
-import { formatBand, formatDateTime } from "@/lib/utils";
+import { cn, formatBand, formatDateTime } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input, Select } from "@/components/ui/input";
@@ -42,12 +42,45 @@ export default async function TeacherSubmissionsPage({
     getTeacherSubmissionsList(user.id, sp),
   ]);
 
+  const activeStatus = sp.status ?? "all";
+  const statusTabs = [
+    { key: "all", label: t("common.all"), href: "/teacher/submissions" },
+    {
+      key: "awaiting_review",
+      label: t("status.awaiting_review"),
+      href: "/teacher/submissions?status=awaiting_review",
+    },
+    {
+      key: "published",
+      label: t("teacher.published"),
+      href: "/teacher/submissions?status=published",
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-[#1F2A26]">
-          {t("nav.submissions")}
-        </h1>
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-ink)]">
+            {t("nav.submissions")}
+          </h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {statusTabs.map((tab) => (
+            <Link
+              key={tab.key}
+              href={tab.href}
+              className={cn(
+                "inline-flex h-9 items-center rounded-xl px-3.5 text-xs font-bold border-2 border-b-[3px] active:translate-y-[1px] transition-all whitespace-nowrap",
+                activeStatus === tab.key
+                  ? "bg-[var(--brand-primary)] border-[var(--brand-primary-lip)] text-[var(--brand-primary-text)]"
+                  : "bg-[var(--bg-card)] border-[var(--border-subtle)] border-b-[var(--border-lip)] text-[var(--text-ink)] hover:bg-[var(--bg-paper)]"
+              )}
+            >
+              {tab.label}
+            </Link>
+          ))}
+        </div>
       </div>
 
       {/* Filters */}
@@ -82,7 +115,7 @@ export default async function TeacherSubmissionsPage({
                   </option>
                 ))}
               </Select>
-              <Button type="submit" size="sm">
+              <Button type="submit" size="sm" className="h-10 px-4">
                 {t("common.filter")}
               </Button>
             </div>
@@ -92,13 +125,13 @@ export default async function TeacherSubmissionsPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>
+          <CardTitle className="font-extrabold">
             {t("nav.submissions")} ({rows.length})
           </CardTitle>
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {rows.length === 0 ? (
-            <p className="px-6 py-6 text-sm text-[#5A625E] text-center">
+            <p className="px-6 py-8 text-sm text-[var(--text-muted)] text-center">
               {t("common.noData")}
             </p>
           ) : (
@@ -120,32 +153,34 @@ export default async function TeacherSubmissionsPage({
                     <TableCell>
                       <Link
                         href={`/teacher/students/${row.studentId}`}
-                        className="font-medium text-[#1F2A26] hover:text-[#0C3F30] hover:underline"
+                        className="font-bold text-[var(--text-ink)] hover:text-[var(--soft-accent-ink)] hover:underline"
                       >
                         {row.studentName}
                       </Link>
-                      <div className="text-xs text-[#5A625E] font-mono">
+                      <div className="text-xs text-[var(--text-muted)] font-mono">
                         {row.studentLoginId}
                       </div>
                     </TableCell>
-                    <TableCell className="text-xs text-[#5A625E]">
+                    <TableCell className="text-xs font-medium text-[var(--text-muted)]">
                       {row.groupNames.join(", ") || "—"}
                     </TableCell>
                     <TableCell>
-                      <div className="font-medium text-sm">{row.testTitle}</div>
+                      <div className="font-bold text-sm text-[var(--text-ink)]">
+                        {row.testTitle}
+                      </div>
                       <Badge variant="muted" className="mt-0.5">
                         {t(`modules.${row.module}`)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-bold text-[#0C3F30] tabular-nums whitespace-nowrap">
+                    <TableCell className="font-extrabold text-[var(--soft-accent-ink)] tabular-nums whitespace-nowrap">
                       {row.bandScore !== null ? formatBand(row.bandScore) : "—"}
                       {row.rawScore !== null && (
-                        <span className="ml-1 text-xs font-normal text-[#5A625E]">
+                        <span className="ml-1 text-xs font-medium text-[var(--text-muted)]">
                           ({row.rawScore}/40)
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
+                    <TableCell className="text-xs text-[var(--text-muted)] whitespace-nowrap tabular-nums">
                       {formatDateTime(row.submittedAt, locale)}
                     </TableCell>
                     <TableCell>
@@ -156,11 +191,11 @@ export default async function TeacherSubmissionsPage({
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="inline-flex items-center justify-end gap-3 whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
                         {row.pdfFileId && (
                           <a
                             href={`/api/files/${row.pdfFileId}?download=1`}
-                            className="inline-flex items-center gap-1 text-xs text-[#5A625E] hover:text-[#0C3F30]"
+                            className="inline-flex h-8 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-paper)] px-2.5 text-xs font-bold text-[var(--text-ink)] hover:bg-[var(--bg-canvas)] active:translate-y-[1px] transition-all"
                           >
                             <Download className="h-3.5 w-3.5" />
                             PDF
@@ -168,7 +203,12 @@ export default async function TeacherSubmissionsPage({
                         )}
                         <Link
                           href={`/teacher/submissions/${row.attemptId}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C3F30] hover:underline"
+                          className={cn(
+                            "inline-flex h-8 items-center gap-1 rounded-xl border border-b-[3px] px-3 text-xs font-extrabold active:translate-y-[1px] transition-all",
+                            row.needsReview
+                              ? "bg-[var(--brand-cta)] border-[var(--brand-cta-lip)] text-[var(--brand-cta-ink)] hover:bg-[var(--brand-cta-hover)]"
+                              : "bg-[var(--brand-primary)] border-[var(--brand-primary-lip)] text-[var(--brand-primary-text)] hover:bg-[var(--brand-primary-hover)]"
+                          )}
                         >
                           <ClipboardCheck className="h-3.5 w-3.5" />
                           {row.module === "writing" || row.module === "speaking"

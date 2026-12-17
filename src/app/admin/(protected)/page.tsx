@@ -6,8 +6,10 @@ import {
   BookOpen,
   ClipboardCheck,
   Clock,
+  Download,
   GraduationCap,
   Layers,
+  Plus,
   Users,
 } from "lucide-react";
 import { requirePortalRole } from "@/server/authz";
@@ -79,39 +81,50 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#1F2A26] tracking-tight">
-            {t("nav.dashboard")} — {user.fullName}
-          </h1>
-          <p className="text-sm text-[#5A625E] mt-0.5 font-mono">{user.loginId}</p>
+      {/* Tactile Admin Hero Banner */}
+      <section className="rounded-3xl border-2 border-[var(--brand-cta)]/60 border-b-[5px] border-b-[var(--brand-cta-lip)] bg-[var(--brand-topbar)] p-6 sm:p-7 text-[var(--brand-topbar-text)]">
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-1.5 min-w-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--brand-cta)]">
+              {t("auth.adminPortalTitle")}
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--brand-topbar-text)]">
+              {t("student.welcomeBack", { name: user.fullName })}
+            </h1>
+            <p className="text-xs sm:text-sm text-[var(--brand-topbar-sub)] font-mono">
+              {user.loginId} • {t("brand.centerName")}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              href="/admin/students"
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-[var(--brand-cta)] border border-[var(--brand-cta-lip)] border-b-[4px] px-4 text-xs font-extrabold uppercase tracking-wide text-[var(--brand-cta-ink)] hover:bg-[var(--brand-cta-hover)] active:translate-y-[2px] active:border-b-[2px] transition-all whitespace-nowrap"
+            >
+              <Plus className="h-4 w-4" />
+              {t("admin.createStudent")}
+            </Link>
+            <Link
+              href="/admin/exports"
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-white/20 border-b-[3px] border-b-black/30 bg-white/10 px-4 text-xs font-extrabold uppercase tracking-wide text-[var(--brand-topbar-text)] hover:bg-white/15 active:translate-y-[1.5px] transition-all whitespace-nowrap"
+            >
+              <Download className="h-4 w-4" />
+              {t("nav.exports")}
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/admin/students"
-            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#0C3F30] px-4 text-sm font-medium text-white hover:bg-[#093226] whitespace-nowrap"
-          >
-            {t("admin.createStudent")}
-          </Link>
-          <Link
-            href="/admin/exports"
-            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-[#E4E2DA] bg-white px-4 text-sm font-medium text-[#1F2A26] hover:bg-[#F5F4EF] whitespace-nowrap"
-          >
-            {t("nav.exports")}
-          </Link>
-        </div>
-      </div>
+      </section>
 
       {data.hasDemoData && (
-        <Card className="border-[#C8A64B] bg-[#FBF3DC]/35">
+        <Card className="border-[var(--gold-soft-border)] bg-[var(--gold-soft-bg)]/50">
           <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-sm text-[#1F2A26]">
-              <AlertCircle className="h-4 w-4 text-[#C8A64B] shrink-0" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-ink)]">
+              <AlertCircle className="h-4 w-4 text-[var(--gold-soft-ink)] shrink-0" />
               <span>{t("admin.demoBanner")}</span>
             </div>
             <Link
               href="/admin/settings"
-              className="shrink-0 whitespace-nowrap text-xs font-semibold text-[#0C3F30] hover:underline"
+              className="shrink-0 whitespace-nowrap text-xs font-extrabold uppercase tracking-wide text-[var(--soft-accent-ink)] hover:underline"
             >
               {t("nav.settings")} →
             </Link>
@@ -119,32 +132,39 @@ export default async function AdminDashboardPage() {
         </Card>
       )}
 
+      {/* 6 Tactile KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         {kpis.map((kpi) => {
           const Icon = kpi.icon;
           return (
             <Link key={kpi.label} href={kpi.href} className="group block">
-              <Card className="h-full transition-all duration-200 hover:border-[#0C3F30]/40 hover:-translate-y-0.5 hover:shadow-md">
+              <Card
+                className={cn(
+                  "h-full transition-all duration-150 hover:border-[var(--brand-primary)]/55 active:translate-y-[2px]",
+                  kpi.accentGold &&
+                    "border-[var(--brand-cta)] border-b-[var(--brand-cta-lip)]"
+                )}
+              >
                 <CardHeader className="pb-2 flex flex-row items-start justify-between gap-3">
-                  <CardTitle className="text-xs font-semibold text-[#5A625E] uppercase tracking-wider leading-snug">
+                  <CardTitle className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider leading-snug">
                     {kpi.label}
                   </CardTitle>
                   <div
                     className={cn(
-                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border",
                       kpi.accentGold
-                        ? "bg-[#FBF3DC] text-[#7D6117]"
-                        : "bg-[#DCEAE0]/60 text-[#0C3F30]"
+                        ? "bg-[var(--gold-soft-bg)] border-[var(--gold-soft-border)] text-[var(--gold-soft-ink)]"
+                        : "bg-[var(--soft-accent-bg)] border-[var(--soft-accent-border)] text-[var(--soft-accent-ink)]"
                     )}
                   >
                     <Icon className="h-4 w-4" />
                   </div>
                 </CardHeader>
                 <CardContent className="flex items-end justify-between gap-2">
-                  <div className="text-2xl font-bold text-[#0C3F30] tabular-nums">
+                  <div className="text-3xl font-extrabold text-[var(--soft-accent-ink)] tabular-nums">
                     {kpi.value}
                   </div>
-                  <ArrowRight className="h-4 w-4 text-[#5A625E] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#0C3F30]" />
+                  <ArrowRight className="h-4 w-4 text-[var(--text-muted)] transition-transform duration-150 group-hover:translate-x-1 group-hover:text-[var(--soft-accent-ink)]" />
                 </CardContent>
               </Card>
             </Link>
@@ -152,19 +172,24 @@ export default async function AdminDashboardPage() {
         })}
       </div>
 
+      {/* Recent Platform Activity */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-3">
-          <CardTitle>{t("admin.recentActivity")}</CardTitle>
+          <CardTitle className="font-extrabold">
+            {t("admin.recentActivity")}
+          </CardTitle>
           <Link
             href="/admin/logs"
-            className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 text-xs font-semibold text-[#0C3F30] hover:underline"
+            className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs font-bold text-[var(--soft-accent-ink)] hover:bg-[var(--bg-canvas)] active:translate-y-[1px] transition-all"
           >
             {t("nav.logs")} <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {data.recentLogs.length === 0 ? (
-            <p className="px-6 py-4 text-sm text-[#5A625E]">{t("common.noData")}</p>
+            <p className="px-6 py-4 text-sm text-[var(--text-muted)]">
+              {t("common.noData")}
+            </p>
           ) : (
             <Table>
               <TableHeader>
@@ -179,16 +204,18 @@ export default async function AdminDashboardPage() {
               <TableBody>
                 {data.recentLogs.map((log) => (
                   <TableRow key={log.id}>
-                    <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
+                    <TableCell className="text-xs text-[var(--text-muted)] whitespace-nowrap tabular-nums">
                       {formatDateTime(log.createdAt, locale)}
                     </TableCell>
-                    <TableCell className="text-sm font-medium">{log.actorName}</TableCell>
+                    <TableCell className="text-sm font-bold text-[var(--text-ink)]">
+                      {log.actorName}
+                    </TableCell>
                     <TableCell>
                       <Badge variant="sage" className="font-mono">
                         {log.action}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-[#5A625E]">
+                    <TableCell className="text-xs text-[var(--text-muted)]">
                       {log.targetType ? (
                         <span className="inline-flex max-w-[180px] items-center gap-1.5">
                           <Badge variant="muted" className="font-mono shrink-0">
@@ -205,7 +232,7 @@ export default async function AdminDashboardPage() {
                         "—"
                       )}
                     </TableCell>
-                    <TableCell className="text-xs font-mono text-[#5A625E] tabular-nums whitespace-nowrap">
+                    <TableCell className="text-xs font-mono text-[var(--text-muted)] tabular-nums whitespace-nowrap">
                       {log.ip ?? "—"}
                     </TableCell>
                   </TableRow>

@@ -8,7 +8,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "flex h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3.5 py-2 text-sm text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/70 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/50 focus:border-[var(--brand-primary)] disabled:cursor-not-allowed disabled:bg-[var(--bg-canvas)] disabled:opacity-60",
+      "flex h-10 w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3.5 py-2 text-sm text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/70 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/40 focus:border-[var(--brand-primary)] disabled:cursor-not-allowed disabled:bg-[var(--bg-canvas)] disabled:opacity-60",
       className
     )}
     {...props}
@@ -22,7 +22,7 @@ export const Label = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <label
     ref={ref}
-    className={cn("block text-sm font-medium text-[var(--text-ink)] mb-1.5", className)}
+    className={cn("block text-sm font-bold text-[var(--text-ink)] mb-1.5", className)}
     {...props}
   />
 ));
@@ -35,7 +35,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "flex min-h-[100px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/70 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/50 focus:border-[var(--brand-primary)] disabled:cursor-not-allowed disabled:bg-[var(--bg-canvas)]",
+      "flex min-h-[100px] w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/70 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/40 focus:border-[var(--brand-primary)] disabled:cursor-not-allowed disabled:bg-[var(--bg-canvas)]",
       className
     )}
     {...props}
@@ -50,7 +50,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      "flex h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--text-ink)] transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/50 focus:border-[var(--brand-primary)] disabled:cursor-not-allowed disabled:bg-[var(--bg-canvas)]",
+      "flex h-10 w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--text-ink)] transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/40 focus:border-[var(--brand-primary)] disabled:cursor-not-allowed disabled:bg-[var(--bg-canvas)]",
       className
     )}
     {...props}

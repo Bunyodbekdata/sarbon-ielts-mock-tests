@@ -38,10 +38,12 @@ export default async function AdminResultsPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-[#1F2A26]">{t("nav.results")}</h1>
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-ink)]">
+          {t("nav.results")}
+        </h1>
         <Link
           href="/api/admin/exports?type=results&format=xlsx"
-          className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#0C3F30] px-4 py-2 text-sm font-medium text-white hover:bg-[#093226]"
+          className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-[var(--brand-primary)] border border-[var(--brand-primary-lip)] border-b-[4px] px-4 text-xs font-extrabold uppercase tracking-wide text-[var(--brand-primary-text)] hover:bg-[var(--brand-primary-hover)] active:translate-y-[2px] active:border-b-[2px] transition-all whitespace-nowrap"
         >
           <Download className="h-4 w-4" />
           {t("common.exportXlsx")}
@@ -82,7 +84,7 @@ export default async function AdminResultsPage({
                 <option value="partially_graded">{t("status.partially_graded")}</option>
                 <option value="awaiting_review">{t("status.awaiting_review")}</option>
               </Select>
-              <Button type="submit" size="sm">
+              <Button type="submit" size="sm" className="h-10 px-4">
                 {t("common.filter")}
               </Button>
             </div>
@@ -92,13 +94,15 @@ export default async function AdminResultsPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>
+          <CardTitle className="font-extrabold">
             {t("nav.results")} ({data.results.length})
           </CardTitle>
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {data.results.length === 0 ? (
-            <p className="px-6 py-4 text-sm text-[#5A625E]">{t("common.noData")}</p>
+            <p className="px-6 py-4 text-sm text-[var(--text-muted)]">
+              {t("common.noData")}
+            </p>
           ) : (
             <Table>
               <TableHeader>
@@ -116,29 +120,33 @@ export default async function AdminResultsPage({
                 {data.results.map((r) => (
                   <TableRow key={r.attemptId}>
                     <TableCell>
-                      <div className="font-medium">{r.studentName}</div>
-                      <div className="text-xs text-[#5A625E] font-mono">
+                      <div className="font-bold text-[var(--text-ink)]">
+                        {r.studentName}
+                      </div>
+                      <div className="text-xs text-[var(--text-muted)] font-mono">
                         {r.studentLoginId}
                       </div>
                     </TableCell>
-                    <TableCell className="text-xs text-[#5A625E]">
+                    <TableCell className="text-xs text-[var(--text-muted)]">
                       {r.groupNames.join(", ") || "—"}
                     </TableCell>
                     <TableCell>
-                      <div className="text-sm font-medium">{r.testTitle}</div>
+                      <div className="text-sm font-bold text-[var(--text-ink)]">
+                        {r.testTitle}
+                      </div>
                       <Badge variant="muted" className="mt-0.5">
                         {t(`modules.${r.module}`)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-bold text-[#0C3F30] tabular-nums whitespace-nowrap">
+                    <TableCell className="font-extrabold text-[var(--soft-accent-ink)] tabular-nums whitespace-nowrap">
                       {formatBand(r.bandScore)}
                       {r.rawScore !== null && (
-                        <span className="ml-1 text-xs font-normal text-[#5A625E]">
+                        <span className="ml-1 text-xs font-medium text-[var(--text-muted)]">
                           ({r.rawScore}/40)
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
+                    <TableCell className="text-xs text-[var(--text-muted)] whitespace-nowrap tabular-nums">
                       {formatDateTime(r.submittedAt, locale)}
                     </TableCell>
                     <TableCell>
@@ -153,17 +161,17 @@ export default async function AdminResultsPage({
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="inline-flex items-center justify-end gap-3 whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
                         <a
                           href={`/api/results/${r.attemptId}/pdf`}
-                          className="inline-flex items-center gap-1 text-xs text-[#5A625E] hover:text-[#0C3F30]"
+                          className="inline-flex h-8 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-paper)] px-2.5 text-xs font-bold text-[var(--text-ink)] hover:bg-[var(--bg-canvas)] active:translate-y-[1px] transition-all"
                         >
                           <Download className="h-3.5 w-3.5 shrink-0" />
                           PDF
                         </a>
                         <Link
                           href={`/admin/results/${r.attemptId}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C3F30] hover:underline"
+                          className="inline-flex h-8 items-center gap-1 rounded-xl bg-[var(--brand-primary)] border border-[var(--brand-primary-lip)] border-b-[3px] px-3 text-xs font-bold text-[var(--brand-primary-text)] hover:bg-[var(--brand-primary-hover)] active:translate-y-[1px] transition-all"
                         >
                           <ClipboardCheck className="h-3.5 w-3.5 shrink-0" />
                           {t("common.view")}

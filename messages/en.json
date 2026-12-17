@@ -134,6 +134,7 @@
     "groups": "My Groups",
     "allGroups": "Groups",
     "sectionOverview": "Overview",
+    "sectionTeaching": "Teaching & Review",
     "sectionUsers": "Users",
     "sectionExaminations": "Examinations",
     "sectionSystem": "System",
@@ -422,7 +423,14 @@
     "avgShort": "Avg {band}",
     "targetShort": "Target {band}",
     "studentsInline": "{count, plural, one {# student} other {# students}}",
-    "unpublish": "Unpublish"
+    "unpublish": "Unpublish",
+    "pendingGrading": "Pending Grading",
+    "pendingBreakdown": "{writing} Writing • {speaking} Speaking",
+    "sectionFullMocks": "Full Mock Examinations",
+    "sectionCambridgeLibrary": "Cambridge IELTS 19 Library",
+    "sectionOtherTests": "Other Tests",
+    "reviewQueueCta": "Review Queue",
+    "quickActionsSubtitle": "Manage your groups, grade submissions, and schedule mock exams"
   },
   "admin": {
     "totalStudents": "Total Students",

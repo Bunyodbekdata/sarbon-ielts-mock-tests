@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requirePortalRole } from "@/server/authz";
 import { getTeacherGroupAnalytics } from "@/server/teacher/queries";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -29,17 +30,18 @@ export default async function TeacherAnalyticsPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-[#1F2A26]">
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-ink)]">
           {t("nav.analytics")}
         </h1>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/teacher/analytics"
-            className={`rounded-[10px] px-3 py-1.5 text-xs font-medium border ${
+            className={cn(
+              "inline-flex h-9 items-center rounded-xl px-3.5 text-xs font-bold border-2 border-b-[3px] active:translate-y-[1px] transition-all",
               !groupId
-                ? "bg-[#0C3F30] text-white border-[#0C3F30]"
-                : "bg-white text-[#1F2A26] border-[#E4E2DA]"
-            }`}
+                ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary-lip)]"
+                : "bg-[var(--bg-card)] text-[var(--text-ink)] border-[var(--border-subtle)] border-b-[var(--border-lip)] hover:bg-[var(--bg-paper)]"
+            )}
           >
             {t("common.all")}
           </Link>
@@ -47,11 +49,12 @@ export default async function TeacherAnalyticsPage({
             <Link
               key={g.id}
               href={`/teacher/analytics?groupId=${g.id}`}
-              className={`rounded-[10px] px-3 py-1.5 text-xs font-medium border ${
+              className={cn(
+                "inline-flex h-9 items-center rounded-xl px-3.5 text-xs font-bold border-2 border-b-[3px] active:translate-y-[1px] transition-all",
                 groupId === g.id
-                  ? "bg-[#0C3F30] text-white border-[#0C3F30]"
-                  : "bg-white text-[#1F2A26] border-[#E4E2DA]"
-              }`}
+                  ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary-lip)]"
+                  : "bg-[var(--bg-card)] text-[var(--text-ink)] border-[var(--border-subtle)] border-b-[var(--border-lip)] hover:bg-[var(--bg-paper)]"
+              )}
             >
               {g.name}
             </Link>
@@ -62,36 +65,36 @@ export default async function TeacherAnalyticsPage({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="pb-1">
-            <CardTitle className="text-xs text-[#5A625E] uppercase">
+            <CardTitle className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
               {t("teacher.completionRate")}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-[#0C3F30]">
+            <div className="text-3xl font-extrabold text-[var(--soft-accent-ink)] tabular-nums">
               {data.completionRate}%
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-1">
-            <CardTitle className="text-xs text-[#5A625E] uppercase">
+            <CardTitle className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
               {t("teacher.studentsByGroup")}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-[#0C3F30]">
+            <div className="text-3xl font-extrabold text-[var(--soft-accent-ink)] tabular-nums">
               {data.groups.length}
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-1">
-            <CardTitle className="text-xs text-[#5A625E] uppercase">
+            <CardTitle className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
               {t("teacher.needsSupport")}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-[#8A6D1F]">
+            <div className="text-3xl font-extrabold text-[var(--gold-soft-ink)] tabular-nums">
               {data.needsSupport.length}
             </div>
           </CardContent>
@@ -105,11 +108,15 @@ export default async function TeacherAnalyticsPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>{t("teacher.needsSupport")}</CardTitle>
+          <CardTitle className="font-extrabold">
+            {t("teacher.needsSupport")}
+          </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-0 pb-2">
           {data.needsSupport.length === 0 ? (
-            <p className="text-sm text-[#5A625E]">{t("common.noData")}</p>
+            <p className="px-6 py-4 text-sm text-[var(--text-muted)]">
+              {t("common.noData")}
+            </p>
           ) : (
             <Table>
               <TableHeader>
@@ -127,21 +134,27 @@ export default async function TeacherAnalyticsPage({
                     <TableCell>
                       <Link
                         href={`/teacher/students/${s.studentId}`}
-                        className="font-medium text-[#0C3F30] hover:underline"
+                        className="font-bold text-[var(--soft-accent-ink)] hover:underline"
                       >
                         {s.fullName}
                       </Link>
-                      <div className="text-xs text-[#5A625E] font-mono">
+                      <div className="text-xs text-[var(--text-muted)] font-mono">
                         {s.loginId}
                       </div>
                     </TableCell>
-                    <TableCell className="text-xs text-[#5A625E]">
+                    <TableCell className="text-xs font-medium text-[var(--text-muted)]">
                       {s.groupName}
                     </TableCell>
-                    <TableCell>{s.targetBand.toFixed(1)}</TableCell>
-                    <TableCell className="font-bold">{s.averageBand.toFixed(1)}</TableCell>
+                    <TableCell className="tabular-nums font-semibold">
+                      {s.targetBand.toFixed(1)}
+                    </TableCell>
+                    <TableCell className="font-extrabold tabular-nums">
+                      {s.averageBand.toFixed(1)}
+                    </TableCell>
                     <TableCell>
-                      <Badge variant="warning">-{s.gap.toFixed(1)}</Badge>
+                      <Badge variant="warning" className="tabular-nums font-bold">
+                        -{s.gap.toFixed(1)}
+                      </Badge>
                     </TableCell>
                   </TableRow>
                 ))}

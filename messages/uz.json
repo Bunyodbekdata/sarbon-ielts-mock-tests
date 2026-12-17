@@ -134,6 +134,7 @@
     "groups": "Guruhlarim",
     "allGroups": "Guruhlar",
     "sectionOverview": "Umumiy",
+    "sectionTeaching": "Oʻqitish va tekshirish",
     "sectionUsers": "Foydalanuvchilar",
     "sectionExaminations": "Imtihonlar",
     "sectionSystem": "Tizim",
@@ -422,7 +423,14 @@
     "avgShort": "Oʻrtacha {band}",
     "targetShort": "Maqsad {band}",
     "studentsInline": "{count} nafar talaba",
-    "unpublish": "Nashrdan olish"
+    "unpublish": "Nashrdan olish",
+    "pendingGrading": "Tekshirilishi kerak",
+    "pendingBreakdown": "{writing} Writing • {speaking} Speaking",
+    "sectionFullMocks": "Toʻliq Mock imtihonlar",
+    "sectionCambridgeLibrary": "Cambridge IELTS 19 kutubxonasi",
+    "sectionOtherTests": "Boshqa testlar",
+    "reviewQueueCta": "Tekshirish navbati",
+    "quickActionsSubtitle": "Guruhlarni boshqaring, ishlarni baholang va mock imtihonlar tayinlang"
   },
   "admin": {
     "totalStudents": "Jami talabalar",

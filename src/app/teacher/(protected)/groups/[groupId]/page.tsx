@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarClock } from "lucide-react";
 import { requirePortalRole } from "@/server/authz";
 import { getTeacherGroupDetail } from "@/server/teacher/queries";
 import { formatBand, formatDateTime } from "@/lib/utils";
@@ -37,31 +37,38 @@ export default async function TeacherGroupDetailPage({
         <div>
           <Link
             href="/teacher/groups"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#5A625E] hover:text-[#0C3F30] mb-1"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[var(--text-muted)] hover:text-[var(--soft-accent-ink)] mb-1.5"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> {t("nav.groups")}
           </Link>
-          <h1 className="text-2xl font-bold text-[#1F2A26]">{data.group.name}</h1>
-          <p className="text-sm text-[#5A625E]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-ink)]">
+            {data.group.name}
+          </h1>
+          <p className="text-sm font-medium text-[var(--text-muted)] mt-0.5">
             {data.group.level} •{" "}
             {t("teacher.studentsInline", { count: data.students.length })}
           </p>
         </div>
         <Link
           href="/teacher/assignments"
-          className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#0C3F30] px-4 text-sm font-medium text-white hover:bg-[#093226] whitespace-nowrap"
+          className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-[var(--brand-cta)] border border-[var(--brand-cta-lip)] border-b-[4px] px-4 text-xs font-extrabold uppercase tracking-wide text-[var(--brand-cta-ink)] hover:bg-[var(--brand-cta-hover)] active:translate-y-[2px] active:border-b-[2px] transition-all whitespace-nowrap"
         >
+          <CalendarClock className="h-4 w-4" />
           {t("teacher.assignTest")}
         </Link>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>{t("nav.students")}</CardTitle>
+          <CardTitle className="font-extrabold">
+            {t("nav.students")} ({data.students.length})
+          </CardTitle>
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {data.students.length === 0 ? (
-            <p className="px-6 py-4 text-sm text-[#5A625E]">{t("common.noData")}</p>
+            <p className="px-6 py-4 text-sm text-[var(--text-muted)]">
+              {t("common.noData")}
+            </p>
           ) : (
             <Table>
               <TableHeader>
@@ -80,24 +87,34 @@ export default async function TeacherGroupDetailPage({
               <TableBody>
                 {data.students.map((s) => (
                   <TableRow key={s.studentId}>
-                    <TableCell className="font-medium text-[#1F2A26]">
+                    <TableCell className="font-bold text-[var(--text-ink)]">
                       {s.fullName}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-[#5A625E]">
+                    <TableCell className="font-mono text-xs text-[var(--text-muted)]">
                       {s.loginId}
                     </TableCell>
-                    <TableCell className="tabular-nums">{s.targetBand.toFixed(1)}</TableCell>
-                    <TableCell className="tabular-nums">{formatBand(s.listeningBand)}</TableCell>
-                    <TableCell className="tabular-nums">{formatBand(s.readingBand)}</TableCell>
-                    <TableCell className="tabular-nums">{formatBand(s.writingBand)}</TableCell>
-                    <TableCell className="tabular-nums">{formatBand(s.speakingBand)}</TableCell>
-                    <TableCell className="font-bold text-[#0C3F30] tabular-nums">
+                    <TableCell className="tabular-nums font-semibold">
+                      {s.targetBand.toFixed(1)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatBand(s.listeningBand)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatBand(s.readingBand)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatBand(s.writingBand)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatBand(s.speakingBand)}
+                    </TableCell>
+                    <TableCell className="font-extrabold text-[var(--soft-accent-ink)] tabular-nums">
                       {formatBand(s.overallBand)}
                     </TableCell>
                     <TableCell className="text-right">
                       <Link
                         href={`/teacher/students/${s.studentId}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C3F30] hover:underline whitespace-nowrap"
+                        className="inline-flex h-8 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-paper)] px-3 text-xs font-bold text-[var(--soft-accent-ink)] hover:bg-[var(--bg-canvas)] active:translate-y-[1px] transition-all whitespace-nowrap"
                       >
                         {t("common.view")} <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
@@ -112,11 +129,15 @@ export default async function TeacherGroupDetailPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>{t("nav.assignments")}</CardTitle>
+          <CardTitle className="font-extrabold">
+            {t("nav.assignments")} ({data.assignments.length})
+          </CardTitle>
         </CardHeader>
         <CardContent className="px-0 pb-2">
           {data.assignments.length === 0 ? (
-            <p className="px-6 py-4 text-sm text-[#5A625E]">{t("common.noData")}</p>
+            <p className="px-6 py-4 text-sm text-[var(--text-muted)]">
+              {t("common.noData")}
+            </p>
           ) : (
             <Table>
               <TableHeader>
@@ -130,14 +151,16 @@ export default async function TeacherGroupDetailPage({
               <TableBody>
                 {data.assignments.map((a) => (
                   <TableRow key={a.id}>
-                    <TableCell className="font-medium">{a.testTitle}</TableCell>
+                    <TableCell className="font-bold text-[var(--text-ink)]">
+                      {a.testTitle}
+                    </TableCell>
                     <TableCell>
                       <Badge variant="sage">{t(`modules.${a.module}`)}</Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
+                    <TableCell className="text-xs text-[var(--text-muted)] whitespace-nowrap tabular-nums">
                       {formatDateTime(a.opensAt, locale)}
                     </TableCell>
-                    <TableCell className="text-xs text-[#5A625E] whitespace-nowrap tabular-nums">
+                    <TableCell className="text-xs text-[var(--text-muted)] whitespace-nowrap tabular-nums">
                       {formatDateTime(a.closesAt, locale)}
                     </TableCell>
                   </TableRow>

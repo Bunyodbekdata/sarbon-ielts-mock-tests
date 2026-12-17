@@ -126,6 +126,7 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "lessons": "Lessons",
     "myTests": "My Tests",
     "results": "Results",
     "profile": "Profile",
@@ -223,6 +224,9 @@
     "pillarPracticeCta": "Browse Practice",
     "pillarLessonsTitle": "Lessons",
     "pillarLessonsDesc": "Structured IELTS video lessons & grammar guides",
+    "pillarMyTestsTitle": "My Tests",
+    "pillarMyTestsDesc": "All your assigned exams, deadlines, and attempt statuses",
+    "pillarMyTestsCta": "Open My Tests",
     "pillarDailyTitle": "Daily Activities",
     "pillarDailyDesc": "Daily 10-minute vocabulary & micro-drills",
     "assignedMocksHeading": "Mock — Assigned for {group}",

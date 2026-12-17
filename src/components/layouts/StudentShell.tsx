@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   LayoutDashboard,
-  ClipboardList,
+  PlaySquare,
   Award,
   User,
   Bell,
@@ -41,7 +41,7 @@ export function StudentShell({
   const isDashboardSection =
     pathname === "/student" ||
     pathname.startsWith("/student/practice") ||
-    pathname.startsWith("/student/lessons") ||
+    pathname.startsWith("/student/tests") ||
     pathname.startsWith("/student/daily-activities");
 
   const navItems = [
@@ -52,10 +52,10 @@ export function StudentShell({
       isActive: () => isDashboardSection,
     },
     {
-      href: "/student/tests",
-      label: t("nav.myTests"),
-      icon: ClipboardList,
-      isActive: () => pathname.startsWith("/student/tests"),
+      href: "/student/lessons",
+      label: t("nav.lessons"),
+      icon: PlaySquare,
+      isActive: () => pathname.startsWith("/student/lessons"),
     },
     {
       href: "/student/results",

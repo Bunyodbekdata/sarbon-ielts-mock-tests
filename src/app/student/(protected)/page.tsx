@@ -5,8 +5,8 @@ import {
   ArrowRight,
   BookOpen,
   ClipboardCheck,
+  ClipboardList,
   Flame,
-  PlaySquare,
   Calendar,
   Clock,
   Play,
@@ -270,35 +270,35 @@ export default async function StudentDashboardPage() {
           </div>
         </div>
 
-        {/* 3. Lessons (Coming Soon) */}
-        <Link
-          href="/student/lessons"
-          className="group flex flex-col justify-between rounded-2xl border-2 border-[var(--border-subtle)] border-b-[4px] border-b-[var(--border-lip)] bg-[var(--bg-card)] p-5 hover:border-[var(--brand-cta)]/60 active:translate-y-[1.5px] transition-all"
-        >
+        {/* 3. My Tests */}
+        <div className="flex flex-col justify-between rounded-2xl border-2 border-[var(--border-subtle)] border-b-[4px] border-b-[var(--border-lip)] bg-[var(--bg-card)] p-5 hover:border-[var(--brand-primary)]/50 transition-colors">
           <div>
             <div className="flex items-start justify-between gap-2 mb-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-muted)] group-hover:bg-[var(--gold-soft-bg)] group-hover:text-[var(--gold-soft-ink)] transition-colors">
-                <PlaySquare className="h-5 w-5" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--soft-accent-bg)] border border-[var(--soft-accent-border)] text-[var(--soft-accent-ink)]">
+                <ClipboardList className="h-5 w-5" />
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold-soft-bg)] border border-[var(--gold-soft-border)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--gold-soft-ink)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-cta)]" />
-                {t("common.comingSoon")}
+              <span className="inline-flex items-center rounded-full bg-[var(--soft-accent-bg)] border border-[var(--soft-accent-border)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--soft-accent-ink)]">
+                {t("student.assignedCount", { count: sortedMocks.length })}
               </span>
             </div>
             <h2 className="text-lg font-extrabold tracking-tight text-[var(--text-ink)]">
-              {t("student.pillarLessonsTitle")}
+              {t("student.pillarMyTestsTitle")}
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-              {t("student.pillarLessonsDesc")}
+              {t("student.pillarMyTestsDesc")}
             </p>
           </div>
 
           <div className="mt-5">
-            <span className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-[var(--bg-canvas)] border-2 border-[var(--border-subtle)] border-b-[3px] px-4 text-xs font-bold uppercase tracking-wide text-[var(--text-muted)] group-hover:bg-[var(--bg-paper)] transition-colors">
-              {t("common.comingSoon")}
-            </span>
+            <Link
+              href="/student/tests"
+              className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border-2 border-[var(--brand-primary)] border-b-[4px] border-b-[var(--brand-primary-lip)] bg-[var(--bg-paper)] px-4 text-xs font-extrabold uppercase tracking-wide text-[var(--soft-accent-ink)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-text)] active:translate-y-[2px] active:border-b-[2px] transition-all whitespace-nowrap"
+            >
+              {t("student.pillarMyTestsCta")}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
-        </Link>
+        </div>
 
         {/* 4. Daily Activities (Coming Soon) */}
         <Link

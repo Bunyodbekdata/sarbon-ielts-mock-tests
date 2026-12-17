@@ -72,7 +72,8 @@
     "archived": "Archived",
     "active": "Active",
     "pending_activation": "Pending Activation",
-    "deactivated": "Deactivated"
+    "deactivated": "Deactivated",
+    "closed": "Closed"
   },
   "auth": {
     "studentPortalTitle": "Student Portal",
@@ -212,8 +213,8 @@
     "pillarMockNone": "No active mock",
     "pillarMockCta": "Open Mock",
     "pillarPracticeTitle": "IELTS Practice",
-    "pillarPracticeDesc": "Cambridge IELTS 19 • Tests 1–4 & extra prompts",
-    "pillarPracticeBadge": "Cambridge 19 • {count} Tests",
+    "pillarPracticeDesc": "Official Cambridge IELTS practice tests with instant scoring and band feedback.",
+    "pillarPracticeBadge": "{book} • {count, plural, one {# Test} other {# Tests}}",
     "pillarPracticeCta": "Browse Practice",
     "pillarLessonsTitle": "Lessons",
     "pillarLessonsDesc": "Structured IELTS video lessons & grammar guides",
@@ -271,7 +272,15 @@
     "themeSandName": "Organic Sand Stone",
     "themeSandDesc": "Natural warm stone paper with forest slate",
     "themeTwilightName": "Velvet Twilight Dark",
-    "themeTwilightDesc": "Soft low-contrast dark mode for night study"
+    "themeTwilightDesc": "Soft low-contrast dark mode for night study",
+    "academicIelts": "Academic IELTS",
+    "themeBotanicalShort": "Botanical",
+    "themeIvoryShort": "Ivory",
+    "themeSkyShort": "Sky",
+    "themeSandShort": "Sand",
+    "themeTwilightShort": "Dark",
+    "pillarPracticeDescEmpty": "The practice library opens as soon as tests are published.",
+    "practiceLabel": "Practice"
   },
   "exam": {
     "candidate": "Candidate",

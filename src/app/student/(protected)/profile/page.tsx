@@ -178,7 +178,9 @@ export default async function StudentProfilePage() {
                 </span>
               </div>
               <p className="text-xs text-[var(--brand-topbar-sub)]/80">
-                {t("student.profileExamsCompleted", { count: results.length })}
+                {t("student.profileExamsCompleted", {
+                  count: results.filter((r) => !r.isPractice).length,
+                })}
               </p>
             </div>
           </div>

@@ -73,16 +73,18 @@ export function ThemePicker({
         {THEME_OPTIONS.map((opt) => {
           const selected = activeTheme === opt.id;
           const label = t(opt.nameKey);
+          const shortLabel = t(opt.shortKey);
           return (
             <button
               key={opt.id}
               type="button"
               role="radio"
               aria-checked={selected}
+              aria-label={label}
               title={label}
               onClick={() => handleSelect(opt.id, label)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap",
+                "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap",
                 selected
                   ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] shadow-xs"
                   : "text-[var(--text-muted)] hover:text-[var(--text-ink)]"
@@ -93,11 +95,7 @@ export function ThemePicker({
                 style={{ backgroundColor: opt.swatches.paper }}
                 aria-hidden="true"
               />
-              <span className="hidden xl:inline">
-                {opt.isDark
-                  ? "Dark"
-                  : opt.id.charAt(0).toUpperCase() + opt.id.slice(1)}
-              </span>
+              <span className="hidden xl:inline">{shortLabel}</span>
             </button>
           );
         })}

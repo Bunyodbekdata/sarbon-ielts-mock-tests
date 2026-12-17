@@ -86,8 +86,23 @@ export default async function StudentDashboardPage() {
   const groupNames =
     context.groups.map((g) => g.name).join(", ") || t("common.notAvailable");
 
-  const cambridge19Book = practiceCatalog.cambridgeBooks[0];
-  const cambridgeTestCount = cambridge19Book?.tests.length ?? 4;
+  const practiceBook = practiceCatalog.cambridgeBooks[0];
+  const practiceTestCount = practiceBook?.tests.length ?? 0;
+  const practiceBadgeLabel = practiceBook
+    ? t("student.pillarPracticeBadge", {
+        book: `Cambridge ${practiceBook.bookNumber}`,
+        count: practiceTestCount,
+      })
+    : practiceCatalog.sarbonExtra.length > 0
+      ? t("student.pillarPracticeBadge", {
+          book: t("student.bookSarbonExtra"),
+          count: practiceCatalog.sarbonExtra.length,
+        })
+      : t("common.comingSoon");
+  const practiceDescription =
+    practiceCatalog.totalPracticeTests > 0
+      ? t("student.pillarPracticeDesc")
+      : t("student.pillarPracticeDescEmpty");
 
   const firstActionableMock =
     sortedMocks.find((a) => Boolean(a.inProgressAttempt)) ??
@@ -109,7 +124,7 @@ export default async function StudentDashboardPage() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--soft-accent-bg)] border border-[var(--soft-accent-border)] px-3 py-1 text-xs font-semibold text-[var(--soft-accent-ink)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-primary)]" />
-              {t("student.groupLabel")}: {groupNames} • Academic IELTS
+              {t("student.groupLabel")}: {groupNames} • {t("student.academicIelts")}
             </span>
           </div>
         </div>
@@ -179,14 +194,14 @@ export default async function StudentDashboardPage() {
                 <BookOpen className="h-5 w-5" />
               </div>
               <span className="inline-flex items-center rounded-full bg-[var(--soft-accent-bg)] border border-[var(--soft-accent-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--soft-accent-ink)]">
-                {t("student.pillarPracticeBadge", { count: cambridgeTestCount })}
+                {practiceBadgeLabel}
               </span>
             </div>
             <h2 className="text-lg font-bold tracking-tight text-[var(--text-ink)]">
               {t("student.pillarPracticeTitle")}
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-              {t("student.pillarPracticeDesc")}
+              {practiceDescription}
             </p>
           </div>
 
@@ -368,7 +383,7 @@ export default async function StudentDashboardPage() {
                           : isCompleted
                             ? t("status.completed")
                             : item.windowStatus === "closed"
-                              ? t("status.archived")
+                              ? t("status.closed")
                               : t(`status.${item.windowStatus}`)}
                       </Badge>
 

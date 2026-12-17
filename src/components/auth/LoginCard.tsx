@@ -71,7 +71,7 @@ export function LoginCard({ portal, activateHref }: LoginCardProps) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F5F4EF]">
+    <div data-student-surface="true" className="min-h-screen flex flex-col lg:flex-row bg-[#F5F4EF]">
       {/* Left Brand Panel */}
       <aside className="lg:w-[44%] bg-[radial-gradient(ellipse_at_78%_22%,_#155D45_0%,_#0C3F30_52%,_#062018_100%)] text-white px-5 py-6 lg:px-14 lg:py-14 flex flex-col justify-between relative overflow-hidden">
         {/* Subtle geometric emerald lattice overlay */}

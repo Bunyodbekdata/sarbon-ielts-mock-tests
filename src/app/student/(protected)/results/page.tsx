@@ -54,8 +54,13 @@ export default async function StudentResultsPage() {
                         <div className="font-semibold text-sm text-[#1F2A26] leading-snug">
                           {row.testTitle}
                         </div>
-                        <div className="text-xs text-[#5A625E] mt-0.5 tabular-nums">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#5A625E] tabular-nums">
                           {formatDate(row.dateMs, locale)}
+                          {row.isPractice && (
+                            <Badge variant="sage">
+                              {t("student.practiceLabel")}
+                            </Badge>
+                          )}
                         </div>
                       </div>
                       <Badge
@@ -140,7 +145,14 @@ export default async function StudentResultsPage() {
                         <TableCell className="whitespace-nowrap text-xs text-[#5A625E] tabular-nums">
                           {formatDate(row.dateMs, locale)}
                         </TableCell>
-                        <TableCell className="font-medium">{row.testTitle}</TableCell>
+                        <TableCell className="font-medium">
+                          {row.testTitle}
+                          {row.isPractice && (
+                            <Badge variant="sage" className="ml-2 align-middle">
+                              {t("student.practiceLabel")}
+                            </Badge>
+                          )}
+                        </TableCell>
                         <TableCell className="tabular-nums">{formatBand(row.listeningBand)}</TableCell>
                         <TableCell className="tabular-nums">{formatBand(row.readingBand)}</TableCell>
                         <TableCell className="tabular-nums">

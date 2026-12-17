@@ -41,7 +41,7 @@ export default function AccessGatePage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F4EF]">
+    <div data-student-surface="true" className="min-h-screen flex flex-col bg-[#F5F4EF]">
       <header className="bg-[#0C3F30] text-white px-6 py-4 flex items-center justify-between">
         <SarbonLogo variant="dark" />
         <LanguageSelector variant="dark" />

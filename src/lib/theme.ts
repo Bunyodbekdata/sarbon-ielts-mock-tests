@@ -22,6 +22,7 @@ export function isValidSarbonTheme(value: unknown): value is SarbonThemeId {
 export interface ThemeOptionMeta {
   id: SarbonThemeId;
   nameKey: string;
+  shortKey: string;
   descKey: string;
   isDark: boolean;
   swatches: {
@@ -37,6 +38,7 @@ export const THEME_OPTIONS: ThemeOptionMeta[] = [
   {
     id: "botanical",
     nameKey: "themeBotanicalName",
+    shortKey: "themeBotanicalShort",
     descKey: "themeBotanicalDesc",
     isDark: false,
     swatches: {
@@ -50,6 +52,7 @@ export const THEME_OPTIONS: ThemeOptionMeta[] = [
   {
     id: "ivory",
     nameKey: "themeIvoryName",
+    shortKey: "themeIvoryShort",
     descKey: "themeIvoryDesc",
     isDark: false,
     swatches: {
@@ -63,6 +66,7 @@ export const THEME_OPTIONS: ThemeOptionMeta[] = [
   {
     id: "sky",
     nameKey: "themeSkyName",
+    shortKey: "themeSkyShort",
     descKey: "themeSkyDesc",
     isDark: false,
     swatches: {
@@ -76,6 +80,7 @@ export const THEME_OPTIONS: ThemeOptionMeta[] = [
   {
     id: "sand",
     nameKey: "themeSandName",
+    shortKey: "themeSandShort",
     descKey: "themeSandDesc",
     isDark: false,
     swatches: {
@@ -89,6 +94,7 @@ export const THEME_OPTIONS: ThemeOptionMeta[] = [
   {
     id: "twilight",
     nameKey: "themeTwilightName",
+    shortKey: "themeTwilightShort",
     descKey: "themeTwilightDesc",
     isDark: true,
     swatches: {

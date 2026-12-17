@@ -68,7 +68,7 @@ export function ActivateCard({ portal, loginHref }: ActivateCardProps) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F5F4EF]">
+    <div data-student-surface="true" className="min-h-screen flex flex-col lg:flex-row bg-[#F5F4EF]">
       <aside className="lg:w-[44%] bg-[#0C3F30] text-white px-8 py-10 lg:px-14 lg:py-14 flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <SarbonLogo variant="dark" showPlatformTitle={false} />

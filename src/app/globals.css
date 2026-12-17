@@ -16,18 +16,23 @@
   --brand-topbar-sub: #CCE2D6;
   --brand-primary: #235245;
   --brand-primary-hover: #1B4237;
+  --brand-primary-lip: #133128;
   --brand-primary-text: #F4F7F3;
   --brand-cta: #CFA14E;
   --brand-cta-hover: #BE903F;
+  --brand-cta-lip: #9E752E;
   --brand-cta-ink: #1B2822;
+  --border-lip: #B6C7B8;
   --soft-accent-bg: #DCEAE1;
   --soft-accent-border: #B9D3C3;
+  --soft-accent-lip: #9BBCA8;
   --soft-accent-ink: #1E493D;
   --gold-soft-bg: #F3EAD2;
   --gold-soft-border: #DFCCA0;
   --gold-soft-ink: #79571A;
   --danger-soft-bg: #F6DFDF;
   --danger-soft-border: #E5B9B9;
+  --danger-lip: #CC9494;
   --danger-soft-ink: #992E2A;
   --text-ink: #1E2E27;
   --text-body: #283B33;
@@ -62,18 +67,23 @@
   --brand-topbar-sub: #D5DDD3;
   --brand-primary: #39463B;
   --brand-primary-hover: #2E3930;
+  --brand-primary-lip: #222B24;
   --brand-primary-text: #F8F4EC;
   --brand-cta: #C9974A;
   --brand-cta-hover: #B8863B;
+  --brand-cta-lip: #9A6D29;
   --brand-cta-ink: #21261E;
+  --border-lip: #C1B5A0;
   --soft-accent-bg: #E3E9DC;
   --soft-accent-border: #C5D0BA;
+  --soft-accent-lip: #AAB89C;
   --soft-accent-ink: #313E33;
   --gold-soft-bg: #F4E9D2;
   --gold-soft-border: #DEC89E;
   --gold-soft-ink: #7B561A;
   --danger-soft-bg: #F6E0DD;
   --danger-soft-border: #E4B9B3;
+  --danger-lip: #CA958E;
   --danger-soft-ink: #992F29;
   --text-ink: #2A261F;
   --text-body: #363128;
@@ -96,18 +106,23 @@
   --brand-topbar-sub: #C9DDF0;
   --brand-primary: #254668;
   --brand-primary-hover: #1C3753;
+  --brand-primary-lip: #14283D;
   --brand-primary-text: #F4F7FB;
   --brand-cta: #D2A354;
   --brand-cta-hover: #C09244;
+  --brand-cta-lip: #9F7630;
   --brand-cta-ink: #182636;
+  --border-lip: #B1C2D6;
   --soft-accent-bg: #DCE8F5;
   --soft-accent-border: #BACFE6;
+  --soft-accent-lip: #9BB8D8;
   --soft-accent-ink: #1F3E5E;
   --gold-soft-bg: #F4ECD8;
   --gold-soft-border: #E0CFA6;
   --gold-soft-ink: #7D5B1E;
   --danger-soft-bg: #F5E0E2;
   --danger-soft-border: #E2B8BD;
+  --danger-lip: #C8939A;
   --danger-soft-ink: #9A2E35;
   --text-ink: #1B2A3A;
   --text-body: #26384C;
@@ -130,18 +145,23 @@
   --brand-topbar-sub: #CDDDD6;
   --brand-primary: #2C433B;
   --brand-primary-hover: #22352E;
+  --brand-primary-lip: #172520;
   --brand-primary-text: #F6F3ED;
   --brand-cta: #CCA052;
   --brand-cta-hover: #BA8F43;
+  --brand-cta-lip: #9B742E;
   --brand-cta-ink: #1E2622;
+  --border-lip: #BEB5A5;
   --soft-accent-bg: #DFE8E2;
   --soft-accent-border: #BFCFC5;
+  --soft-accent-lip: #A3B8AB;
   --soft-accent-ink: #253B33;
   --gold-soft-bg: #F3EAD5;
   --gold-soft-border: #DECBA2;
   --gold-soft-ink: #7A581C;
   --danger-soft-bg: #F6E0DE;
   --danger-soft-border: #E3B8B4;
+  --danger-lip: #C9938E;
   --danger-soft-ink: #992F2B;
   --text-ink: #232A27;
   --text-body: #303834;
@@ -165,18 +185,23 @@
   --brand-topbar-sub: #9AB0A7;
   --brand-primary: #32725D;
   --brand-primary-hover: #3B856D;
+  --brand-primary-lip: #1D4A3B;
   --brand-primary-text: #EBF2EE;
   --brand-cta: #CAA85D;
   --brand-cta-hover: #D6B66F;
+  --brand-cta-lip: #8D7034;
   --brand-cta-ink: #161E1C;
+  --border-lip: #24332F;
   --soft-accent-bg: #254037;
   --soft-accent-border: #375E51;
+  --soft-accent-lip: #1B3029;
   --soft-accent-ink: #A9DCC6;
   --gold-soft-bg: #373020;
   --gold-soft-border: #5B4E31;
   --gold-soft-ink: #E4C782;
   --danger-soft-bg: #3E2424;
   --danger-soft-border: #663838;
+  --danger-lip: #2A1616;
   --danger-soft-ink: #F1A7A4;
   --text-ink: #DCE4DF;
   --text-body: #C7D2CC;
@@ -214,9 +239,18 @@ body {
 @layer components {
   .sarbon-card {
     background-color: var(--bg-card);
-    border: 1px solid var(--border-subtle);
+    border: 2px solid var(--border-subtle);
+    border-bottom-width: 4px;
+    border-bottom-color: var(--border-lip);
     border-radius: 16px;
-    box-shadow: var(--card-shadow);
+  }
+
+  .tactile-press {
+    transition: transform 110ms ease, border-bottom-width 110ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .tactile-press:active:not(:disabled) {
+    transform: translateY(2px);
   }
 }
 

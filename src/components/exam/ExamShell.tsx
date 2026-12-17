@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { AlertTriangle, Clock, CloudOff, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { DarkModeToggle } from "@/components/student/ThemePicker";
 
 export type SaveStatus = "saved" | "saving" | "offline";
 
@@ -150,7 +151,8 @@ export function ExamShell({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <DarkModeToggle variant="dark" />
           {/* Save status (always visible dot on mobile, full pill on sm+) */}
           <div
             data-testid="exam-save-status"
@@ -208,7 +210,7 @@ export function ExamShell({
       </header>
 
       {tabWarning && (
-        <div className="shrink-0 bg-[#FEF3C7] border-b border-[#FDE68A] px-4 py-2 text-xs font-medium text-[#92400E] flex items-center justify-between gap-2">
+        <div className="shrink-0 bg-[var(--gold-soft-bg)] border-b border-[var(--gold-soft-border)] px-4 py-2 text-xs font-semibold text-[var(--gold-soft-ink)] flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             {t("tabLeaveWarning")}
@@ -216,7 +218,7 @@ export function ExamShell({
           <button
             type="button"
             onClick={() => setTabWarning(false)}
-            className="underline cursor-pointer shrink-0"
+            className="underline cursor-pointer shrink-0 font-bold"
           >
             {tCommon("close")}
           </button>
@@ -257,18 +259,18 @@ export function ExamShell({
           >
             <h2
               id="exam-submit-title"
-              className="text-lg font-bold text-[#1F2A26]"
+              className="text-lg font-extrabold text-[var(--text-ink)]"
             >
               {t("confirmSubmitTitle")}
             </h2>
-            <p id="exam-submit-desc" className="text-sm text-[#5A625E]">
+            <p id="exam-submit-desc" className="text-sm text-[var(--text-muted)]">
               {t("confirmSubmitBody")}
             </p>
 
             {typeof answeredCount === "number" &&
               typeof totalQuestions === "number" &&
               answeredCount < totalQuestions && (
-                <div className="rounded-xl border border-[#FCD34D] bg-[#FEF3C7] px-4 py-3 text-sm text-[#92400E]">
+                <div className="rounded-xl border-2 border-[var(--gold-soft-border)] bg-[var(--gold-soft-bg)] px-4 py-3 text-sm text-[var(--gold-soft-ink)]">
                   <div className="flex items-start gap-2 font-semibold">
                     <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
                     <span>

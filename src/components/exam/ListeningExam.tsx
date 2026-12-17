@@ -2,7 +2,14 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Headphones, RefreshCw, Volume2 } from "lucide-react";
+import {
+  AlertTriangle,
+  Headphones,
+  RefreshCw,
+  Volume2,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
@@ -34,6 +41,9 @@ export function ListeningExam({
 
   const [submitting, setSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const [activeQuestionNum, setActiveQuestionNum] = useState<number | null>(
+    () => initialState.sections[0]?.questionGroups[0]?.questions[0]?.number ?? null
+  );
   const [volume, setVolume] = useState(0.9);
   const [audioStarted, setAudioStarted] = useState(false);
   const [playingPartIdx, setPlayingPartIdx] = useState(0);
@@ -300,6 +310,39 @@ export function ListeningExam({
   );
 
   const activeSection = sections[activeTab];
+  const activeTabQuestions = useMemo(
+    () =>
+      activeSection
+        ? activeSection.questionGroups.flatMap((g) => g.questions)
+        : allQuestions,
+    [activeSection, allQuestions]
+  );
+
+  const jumpToQuestion = useCallback((qNumber: number) => {
+    setActiveQuestionNum(qNumber);
+    window.setTimeout(() => {
+      document
+        .getElementById(`exam-q-${qNumber}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 30);
+  }, []);
+
+  const stepQuestion = useCallback(
+    (delta: -1 | 1) => {
+      if (activeTabQuestions.length === 0) return;
+      const idx = activeTabQuestions.findIndex(
+        (q) => q.number === activeQuestionNum
+      );
+      const nextIdx =
+        idx === -1
+          ? delta > 0
+            ? 0
+            : activeTabQuestions.length - 1
+          : Math.max(0, Math.min(activeTabQuestions.length - 1, idx + delta));
+      jumpToQuestion(activeTabQuestions[nextIdx].number);
+    },
+    [activeQuestionNum, activeTabQuestions, jumpToQuestion]
+  );
 
   return (
     <ExamShell
@@ -328,23 +371,26 @@ export function ListeningExam({
                   <button
                     key={sec.id}
                     type="button"
-                    onClick={() => setActiveTab(idx)}
+                    onClick={() => {
+                      setActiveTab(idx);
+                      setActiveQuestionNum(secQs[0]?.number ?? null);
+                    }}
                     className={cn(
-                      "rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 border",
+                      "rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 border-2 border-b-[3px] active:translate-y-[1px]",
                       activeTab === idx
-                        ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)]"
-                        : "bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:bg-[var(--soft-accent-bg)] hover:text-[var(--soft-accent-ink)]"
+                        ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary-lip)]"
+                        : "bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border-subtle)] border-b-[var(--border-lip)] hover:bg-[var(--soft-accent-bg)] hover:text-[var(--soft-accent-ink)]"
                     )}
                   >
                     {t("partLabel", { number: idx + 1 })}{" "}
                     <span className="opacity-80 tabular-nums">
-                      {secAns}/{secQs.length}
+                      · {secAns}/{secQs.length}
                     </span>
                   </button>
                 );
               })}
             </div>
-            <span className="text-xs font-medium text-[var(--text-muted)] tabular-nums whitespace-nowrap shrink-0">
+            <span className="text-xs font-bold text-[var(--text-muted)] tabular-nums whitespace-nowrap shrink-0">
               {t("answeredProgress", {
                 answered: answeredCount,
                 total: allQuestions.length,
@@ -352,41 +398,56 @@ export function ListeningExam({
             </span>
           </div>
 
-          <div className="flex flex-nowrap overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden items-center gap-1.5">
-            {(sections[activeTab]
-              ? sections[activeTab].questionGroups.flatMap((g) => g.questions)
-              : allQuestions
-            ).map((q) => {
-              const isAnswered = Boolean(answeredMap[q.id]);
-              const isFlagged = Boolean(flagged[q.id]);
-              return (
-                <button
-                  key={q.id}
-                  type="button"
-                  onClick={() => {
-                    window.setTimeout(() => {
-                      document
-                        .getElementById(`exam-q-${q.number}`)
-                        ?.scrollIntoView({ behavior: "smooth", block: "center" });
-                    }, 30);
-                  }}
-                  className={cn(
-                    "relative h-8 min-w-8 shrink-0 rounded-[9px] text-xs font-bold px-1.5 cursor-pointer border transition-colors tabular-nums",
-                    isAnswered
-                      ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)]"
-                      : "bg-[var(--bg-card)] text-[var(--text-ink)] border-[var(--border-subtle)] hover:border-[var(--brand-primary)]/50"
-                  )}
-                >
-                  {q.number}
-                  {isFlagged && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-[var(--brand-cta)]"
-                    />
-                  )}
-                </button>
-              );
-            })}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-nowrap overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden items-center gap-1.5 flex-1">
+              {activeTabQuestions.map((q) => {
+                const isAnswered = Boolean(answeredMap[q.id]);
+                const isFlagged = Boolean(flagged[q.id]);
+                const isCurrent = activeQuestionNum === q.number;
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => jumpToQuestion(q.number)}
+                    className={cn(
+                      "relative h-9 min-w-9 shrink-0 rounded-xl text-xs font-extrabold px-2 cursor-pointer border-2 border-b-[3px] active:translate-y-[1px] transition-all tabular-nums",
+                      isAnswered
+                        ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary-lip)]"
+                        : "bg-[var(--bg-card)] text-[var(--text-ink)] border-[var(--border-subtle)] border-b-[var(--border-lip)] hover:border-[var(--brand-primary)]/60",
+                      isCurrent &&
+                        "ring-2 ring-[var(--brand-cta)] ring-offset-1 ring-offset-[var(--bg-chrome)]"
+                    )}
+                  >
+                    {q.number}
+                    {isFlagged && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-1 right-1 h-2 w-2 rounded-full bg-[var(--brand-cta)]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => stepQuestion(-1)}
+                className="inline-flex h-9 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-card)] px-2.5 text-xs font-bold text-[var(--text-ink)] hover:bg-[var(--bg-paper)] active:translate-y-[1px] cursor-pointer"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                {t("prevShort")}
+              </button>
+              <button
+                type="button"
+                onClick={() => stepQuestion(1)}
+                className="inline-flex h-9 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-card)] px-2.5 text-xs font-bold text-[var(--text-ink)] hover:bg-[var(--bg-paper)] active:translate-y-[1px] cursor-pointer"
+              >
+                {t("nextShort")}
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         </div>
       }
@@ -455,9 +516,9 @@ export function ListeningExam({
       />
 
       {/* Audio status & volume strip */}
-      <div className="shrink-0 bg-white border-b border-[#E4E2DA] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 text-xs font-medium text-[#0C3F30] min-w-0">
-          <Headphones className="h-4 w-4 shrink-0 text-[#C8A64B]" />
+      <div className="shrink-0 bg-[var(--bg-chrome)] border-b-2 border-[var(--border-subtle)] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--soft-accent-ink)] min-w-0">
+          <Headphones className="h-4 w-4 shrink-0 text-[var(--brand-cta)]" />
           <span className="leading-snug">
             {audioFinished
               ? t("audioCompleted")
@@ -474,8 +535,8 @@ export function ListeningExam({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-[#5A625E] shrink-0">
-          <Volume2 className="h-4 w-4 shrink-0 text-[#0C3F30]" />
+        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] shrink-0">
+          <Volume2 className="h-4 w-4 shrink-0 text-[var(--soft-accent-ink)]" />
           <span>{t("volume")}</span>
           <input
             type="range"
@@ -485,14 +546,14 @@ export function ListeningExam({
             value={volume}
             onChange={(e) => setVolume(Number.parseFloat(e.target.value))}
             aria-label={t("volume")}
-            className="w-24 accent-[#0C3F30]"
+            className="w-24 accent-[var(--brand-primary)]"
           />
         </div>
       </div>
 
       {/* Audio Error Retry Banner */}
       {audioError && (
-        <div className="shrink-0 bg-[#FEE2E2] border-b border-[#FECACA] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-[#991B1B]">
+        <div className="shrink-0 bg-[var(--danger-soft-bg)] border-b border-[var(--danger-soft-border)] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-[var(--danger-soft-ink)]">
           <span className="inline-flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             {t("audioLoadError")}
@@ -513,21 +574,21 @@ export function ListeningExam({
       {!audioStarted && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
           <div className="sarbon-card max-w-md w-full p-7 text-center space-y-4">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#DCEAE0] text-[#0C3F30]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--soft-accent-bg)] border border-[var(--soft-accent-border)] text-[var(--soft-accent-ink)]">
               <Headphones className="h-6 w-6" />
             </div>
-            <h2 className="text-lg font-bold text-[#1F2A26]">
+            <h2 className="text-lg font-extrabold text-[var(--text-ink)]">
               {initialState.audioElapsedMs !== null
                 ? t("resumeAudioPrompt")
                 : initialState.test.title}
             </h2>
-            <p className="text-sm text-[#5A625E]">{t("listeningWarning")}</p>
+            <p className="text-sm text-[var(--text-muted)]">{t("listeningWarning")}</p>
             <Button
-              variant="primary"
+              variant="gold"
               size="lg"
               onClick={() => void startOrResumeAudio(false)}
               data-testid="listening-start-audio-btn"
-              className="w-full"
+              className="w-full uppercase tracking-wide text-xs font-extrabold"
             >
               {initialState.audioElapsedMs !== null
                 ? t("resumeAudioButton")
@@ -543,7 +604,7 @@ export function ListeningExam({
           {activeSection && (
             <>
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-[#0C3F30]">
+                <h2 className="text-lg font-extrabold text-[var(--soft-accent-ink)]">
                   {activeSection.title}
                 </h2>
               </div>

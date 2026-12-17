@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { SarbonLogo } from "@/components/brand/SarbonLogo";
 import { LanguageSelector } from "@/components/common/LanguageSelector";
+import { DarkModeToggle } from "@/components/student/ThemePicker";
 import { cn } from "@/lib/utils";
 
 interface StudentShellProps {
@@ -119,10 +120,11 @@ export function StudentShell({
             </nav>
 
             <div className="flex items-center gap-2 sm:gap-2.5">
+              <DarkModeToggle variant="dark" />
               <LanguageSelector variant="dark" className="hidden sm:inline-flex" />
               <Link
                 href="/student/notifications"
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[var(--brand-topbar-text)] hover:bg-white/15 transition-colors duration-150"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 border-b-[2px] border-b-black/30 bg-white/10 text-[var(--brand-topbar-text)] hover:bg-white/15 transition-all duration-150 active:translate-y-[1px]"
                 aria-label={t("nav.notifications")}
               >
                 <Bell className="h-4 w-4" />
@@ -135,13 +137,18 @@ export function StudentShell({
               <div className="hidden sm:flex items-center gap-2.5 pl-2.5 border-l border-white/15">
                 <Link
                   href="/student/profile"
-                  className="text-right leading-tight hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.08] px-3 py-1.5 text-right leading-tight hover:bg-white/[0.14] transition-colors"
                 >
-                  <div className="text-xs font-semibold text-[var(--brand-topbar-text)]">
-                    {user.fullName}
-                  </div>
-                  <div className="text-[11px] text-[var(--brand-topbar-sub)] font-mono">
-                    {user.loginId}
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--brand-cta)]" />
+                  </span>
+                  <div>
+                    <div className="text-xs font-bold text-[var(--brand-topbar-text)]">
+                      {user.fullName}
+                    </div>
+                    <div className="text-[10px] text-[var(--brand-topbar-sub)] font-mono">
+                      {user.loginId}
+                    </div>
                   </div>
                 </Link>
                 <button
@@ -149,7 +156,7 @@ export function StudentShell({
                   onClick={handleLogout}
                   title={t("common.logout")}
                   aria-label={t("common.logout")}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[var(--brand-topbar-text)]/80 hover:text-red-200 hover:bg-red-500/20 hover:border-red-400/30 transition-colors duration-150 cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 border-b-[2px] border-b-black/30 bg-white/10 text-[var(--brand-topbar-text)]/80 hover:text-red-200 hover:bg-red-500/20 hover:border-red-400/30 transition-all duration-150 active:translate-y-[1px] cursor-pointer"
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -157,7 +164,7 @@ export function StudentShell({
               <button
                 type="button"
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[var(--brand-topbar-text)] cursor-pointer"
+                className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 border-b-[2px] border-b-black/30 bg-white/10 text-[var(--brand-topbar-text)] cursor-pointer"
                 aria-label="Toggle navigation"
                 aria-expanded={mobileOpen}
               >
@@ -229,9 +236,38 @@ export function StudentShell({
         )}
       </header>
 
-      <main className="flex-1 w-full mx-auto max-w-[1200px] px-4 sm:px-6 py-7 sm:py-8">
+      <main className="flex-1 w-full mx-auto max-w-[1200px] px-4 sm:px-6 pt-6 sm:pt-8 pb-24 md:pb-10">
         {children}
       </main>
+
+      {/* Mobile Fixed 4-Tab Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t-2 border-[var(--border-subtle)] bg-[var(--bg-card)]/95 backdrop-blur-md px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      >
+        <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
+          {navItems.map((item) => {
+            const active = item.isActive();
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 px-1 text-[10px] font-bold transition-all",
+                  active
+                    ? "bg-[var(--soft-accent-bg)] text-[var(--soft-accent-ink)] border border-[var(--soft-accent-border)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-ink)]"
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="truncate max-w-full">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

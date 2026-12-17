@@ -137,10 +137,10 @@ export function PracticeLibraryClient({
               onClick={() => setSelectedBookId(book.id)}
               aria-pressed={isSelected}
               className={cn(
-                "text-left rounded-2xl p-5 transition-all cursor-pointer",
+                "text-left rounded-2xl p-5 border-2 border-b-[4px] active:translate-y-[2px] active:border-b-[2px] transition-all cursor-pointer",
                 isSelected
-                  ? "border-2 border-[var(--brand-cta)] bg-[var(--brand-topbar)] text-[var(--brand-topbar-text)] shadow-[var(--card-shadow)]"
-                  : "border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-ink)] shadow-xs hover:border-[var(--brand-primary)]/40"
+                  ? "border-[var(--brand-cta)] border-b-[var(--brand-cta-lip)] bg-[var(--brand-topbar)] text-[var(--brand-topbar-text)]"
+                  : "border-[var(--border-subtle)] border-b-[var(--border-lip)] bg-[var(--bg-card)] text-[var(--text-ink)] hover:border-[var(--brand-primary)]/50"
               )}
             >
               <div className="flex items-start justify-between gap-2">
@@ -175,7 +175,7 @@ export function PracticeLibraryClient({
         })}
 
         {/* Cambridge IELTS 18 (Coming Soon) */}
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 opacity-85">
+        <div className="rounded-2xl border-2 border-[var(--border-subtle)] border-b-[4px] border-b-[var(--border-lip)] bg-[var(--bg-card)] p-5 opacity-85">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <BookOpen className="h-5 w-5 shrink-0 text-[var(--text-muted)]" />
@@ -199,10 +199,10 @@ export function PracticeLibraryClient({
             onClick={() => setSelectedBookId("sarbon-extra")}
             aria-pressed={selectedBookId === "sarbon-extra"}
             className={cn(
-              "text-left rounded-2xl p-5 transition-all cursor-pointer",
+              "text-left rounded-2xl p-5 border-2 border-b-[4px] active:translate-y-[2px] active:border-b-[2px] transition-all cursor-pointer",
               selectedBookId === "sarbon-extra"
-                ? "border-2 border-[var(--brand-cta)] bg-[var(--brand-topbar)] text-[var(--brand-topbar-text)] shadow-[var(--card-shadow)]"
-                : "border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-ink)] shadow-xs hover:border-[var(--brand-primary)]/40"
+                ? "border-[var(--brand-cta)] border-b-[var(--brand-cta-lip)] bg-[var(--brand-topbar)] text-[var(--brand-topbar-text)]"
+                : "border-[var(--border-subtle)] border-b-[var(--border-lip)] bg-[var(--bg-card)] text-[var(--text-ink)] hover:border-[var(--brand-primary)]/50"
             )}
           >
             <div className="flex items-start justify-between gap-2">
@@ -254,11 +254,11 @@ export function PracticeLibraryClient({
             return (
               <div
                 key={testRow.testNumber}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-5 shadow-[var(--card-shadow)]"
+                className="rounded-2xl border-2 border-[var(--border-subtle)] border-b-[4px] border-b-[var(--border-lip)] bg-[var(--bg-card)] p-4 sm:p-5"
               >
                 <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-sm font-bold text-[var(--brand-primary-text)] tabular-nums">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary)] border-b-[3px] border-b-[var(--brand-primary-lip)] text-sm font-extrabold text-[var(--brand-primary-text)] tabular-nums">
                       {numFormatted}
                     </div>
                     <div className="min-w-0">
@@ -300,14 +300,14 @@ export function PracticeLibraryClient({
                           disabled={startingTestId !== null}
                           onClick={() => handleStartPractice(item)}
                           className={cn(
-                            "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap disabled:opacity-60",
+                            "inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap disabled:opacity-60 active:translate-y-[1.5px] active:border-b-[1.5px]",
                             isInProgress
-                              ? "bg-[var(--brand-cta)] text-[var(--brand-cta-ink)] hover:bg-[var(--brand-cta-hover)] shadow-xs"
+                              ? "bg-[var(--brand-cta)] border border-[var(--brand-cta-lip)] border-b-[3px] text-[var(--brand-cta-ink)] hover:bg-[var(--brand-cta-hover)]"
                               : hasBand
-                                ? "bg-[var(--soft-accent-bg)] border border-[var(--soft-accent-border)] text-[var(--soft-accent-ink)] hover:opacity-90"
+                                ? "bg-[var(--soft-accent-bg)] border-2 border-[var(--soft-accent-border)] border-b-[3px] border-b-[var(--soft-accent-lip)] text-[var(--soft-accent-ink)] hover:brightness-[0.97]"
                                 : item.waitingReview
-                                  ? "bg-[var(--gold-soft-bg)] border border-[var(--gold-soft-border)] text-[var(--gold-soft-ink)] hover:opacity-90"
-                                  : "border border-[var(--border-subtle)] bg-[var(--bg-paper)] text-[var(--text-ink)] hover:bg-[var(--soft-accent-bg)] hover:border-[var(--brand-primary)] hover:text-[var(--soft-accent-ink)]"
+                                  ? "bg-[var(--gold-soft-bg)] border-2 border-[var(--gold-soft-border)] border-b-[3px] text-[var(--gold-soft-ink)] hover:brightness-[0.97]"
+                                  : "border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-paper)] text-[var(--text-ink)] hover:bg-[var(--soft-accent-bg)] hover:border-[var(--brand-primary)] hover:text-[var(--soft-accent-ink)]"
                           )}
                         >
                           {isStarting ? (
@@ -354,7 +354,7 @@ export function PracticeLibraryClient({
             return (
               <div
                 key={item.testId}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-5 shadow-[var(--card-shadow)]"
+                className="rounded-2xl border-2 border-[var(--border-subtle)] border-b-[4px] border-b-[var(--border-lip)] bg-[var(--bg-card)] p-4 sm:p-5"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -393,10 +393,10 @@ export function PracticeLibraryClient({
                       disabled={startingTestId !== null}
                       onClick={() => handleStartPractice(item)}
                       className={cn(
-                        "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60",
+                        "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-bold uppercase tracking-wide transition-all cursor-pointer whitespace-nowrap disabled:opacity-60 active:translate-y-[1.5px] active:border-b-[1.5px]",
                         isInProgress
-                          ? "bg-[var(--brand-cta)] text-[var(--brand-cta-ink)] hover:bg-[var(--brand-cta-hover)]"
-                          : "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] hover:bg-[var(--brand-primary-hover)]"
+                          ? "bg-[var(--brand-cta)] border border-[var(--brand-cta-lip)] border-b-[3px] text-[var(--brand-cta-ink)] hover:bg-[var(--brand-cta-hover)]"
+                          : "bg-[var(--brand-primary)] border border-[var(--brand-primary-lip)] border-b-[3px] text-[var(--brand-primary-text)] hover:bg-[var(--brand-primary-hover)]"
                       )}
                     >
                       {isStarting ? (

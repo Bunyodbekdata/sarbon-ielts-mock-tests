@@ -109,7 +109,12 @@
     "featureTile1Title": "Kompyuter formatida",
     "featureTile1Desc": "Listening, Reading, Writing va Speaking boʻlimlari",
     "featureTile2Title": "IELTS Band shkalasi",
-    "featureTile2Desc": "Tezkor obʼektiv baholash va oʻqituvchi tekshiruvi"
+    "featureTile2Desc": "Tezkor obʼektiv baholash va oʻqituvchi tekshiruvi",
+    "featureTile3Title": "Koʻzga qulay mavzular",
+    "featureTile3Desc": "5 ta yaltirashsiz oʻqish va tungi rejim",
+    "eyeComfortSanctuary": "Koʻzga qulay oʻquv muhiti",
+    "showPassword": "Parolni koʻrsatish",
+    "hidePassword": "Parolni yashirish"
   },
   "accessGate": {
     "title": "Sarbon Learning Center kirish kodi",
@@ -271,7 +276,13 @@
     "themeSandName": "Tabiiy Qumtosh",
     "themeSandDesc": "Oqartirilmagan iliq qumtosh qogʻozi va qaragʻay",
     "themeTwilightName": "Baxmal Oqshom (Tungi)",
-    "themeTwilightDesc": "Kechki oʻqish uchun koʻzni charchatmaydigan qorongʻi rejim"
+    "themeTwilightDesc": "Kechki oʻqish uchun koʻzni charchatmaydigan qorongʻi rejim",
+    "switchToDarkTheme": "Baxmal Oqshom tungi rejimga oʻtish",
+    "switchToLightTheme": "Yorugʻ koʻzga qulay mavzuga oʻtish",
+    "recentPracticeTitle": "Soʻnggi mashq",
+    "recentPracticeContinue": "Mashqni davom ettirish",
+    "instructorNoteTitle": "Ustoz izohi",
+    "resultPdf": "Natija PDF"
   },
   "exam": {
     "candidate": "Nomzod",
@@ -332,7 +343,21 @@
     "nextQuestion": "Keyingi savol",
     "micActive": "Mikrofon faol",
     "uploadedProgress": "{done} / {total} yuklandi",
-    "submitFailed": "Imtihonni topshirishda xatolik yuz berdi. Qaytadan urinib koʻring."
+    "submitFailed": "Imtihonni topshirishda xatolik yuz berdi. Qaytadan urinib koʻring.",
+    "passageTab": "Matn",
+    "questionsTab": "Savollar",
+    "promptTab": "Topshiriq",
+    "responseTab": "Sizning javobingiz",
+    "prevShort": "Oldingi",
+    "nextShort": "Keyingi",
+    "writingStructureTitle": "Qisqa tuzilma qoʻllanmasi",
+    "writingTask1Recommended": "Tavsiya: 20 daqiqa • kamida 150 soʻz",
+    "writingTask2Recommended": "Tavsiya: 40 daqiqa • kamida 250 soʻz",
+    "writingTask1Guide": "1. Savolni parafraz qiling • 2. Asosiy tendensiyalarni umumlashtiring • 3. 1 va 2-qismlarda asosiy raqamlar va solishtirishlar",
+    "writingTask2Guide": "1. Kirish va aniq tezis • 2. 1-asosiy fikr + misol • 3. 2-asosiy fikr / qarshi fikr • 4. Qisqa va aniq xulosa",
+    "wordTargetProgress": "Maqsad: {min}+ soʻz",
+    "wordTargetReached": "Eng kam soʻz maqsadi bajarildi",
+    "activeStepBadge": "Faol"
   },
   "teacher": {
     "totalStudents": "Jami talabalar",

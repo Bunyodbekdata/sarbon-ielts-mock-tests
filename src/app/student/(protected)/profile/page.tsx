@@ -1,6 +1,12 @@
 import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Palette } from "lucide-react";
+import {
+  Palette,
+  Headphones,
+  BookOpen,
+  PenTool,
+  Mic,
+} from "lucide-react";
 import { requirePortalRole } from "@/server/authz";
 import { getStudentProfileProgressData } from "@/server/student/queries";
 import {
@@ -145,7 +151,7 @@ export default async function StudentProfilePage() {
   return (
     <div className="space-y-6">
       {/* Top Student Identity & Overall Band Score Banner Card */}
-      <section className="rounded-2xl border-2 border-[var(--brand-cta)]/55 bg-[var(--brand-topbar)] p-6 sm:p-7 text-[var(--brand-topbar-text)] shadow-[var(--card-shadow)] transition-colors duration-150">
+      <section className="rounded-2xl border-2 border-[var(--brand-cta)]/65 border-b-[5px] border-b-[var(--brand-cta-lip)] bg-[var(--brand-topbar)] p-6 sm:p-7 text-[var(--brand-topbar-text)] transition-colors duration-150">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4 sm:gap-5 min-w-0">
             <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full border-2 border-[var(--brand-cta)] bg-[var(--bg-paper)] text-xl sm:text-2xl font-bold text-[var(--brand-primary)]">
@@ -272,14 +278,25 @@ export default async function StudentProfilePage() {
           const score = mod.data.score;
           const pct =
             score !== null ? Math.max(4, Math.min(100, (score / 9) * 100)) : 0;
+          const ModIcon =
+            mod.key === "listening"
+              ? Headphones
+              : mod.key === "reading"
+                ? BookOpen
+                : mod.key === "writing"
+                  ? PenTool
+                  : Mic;
 
           return (
             <div
               key={mod.key}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-[var(--card-shadow)] transition-colors duration-150"
+              className="rounded-2xl border-2 border-[var(--border-subtle)] border-b-[4px] border-b-[var(--border-lip)] bg-[var(--bg-card)] p-5 transition-colors duration-150"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-[var(--text-ink)]">
+                <span className="inline-flex items-center gap-2 text-sm font-bold text-[var(--text-ink)]">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--soft-accent-bg)] text-[var(--soft-accent-ink)]">
+                    <ModIcon className="h-3.5 w-3.5" />
+                  </span>
                   {mod.label}
                 </span>
                 {mod.badge && (
@@ -297,18 +314,23 @@ export default async function StudentProfilePage() {
                 )}
               </div>
 
-              <div className="mt-3 text-3xl font-bold tabular-nums text-[var(--soft-accent-ink)]">
-                {score !== null ? formatBand(score) : "—"}
+              <div className="mt-3 flex items-baseline gap-1.5">
+                <span className="text-3xl font-extrabold tabular-nums text-[var(--soft-accent-ink)]">
+                  {score !== null ? formatBand(score) : "—"}
+                </span>
+                <span className="text-xs font-semibold text-[var(--text-muted)]">
+                  / 9.0
+                </span>
               </div>
 
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)]">
+              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)]">
                 <div
                   className="h-full rounded-full bg-[var(--brand-primary)] transition-all"
                   style={{ width: `${pct}%` }}
                 />
               </div>
 
-              <div className="mt-2.5 text-xs text-[var(--text-muted)]">
+              <div className="mt-2.5 text-xs font-medium text-[var(--text-muted)]">
                 {score !== null
                   ? t("student.profileBandOfNine", { band: formatBand(score) })
                   : mod.data.pending

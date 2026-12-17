@@ -109,7 +109,12 @@
     "featureTile1Title": "Computer-Delivered",
     "featureTile1Desc": "Listening, Reading, Writing & Speaking modules",
     "featureTile2Title": "IELTS Band Scale",
-    "featureTile2Desc": "Instant objective scoring & teacher assessment"
+    "featureTile2Desc": "Instant objective scoring & teacher assessment",
+    "featureTile3Title": "Eye-Comfort Themes",
+    "featureTile3Desc": "5 low-glare reading & dark study palettes",
+    "eyeComfortSanctuary": "Eye-Comfort Study Sanctuary",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "accessGate": {
     "title": "Sarbon Learning Center Access",
@@ -271,7 +276,13 @@
     "themeSandName": "Organic Sand Stone",
     "themeSandDesc": "Natural warm stone paper with forest slate",
     "themeTwilightName": "Velvet Twilight Dark",
-    "themeTwilightDesc": "Soft low-contrast dark mode for night study"
+    "themeTwilightDesc": "Soft low-contrast dark mode for night study",
+    "switchToDarkTheme": "Switch to Velvet Twilight dark mode",
+    "switchToLightTheme": "Switch to light eye-comfort theme",
+    "recentPracticeTitle": "Recent Practice",
+    "recentPracticeContinue": "Continue Practice",
+    "instructorNoteTitle": "Instructor Note",
+    "resultPdf": "Result PDF"
   },
   "exam": {
     "candidate": "Candidate",
@@ -332,7 +343,21 @@
     "nextQuestion": "Next Question",
     "micActive": "Microphone Active",
     "uploadedProgress": "{done} / {total} uploaded",
-    "submitFailed": "Unable to submit examination. Please try again."
+    "submitFailed": "Unable to submit examination. Please try again.",
+    "passageTab": "Passage",
+    "questionsTab": "Questions",
+    "promptTab": "Prompt",
+    "responseTab": "Your Response",
+    "prevShort": "Prev",
+    "nextShort": "Next",
+    "writingStructureTitle": "Quick Structure Guide",
+    "writingTask1Recommended": "Recommended: 20 min • min 150 words",
+    "writingTask2Recommended": "Recommended: 40 min • min 250 words",
+    "writingTask1Guide": "1. Paraphrase the prompt • 2. Clear overview of main trends • 3. Body 1 & 2 with key figures & comparisons",
+    "writingTask2Guide": "1. Introduction + clear thesis • 2. Body 1 (main argument + example) • 3. Body 2 (second view / support) • 4. Concise conclusion",
+    "wordTargetProgress": "Target: {min}+ words",
+    "wordTargetReached": "Minimum target reached",
+    "activeStepBadge": "Active"
   },
   "teacher": {
     "totalStudents": "Total Students",

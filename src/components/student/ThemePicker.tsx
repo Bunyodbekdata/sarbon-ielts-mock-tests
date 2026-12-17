@@ -14,17 +14,31 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 const THEME_CHANGE_EVENT = "sarbon-theme-change";
+const LAST_LIGHT_THEME_KEY = "sarbon_last_light_theme";
 
 export function applySarbonTheme(themeId: SarbonThemeId) {
   document.documentElement.setAttribute("data-theme", themeId);
   try {
     window.localStorage.setItem(THEME_COOKIE_NAME, themeId);
+    if (themeId !== "twilight") {
+      window.localStorage.setItem(LAST_LIGHT_THEME_KEY, themeId);
+    }
   } catch {
     // ignore storage errors in private browsing
   }
   const maxAge = 60 * 60 * 24 * 365;
   document.cookie = `${THEME_COOKIE_NAME}=${themeId}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+}
+
+function getLastLightTheme(): SarbonThemeId {
+  try {
+    const saved = window.localStorage.getItem(LAST_LIGHT_THEME_KEY);
+    if (isValidSarbonTheme(saved) && saved !== "twilight") return saved;
+  } catch {
+    // ignore
+  }
+  return DEFAULT_THEME;
 }
 
 function subscribeToTheme(callback: () => void) {
@@ -125,10 +139,10 @@ export function ThemePicker({
             data-testid={`theme-option-${opt.id}`}
             onClick={() => handleSelect(opt.id, label)}
             className={cn(
-              "group text-left rounded-2xl border p-3.5 transition-all cursor-pointer flex flex-col justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]",
+              "group text-left rounded-2xl border-2 border-b-[4px] p-3.5 transition-all cursor-pointer flex flex-col justify-between gap-3 active:translate-y-[2px] active:border-b-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]",
               selected
-                ? "border-2 border-[var(--brand-primary)] bg-[var(--soft-accent-bg)]/55 shadow-sm"
-                : "border-[var(--border-subtle)] bg-[var(--bg-paper)] hover:border-[var(--brand-primary)]/45"
+                ? "border-[var(--brand-primary)] border-b-[var(--brand-primary-lip)] bg-[var(--soft-accent-bg)]/60"
+                : "border-[var(--border-subtle)] border-b-[var(--border-lip)] bg-[var(--bg-paper)] hover:border-[var(--brand-primary)]/45"
             )}
           >
             {/* Mini Live UI Swatch Preview */}
@@ -223,5 +237,49 @@ export function ThemePicker({
         );
       })}
     </div>
+  );
+}
+
+export function DarkModeToggle({
+  variant = "dark",
+  className,
+}: {
+  variant?: "dark" | "light";
+  className?: string;
+}) {
+  const t = useTranslations("student");
+  const activeTheme = useSyncExternalStore(
+    subscribeToTheme,
+    getClientThemeSnapshot,
+    () => DEFAULT_THEME
+  );
+
+  const isDark = activeTheme === "twilight";
+
+  function toggleDarkMode() {
+    if (isDark) {
+      applySarbonTheme(getLastLightTheme());
+    } else {
+      applySarbonTheme("twilight");
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggleDarkMode}
+      data-testid="quick-dark-mode-toggle"
+      aria-label={isDark ? t("switchToLightTheme") : t("switchToDarkTheme")}
+      title={isDark ? t("switchToLightTheme") : t("switchToDarkTheme")}
+      className={cn(
+        "inline-flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-150 active:translate-y-[1px] cursor-pointer shrink-0",
+        variant === "dark"
+          ? "border border-white/15 border-b-[2px] border-b-black/30 bg-white/10 text-[var(--brand-topbar-text)] hover:bg-white/15"
+          : "border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-card)] text-[var(--text-ink)] hover:bg-[var(--bg-paper)]",
+        className
+      )}
+    >
+      {isDark ? <Sun className="h-4 w-4 text-[var(--brand-cta)]" /> : <Moon className="h-4 w-4" />}
+    </button>
   );
 }

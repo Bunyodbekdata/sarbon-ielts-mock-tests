@@ -2,7 +2,15 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Highlighter, StickyNote, Trash2 } from "lucide-react";
+import {
+  Highlighter,
+  StickyNote,
+  Trash2,
+  BookOpen,
+  ListChecks,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
@@ -98,6 +106,10 @@ export function ReadingExam({
   } = useExamAutosave(initialState);
 
   const [activePassageIdx, setActivePassageIdx] = useState(0);
+  const [mobilePane, setMobilePane] = useState<"passage" | "questions">("passage");
+  const [activeQuestionNum, setActiveQuestionNum] = useState<number | null>(
+    () => initialState.sections[0]?.questionGroups[0]?.questions[0]?.number ?? null
+  );
   const [fontSize, setFontSize] = useState<"sm" | "md" | "lg">("md");
   const [notesOpen, setNotesOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
@@ -235,7 +247,7 @@ export function ReadingExam({
     window.getSelection()?.removeAllRanges();
   };
 
-  const handleHighlightSelection = () => {
+  const handleHighlightSelection = useCallback(() => {
     if (!activeSection) return;
     const live = extractPassageFragments(
       window.getSelection(),
@@ -247,8 +259,107 @@ export function ReadingExam({
       lastFragmentsRef.current ??
       [];
     if (fragments.length === 0) return;
-    applyHighlightFragments(fragments);
-  };
+
+    const existing = currentAn.highlights;
+    const additions: HighlightSnippet[] = [];
+    for (const frag of fragments) {
+      const duplicate = existing.some(
+        (h) =>
+          h.paragraphIndex === frag.paragraphIndex &&
+          h.text === frag.text
+      );
+      if (!duplicate) {
+        additions.push({
+          id: crypto.randomUUID(),
+          paragraphIndex: frag.paragraphIndex,
+          text: frag.text,
+        });
+      }
+    }
+
+    if (additions.length > 0) {
+      updateAnnotations(
+        activeSection.id,
+        [...existing, ...additions],
+        currentAn.notes
+      );
+    }
+
+    lastFragmentsRef.current = null;
+    setSelectionPopup(null);
+    window.getSelection()?.removeAllRanges();
+  }, [activeSection, currentAn.highlights, currentAn.notes, selectionPopup, updateAnnotations]);
+
+  // Keyboard shortcuts: H to highlight selected passage text, N to toggle Passage Notes
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (key === "h") {
+        const live = extractPassageFragments(
+          window.getSelection(),
+          passageContainerRef.current
+        );
+        if (live || selectionPopup || lastFragmentsRef.current) {
+          e.preventDefault();
+          handleHighlightSelection();
+        }
+      } else if (key === "n") {
+        e.preventDefault();
+        setNotesOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleHighlightSelection, selectionPopup]);
+
+  const activeSectionQuestions = useMemo(
+    () =>
+      activeSection
+        ? activeSection.questionGroups.flatMap((g) => g.questions)
+        : allQuestions,
+    [activeSection, allQuestions]
+  );
+
+  const jumpToQuestion = useCallback((qNumber: number) => {
+    setActiveQuestionNum(qNumber);
+    setMobilePane("questions");
+    window.setTimeout(() => {
+      document
+        .getElementById(`exam-q-${qNumber}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 40);
+  }, []);
+
+  const stepQuestion = useCallback(
+    (delta: -1 | 1) => {
+      if (activeSectionQuestions.length === 0) return;
+      const currentIdx = activeSectionQuestions.findIndex(
+        (q) => q.number === activeQuestionNum
+      );
+      const nextIdx =
+        currentIdx === -1
+          ? delta > 0
+            ? 0
+            : activeSectionQuestions.length - 1
+          : Math.max(
+              0,
+              Math.min(activeSectionQuestions.length - 1, currentIdx + delta)
+            );
+      jumpToQuestion(activeSectionQuestions[nextIdx].number);
+    },
+    [activeQuestionNum, activeSectionQuestions, jumpToQuestion]
+  );
 
   const handleRemoveSingleHighlight = (highlightId: string) => {
     if (!activeSection) return;
@@ -388,25 +499,26 @@ export function ReadingExam({
                     type="button"
                     onClick={() => {
                       setActivePassageIdx(idx);
+                      setActiveQuestionNum(secQs[0]?.number ?? null);
                       setSelectionPopup(null);
                       lastFragmentsRef.current = null;
                     }}
                     className={cn(
-                      "rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 border",
+                      "rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 border-2 border-b-[3px] active:translate-y-[1px]",
                       activePassageIdx === idx
-                        ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)]"
-                        : "bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:bg-[var(--soft-accent-bg)] hover:text-[var(--soft-accent-ink)]"
+                        ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary-lip)]"
+                        : "bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border-subtle)] border-b-[var(--border-lip)] hover:bg-[var(--soft-accent-bg)] hover:text-[var(--soft-accent-ink)]"
                     )}
                   >
                     {t("passageLabel", { number: idx + 1 })}{" "}
                     <span className="opacity-80 tabular-nums">
-                      {secAns}/{secQs.length}
+                      · {secAns}/{secQs.length}
                     </span>
                   </button>
                 );
               })}
             </div>
-            <span className="text-xs font-medium text-[var(--text-muted)] tabular-nums whitespace-nowrap shrink-0">
+            <span className="text-xs font-bold text-[var(--text-muted)] tabular-nums whitespace-nowrap shrink-0">
               {t("answeredProgress", {
                 answered: answeredCount,
                 total: allQuestions.length,
@@ -414,41 +526,56 @@ export function ReadingExam({
             </span>
           </div>
 
-          <div className="flex flex-nowrap overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden items-center gap-1.5">
-            {(activeSection
-              ? activeSection.questionGroups.flatMap((g) => g.questions)
-              : allQuestions
-            ).map((q) => {
-              const isAnswered = Boolean(answeredMap[q.id]);
-              const isFlagged = Boolean(flagged[q.id]);
-              return (
-                <button
-                  key={q.id}
-                  type="button"
-                  onClick={() => {
-                    window.setTimeout(() => {
-                      document
-                        .getElementById(`exam-q-${q.number}`)
-                        ?.scrollIntoView({ behavior: "smooth", block: "center" });
-                    }, 30);
-                  }}
-                  className={cn(
-                    "relative h-8 min-w-8 shrink-0 rounded-[9px] text-xs font-bold px-1.5 cursor-pointer border transition-colors tabular-nums",
-                    isAnswered
-                      ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)]"
-                      : "bg-[var(--bg-card)] text-[var(--text-ink)] border-[var(--border-subtle)] hover:border-[var(--brand-primary)]/50"
-                  )}
-                >
-                  {q.number}
-                  {isFlagged && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-[var(--brand-cta)]"
-                    />
-                  )}
-                </button>
-              );
-            })}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-nowrap overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden items-center gap-1.5 flex-1">
+              {activeSectionQuestions.map((q) => {
+                const isAnswered = Boolean(answeredMap[q.id]);
+                const isFlagged = Boolean(flagged[q.id]);
+                const isCurrent = activeQuestionNum === q.number;
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => jumpToQuestion(q.number)}
+                    className={cn(
+                      "relative h-9 min-w-9 shrink-0 rounded-xl text-xs font-extrabold px-2 cursor-pointer border-2 border-b-[3px] active:translate-y-[1px] transition-all tabular-nums",
+                      isAnswered
+                        ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary-lip)]"
+                        : "bg-[var(--bg-card)] text-[var(--text-ink)] border-[var(--border-subtle)] border-b-[var(--border-lip)] hover:border-[var(--brand-primary)]/60",
+                      isCurrent &&
+                        "ring-2 ring-[var(--brand-cta)] ring-offset-1 ring-offset-[var(--bg-chrome)]"
+                    )}
+                  >
+                    {q.number}
+                    {isFlagged && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-1 right-1 h-2 w-2 rounded-full bg-[var(--brand-cta)]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => stepQuestion(-1)}
+                className="inline-flex h-9 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-card)] px-2.5 text-xs font-bold text-[var(--text-ink)] hover:bg-[var(--bg-paper)] active:translate-y-[1px] cursor-pointer"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                {t("prevShort")}
+              </button>
+              <button
+                type="button"
+                onClick={() => stepQuestion(1)}
+                className="inline-flex h-9 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-card)] px-2.5 text-xs font-bold text-[var(--text-ink)] hover:bg-[var(--bg-paper)] active:translate-y-[1px] cursor-pointer"
+              >
+                {t("nextShort")}
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         </div>
       }
@@ -494,7 +621,7 @@ export function ReadingExam({
       )}
 
       {/* Reading Toolbar */}
-      <div className="shrink-0 bg-[var(--bg-chrome)] border-b border-[var(--border-subtle)] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3 transition-colors duration-150">
+      <div className="shrink-0 bg-[var(--bg-chrome)] border-b-2 border-[var(--border-subtle)] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3 transition-colors duration-150">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="secondary"
@@ -504,6 +631,9 @@ export function ReadingExam({
           >
             <Highlighter className="h-3.5 w-3.5" />
             {t("highlightText")}
+            <kbd className="hidden md:inline-flex items-center justify-center rounded border border-[var(--soft-accent-border)] bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--soft-accent-ink)] leading-none">
+              H
+            </kbd>
           </Button>
           {currentAn.highlights.length > 0 && (
             <Button
@@ -524,31 +654,70 @@ export function ReadingExam({
           >
             <StickyNote className="h-3.5 w-3.5" />
             {t("passageNotes")} ({currentAn.notes.length})
+            <kbd className="hidden md:inline-flex items-center justify-center rounded border border-current/25 bg-black/10 px-1.5 py-0.5 text-[10px] font-bold leading-none">
+              N
+            </kbd>
           </Button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 text-xs shrink-0">
           <ThemePicker compact />
-          <div className="flex items-center gap-1">
-            <span className="text-[var(--text-muted)] mr-0.5 hidden sm:inline">
-              {t("fontSize")}:
-            </span>
-            {(["sm", "md", "lg"] as const).map((sz) => (
+          <div className="inline-flex items-center rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
+            {(
+              [
+                { id: "sm", label: "A-" },
+                { id: "md", label: "A" },
+                { id: "lg", label: "A+" },
+              ] as const
+            ).map((sz) => (
               <button
-                key={sz}
+                key={sz.id}
                 type="button"
-                onClick={() => setFontSize(sz)}
+                aria-label={`${t("fontSize")}: ${sz.label}`}
+                onClick={() => setFontSize(sz.id)}
                 className={cn(
-                  "rounded-lg px-2 py-1 font-semibold uppercase cursor-pointer border transition-colors",
-                  fontSize === sz
-                    ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)]"
-                    : "bg-[var(--bg-card)] text-[var(--text-ink)] border-[var(--border-subtle)]"
+                  "rounded-lg px-2.5 py-1 text-xs font-extrabold cursor-pointer transition-colors",
+                  fontSize === sz.id
+                    ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-ink)]"
                 )}
               >
-                {sz}
+                {sz.label}
               </button>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* Mobile Sticky [ Passage | Questions ] Segmented Switcher */}
+      <div className="lg:hidden sticky top-16 z-20 shrink-0 bg-[var(--bg-chrome)] border-b-2 border-[var(--border-subtle)] px-4 py-2">
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[var(--bg-canvas)] p-1 border border-[var(--border-subtle)]">
+          <button
+            type="button"
+            onClick={() => setMobilePane("passage")}
+            className={cn(
+              "inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-all cursor-pointer",
+              mobilePane === "passage"
+                ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] shadow-xs"
+                : "text-[var(--text-muted)] hover:text-[var(--text-ink)]"
+            )}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            {t("passageTab")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobilePane("questions")}
+            className={cn(
+              "inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-all cursor-pointer tabular-nums",
+              mobilePane === "questions"
+                ? "bg-[var(--brand-primary)] text-[var(--brand-primary-text)] shadow-xs"
+                : "text-[var(--text-muted)] hover:text-[var(--text-ink)]"
+            )}
+          >
+            <ListChecks className="h-3.5 w-3.5" />
+            {t("questionsTab")} ({answeredCount}/{allQuestions.length})
+          </button>
         </div>
       </div>
 
@@ -561,18 +730,21 @@ export function ReadingExam({
           onTouchEnd={captureSelectionFromDom}
           onKeyUp={captureSelectionFromDom}
           onScroll={() => setSelectionPopup(null)}
-          className="flex-1 min-h-0 border-b lg:border-b-0 lg:border-r border-[var(--border-subtle)] bg-[var(--bg-paper)] lg:overflow-y-auto p-4 sm:p-6 space-y-4 select-text transition-colors duration-150"
+          className={cn(
+            "flex-1 min-h-0 border-b lg:border-b-0 lg:border-r-2 border-[var(--border-subtle)] bg-[var(--bg-paper)] lg:overflow-y-auto p-4 sm:p-6 space-y-4 select-text transition-colors duration-150",
+            mobilePane !== "passage" && "hidden lg:block"
+          )}
         >
           {notesOpen && (
-            <div className="rounded-xl border border-[#E4E2DA] bg-[#F5F4EF] p-4 space-y-3 mb-4">
-              <div className="text-xs font-bold uppercase text-[#0C3F30]">
+            <div className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-3 mb-4">
+              <div className="text-xs font-extrabold uppercase text-[var(--soft-accent-ink)]">
                 {t("passageNotes")}
               </div>
               <div className="flex gap-2">
                 <Textarea
                   value={noteDraft}
                   onChange={(e) => setNoteDraft(e.target.value)}
-                  className="min-h-[64px] bg-white"
+                  className="min-h-[64px] bg-[var(--bg-card)]"
                   placeholder={t("passageNotePlaceholder")}
                 />
                 <Button variant="primary" size="sm" onClick={handleAddNote}>
@@ -582,13 +754,13 @@ export function ReadingExam({
               {currentAn.notes.map((n) => (
                 <div
                   key={n.id}
-                  className="flex items-start justify-between gap-2 rounded-lg bg-white p-2.5 text-xs border border-[#E4E2DA]"
+                  className="flex items-start justify-between gap-2 rounded-xl bg-[var(--bg-card)] p-2.5 text-xs border border-[var(--border-subtle)] text-[var(--text-ink)]"
                 >
                   <span>{n.text}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveNote(n.id)}
-                    className="text-[#991B1B] cursor-pointer shrink-0"
+                    className="text-[var(--danger-soft-ink)] cursor-pointer shrink-0"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -600,19 +772,19 @@ export function ReadingExam({
           {activeSection?.passage ? (
             <>
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A6D1F]">
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[var(--gold-soft-ink)]">
                   {t("passageLabel", { number: activePassageIdx + 1 })}
                 </div>
-                <h2 className="text-2xl font-semibold tracking-tight text-[#1F2A26] mt-2">
+                <h2 className="text-2xl font-extrabold tracking-tight text-[var(--text-ink)] mt-2">
                   {activeSection.passage.title}
                 </h2>
                 {activeSection.passage.subtitle && (
-                  <p className="text-sm italic text-[#5A625E] mt-1">
+                  <p className="text-sm italic text-[var(--text-muted)] mt-1">
                     {activeSection.passage.subtitle}
                   </p>
                 )}
                 {activeSection.passage.intro && (
-                  <p className="text-sm font-medium text-[#5A625E] mt-2">
+                  <p className="text-sm font-medium text-[var(--text-muted)] mt-2">
                     {activeSection.passage.intro}
                   </p>
                 )}
@@ -623,13 +795,13 @@ export function ReadingExam({
                 <img
                   src={`/api/files/${activeSection.passage.imageFileId}`}
                   alt={activeSection.passage.title}
-                  className="max-h-72 rounded-lg border border-[#E4E2DA]"
+                  className="max-h-72 rounded-xl border border-[var(--border-subtle)]"
                 />
               )}
 
               <div
                 className={cn(
-                  "space-y-4 leading-relaxed text-[#1F2A26] select-text",
+                  "space-y-4 leading-relaxed text-[var(--text-body)] select-text",
                   fontSize === "sm" && "text-sm",
                   fontSize === "md" && "text-[15px]",
                   fontSize === "lg" && "text-base"
@@ -638,7 +810,7 @@ export function ReadingExam({
                 {paragraphs.map((p, idx) => (
                   <p key={idx} data-paragraph-idx={idx} className="whitespace-pre-line">
                     {p.label && (
-                      <strong className="text-[#0C3F30] mr-2 select-none">
+                      <strong className="text-[var(--soft-accent-ink)] mr-2 select-none">
                         {p.label}
                       </strong>
                     )}
@@ -650,12 +822,19 @@ export function ReadingExam({
               </div>
             </>
           ) : (
-            <p className="text-sm text-[#5A625E]">{activeSection?.instructions}</p>
+            <p className="text-sm text-[var(--text-muted)]">{activeSection?.instructions}</p>
           )}
         </section>
 
         {/* Right: Questions */}
-        <section className="flex-1 min-h-0 lg:overflow-y-auto p-4 sm:p-6 space-y-5">
+        <section
+          className={cn(
+            "flex-1 min-h-0 lg:overflow-y-auto p-4 sm:p-6 space-y-5 bg-[var(--bg-canvas)]",
+            fontSize === "sm" && "text-sm",
+            fontSize === "lg" && "text-base",
+            mobilePane !== "questions" && "hidden lg:block"
+          )}
+        >
           {activeSection?.questionGroups.map((grp) => (
             <QuestionGroupRenderer
               key={grp.id}

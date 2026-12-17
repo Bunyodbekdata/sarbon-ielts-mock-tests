@@ -148,9 +148,7 @@ export default async function StudentTestsPage({
                         ? t("status.in_progress")
                         : isCompleted
                           ? t("status.completed")
-                          : t(
-                              `status.${item.windowStatus === "closed" ? "archived" : item.windowStatus}`
-                            )}
+                          : t(`status.${item.windowStatus}`)}
                     </Badge>
                   </div>
                   <CardTitle>{item.test.title}</CardTitle>

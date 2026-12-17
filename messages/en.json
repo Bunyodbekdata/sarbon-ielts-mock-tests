@@ -72,7 +72,8 @@
     "archived": "Archived",
     "active": "Active",
     "pending_activation": "Pending Activation",
-    "deactivated": "Deactivated"
+    "deactivated": "Deactivated",
+    "closed": "Closed"
   },
   "auth": {
     "studentPortalTitle": "Student Portal",
@@ -217,8 +218,8 @@
     "pillarMockNone": "No active mock",
     "pillarMockCta": "Open Mock",
     "pillarPracticeTitle": "IELTS Practice",
-    "pillarPracticeDesc": "Cambridge IELTS 19 • Tests 1–4 & extra prompts",
-    "pillarPracticeBadge": "Cambridge 19 • {count} Tests",
+    "pillarPracticeDesc": "Official Cambridge IELTS practice tests with instant scoring and band feedback.",
+    "pillarPracticeBadge": "{book} • {count, plural, one {# Test} other {# Tests}}",
     "pillarPracticeCta": "Browse Practice",
     "pillarLessonsTitle": "Lessons",
     "pillarLessonsDesc": "Structured IELTS video lessons & grammar guides",
@@ -282,7 +283,15 @@
     "recentPracticeTitle": "Recent Practice",
     "recentPracticeContinue": "Continue Practice",
     "instructorNoteTitle": "Instructor Note",
-    "resultPdf": "Result PDF"
+    "resultPdf": "Result PDF",
+    "academicIelts": "Academic IELTS",
+    "themeBotanicalShort": "Botanical",
+    "themeIvoryShort": "Ivory",
+    "themeSkyShort": "Sky",
+    "themeSandShort": "Sand",
+    "themeTwilightShort": "Dark",
+    "pillarPracticeDescEmpty": "The practice library opens as soon as tests are published.",
+    "practiceLabel": "Practice"
   },
   "exam": {
     "candidate": "Candidate",

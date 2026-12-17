@@ -14,6 +14,7 @@ import {
   questions,
   studentProfiles,
   teacherFeedback,
+  testAssignments,
   tests,
   users,
 } from "@/server/db/schema";
@@ -22,6 +23,7 @@ import {
   finalizeExpiredForStudent,
   getStudentAssignments,
   isPracticeLibraryTest,
+  parseAssignmentSettings,
 } from "@/server/exam/engine";
 
 export interface StudentResultRow {
@@ -41,6 +43,8 @@ export interface StudentResultRow {
   rawScoreTotal?: number | null;
   configuredModules?: string[];
   speakingOmitted?: boolean;
+  /** True when the attempt belongs to a self-started Practice Library session. */
+  isPractice: boolean;
 }
 
 export async function getStudentContext(studentId: string) {
@@ -203,6 +207,33 @@ export async function getStudentResultsList(
     assessMap.set(ar.attemptId, arr);
   }
 
+  // Practice Library sessions are self-started assignments (practiceMode=true).
+  // Flag them so history can label them separately from teacher-assigned mocks.
+  const resultAssignmentIds = Array.from(
+    new Set(
+      finished
+        .map((a) => a.assignmentId)
+        .filter((id): id is string => Boolean(id))
+    )
+  );
+  const resultAssignmentRows =
+    resultAssignmentIds.length > 0
+      ? await db
+          .select({
+            id: testAssignments.id,
+            settingsJson: testAssignments.settingsJson,
+          })
+          .from(testAssignments)
+          .where(inArray(testAssignments.id, resultAssignmentIds))
+      : [];
+  const practiceAssignmentIds = new Set(
+    resultAssignmentRows
+      .filter(
+        (a) => parseAssignmentSettings(a.settingsJson).practiceMode === true
+      )
+      .map((a) => a.id)
+  );
+
   const rows: StudentResultRow[] = finished.map((att) => {
     const test = testMap.get(att.testId);
     const mod = test?.module ?? "reading";
@@ -316,6 +347,9 @@ export async function getStudentResultsList(
         att.rawScore !== null && totalQs && totalQs > 0 ? totalQs : null,
       configuredModules,
       speakingOmitted,
+      isPractice: Boolean(
+        att.assignmentId && practiceAssignmentIds.has(att.assignmentId)
+      ),
     };
   });
 
@@ -584,6 +618,14 @@ export async function getStudentAttemptDetail(
         }
       }
 
+      const fallbackAssignment = directAtt.assignmentId
+        ? await db
+            .select({ settingsJson: testAssignments.settingsJson })
+            .from(testAssignments)
+            .where(eq(testAssignments.id, directAtt.assignmentId))
+            .get()
+        : undefined;
+
       row = {
         attemptId: directAtt.id,
         testId: directAtt.testId,
@@ -603,6 +645,9 @@ export async function getStudentAttemptDetail(
         rawScore: directAtt.rawScore,
         rawScoreTotal:
           directAtt.rawScore !== null && qRows.length > 0 ? qRows.length : null,
+        isPractice:
+          parseAssignmentSettings(fallbackAssignment?.settingsJson).practiceMode ===
+          true,
       };
       effectiveAttemptId = directAtt.id;
     }

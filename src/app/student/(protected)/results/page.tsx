@@ -5,6 +5,7 @@ import { requirePortalRole } from "@/server/authz";
 import { finalizeExpiredForStudent } from "@/server/exam/engine";
 import { getStudentResultsList } from "@/server/student/queries";
 import { formatBand, formatDate, cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
 export const dynamic = "force-dynamic";
 
@@ -58,12 +59,17 @@ export default async function StudentResultsPage() {
                 className="rounded-2xl border-2 border-[var(--border-subtle)] border-b-[4px] border-b-[var(--border-lip)] bg-[var(--bg-card)] p-4 sm:p-5 transition-colors hover:border-[var(--brand-primary)]/40"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                  {/* Left: Title, Status Pill, Date & Band Chips */}
+                  {/* Left: Title, Practice & Status Pills, Date & Band Chips */}
                   <div className="min-w-0 flex-1 space-y-3">
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-ink)] leading-snug">
                         {row.testTitle}
                       </h2>
+                      {row.isPractice && (
+                        <Badge variant="sage">
+                          {t("student.practiceLabel")}
+                        </Badge>
+                      )}
                       <span
                         className={cn(
                           "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold",

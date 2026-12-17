@@ -9,7 +9,7 @@ import { SarbonLogo } from "@/components/brand/SarbonLogo";
  */
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#F5F4EF]">
+    <div data-student-surface="true" className="min-h-screen bg-[#F5F4EF]">
       <div className="mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center px-6 py-16 text-center">
         <SarbonLogo variant="light" showPlatformTitle={false} />
 

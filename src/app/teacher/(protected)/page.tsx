@@ -14,7 +14,10 @@ import {
   Users,
 } from "lucide-react";
 import { requirePortalRole } from "@/server/authz";
-import { getTeacherDashboardData } from "@/server/teacher/queries";
+import {
+  getTeacherDashboardData,
+  getTeacherTestsList,
+} from "@/server/teacher/queries";
 import { cn, formatBand, formatDateTime } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +36,10 @@ export default async function TeacherDashboardPage() {
   const user = await requirePortalRole("teacher");
   const t = await getTranslations();
   const locale = await getLocale();
-  const data = await getTeacherDashboardData(user.id);
+  const [data, availableTests] = await Promise.all([
+    getTeacherDashboardData(user.id),
+    getTeacherTestsList(user),
+  ]);
 
   const totalPending = data.stats.writingToMark + data.stats.speakingToMark;
   const groupSummary =
@@ -69,7 +75,7 @@ export default async function TeacherDashboardPage() {
     },
     {
       label: t("nav.testBank"),
-      value: String(data.stats.testsUploaded),
+      value: String(availableTests.length),
       sub: t("nav.tests"),
       href: "/teacher/tests",
       icon: BookOpen,

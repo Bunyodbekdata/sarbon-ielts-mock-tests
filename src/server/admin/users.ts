@@ -15,7 +15,7 @@ import {
   tests,
   users,
 } from "@/server/db/schema";
-import { issueActivationCode, type AuthenticatedUser } from "@/server/auth";
+import { hashPassword, issueActivationCode, type AuthenticatedUser } from "@/server/auth";
 import { lookupBand } from "@/lib/scoring/bands";
 import { recomputeFullMockParent } from "@/server/exam/engine";
 import { createNotification } from "@/server/notifications";
@@ -48,6 +48,7 @@ export async function generateNextLoginId(
 export interface CreateManagedUserInput {
   role: "student" | "teacher";
   loginId?: string;
+  password?: string | null;
   fullName: string;
   email?: string | null;
   phone?: string | null;
@@ -64,7 +65,14 @@ export async function createManagedUser(
   meta?: { ip?: string; userAgent?: string },
   dbInstance: DB = db
 ): Promise<
-  | { ok: true; userId: string; loginId: string; activationCode: string; expiresAt: number }
+  | {
+      ok: true;
+      userId: string;
+      loginId: string;
+      activationCode: string | null;
+      expiresAt: number | null;
+      directPasswordSet: boolean;
+    }
   | { ok: false; error: string; statusCode: number }
 > {
   const now = input.now ?? Date.now();
@@ -99,6 +107,16 @@ export async function createManagedUser(
     }
   }
 
+  const directPassword = input.password?.trim() || "";
+  if (directPassword && directPassword.length < 4) {
+    return {
+      ok: false,
+      error: "Password must be at least 4 characters.",
+      statusCode: 400,
+    };
+  }
+  const passwordHash = directPassword ? await hashPassword(directPassword) : null;
+
   const userId = crypto.randomUUID();
   await dbInstance.insert(users).values({
     id: userId,
@@ -106,8 +124,8 @@ export async function createManagedUser(
     loginId,
     email: emailClean,
     fullName: input.fullName.trim(),
-    passwordHash: null,
-    status: "pending_activation",
+    passwordHash,
+    status: passwordHash ? "active" : "pending_activation",
     locale: input.locale ?? "en",
     isDemo: false,
     createdAt: now,
@@ -150,13 +168,19 @@ export async function createManagedUser(
     }
   }
 
-  const { code, expiresAt } = await issueActivationCode(
-    userId,
-    "activation",
-    actor.id,
-    dbInstance,
-    now
-  );
+  let activationCode: string | null = null;
+  let expiresAt: number | null = null;
+  if (!passwordHash) {
+    const issued = await issueActivationCode(
+      userId,
+      "activation",
+      actor.id,
+      dbInstance,
+      now
+    );
+    activationCode = issued.code;
+    expiresAt = issued.expiresAt;
+  }
 
   await logActivity(
     {
@@ -167,13 +191,20 @@ export async function createManagedUser(
       targetId: userId,
       ip: meta?.ip,
       userAgent: meta?.userAgent,
-      metadata: { loginId, groupIds },
+      metadata: { loginId, groupIds, directPasswordSet: Boolean(passwordHash) },
       now,
     },
     dbInstance
   );
 
-  return { ok: true, userId, loginId, activationCode: code, expiresAt };
+  return {
+    ok: true,
+    userId,
+    loginId,
+    activationCode,
+    expiresAt,
+    directPasswordSet: Boolean(passwordHash),
+  };
 }
 
 export interface BulkImportStudentRow {
@@ -261,7 +292,7 @@ export async function bulkImportStudentsCore(
         loginId: res.loginId,
         fullName: r.fullName.trim(),
         groupName: grpLabel,
-        activationCode: res.activationCode,
+        activationCode: res.activationCode ?? "",
       });
     }
   }

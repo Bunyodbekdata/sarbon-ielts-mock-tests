@@ -115,6 +115,29 @@ export default async function AdminDashboardPage() {
         </div>
       </section>
 
+      {data.stats.pendingRegistrationRequests > 0 && (
+        <Card className="border-[var(--brand-cta)] border-b-[4px] border-b-[var(--brand-cta-lip)] bg-[var(--gold-soft-bg)]/70">
+          <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 text-sm font-bold text-[var(--text-ink)]">
+              <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-xl bg-[var(--brand-cta)] px-2 text-xs font-extrabold text-[var(--brand-cta-ink)] tabular-nums">
+                {data.stats.pendingRegistrationRequests}
+              </span>
+              <span>
+                {t("admin.pendingRequestsBanner", {
+                  count: data.stats.pendingRegistrationRequests,
+                })}
+              </span>
+            </div>
+            <Link
+              href="/admin/students#requests"
+              className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand-primary)] border border-[var(--brand-primary-lip)] border-b-[3px] px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-white hover:opacity-95 active:translate-y-[1px] transition-all"
+            >
+              {t("admin.reviewRequests")} <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </CardContent>
+        </Card>
+      )}
+
       {data.hasDemoData && (
         <Card className="border-[var(--gold-soft-border)] bg-[var(--gold-soft-bg)]/50">
           <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">

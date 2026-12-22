@@ -35,6 +35,7 @@ interface StaffShellProps {
     loginId: string;
   };
   unreadNotifications?: number;
+  pendingRequestsCount?: number;
   children: React.ReactNode;
 }
 
@@ -42,6 +43,7 @@ export function StaffShell({
   role,
   user,
   unreadNotifications = 0,
+  pendingRequestsCount = 0,
   children,
 }: StaffShellProps) {
   const t = useTranslations();
@@ -54,6 +56,7 @@ export function StaffShell({
     label: string;
     icon: typeof LayoutDashboard;
     exact?: boolean;
+    badgeCount?: number;
   }
 
   interface NavSection {
@@ -96,7 +99,12 @@ export function StaffShell({
     {
       title: t("nav.sectionUsers"),
       items: [
-        { href: "/admin/students", label: t("nav.students"), icon: GraduationCap },
+        {
+          href: "/admin/students",
+          label: t("nav.students"),
+          icon: GraduationCap,
+          badgeCount: pendingRequestsCount,
+        },
         { href: "/admin/teachers", label: t("nav.teachers"), icon: Users },
         { href: "/admin/groups", label: t("nav.allGroups"), icon: Layers },
       ],
@@ -130,7 +138,12 @@ export function StaffShell({
         ]
       : [
           { href: "/admin", label: t("nav.dashboard"), icon: LayoutDashboard, exact: true },
-          { href: "/admin/students", label: t("nav.students"), icon: GraduationCap },
+          {
+          href: "/admin/students",
+          label: t("nav.students"),
+          icon: GraduationCap,
+          badgeCount: pendingRequestsCount,
+        },
           { href: "/admin/tests", label: t("nav.testBank"), icon: BookOpen },
           { href: "/admin/results", label: t("nav.results"), icon: Award },
         ];
@@ -189,7 +202,12 @@ export function StaffShell({
                       active && "text-[var(--brand-cta)]"
                     )}
                   />
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate flex-1">{item.label}</span>
+                  {item.badgeCount !== undefined && item.badgeCount > 0 && (
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-cta)] px-1.5 text-[10px] font-extrabold text-[var(--brand-cta-ink)] tabular-nums shrink-0">
+                      {item.badgeCount > 99 ? "99+" : item.badgeCount}
+                    </span>
+                  )}
                 </Link>
               );
             })}

@@ -13,9 +13,19 @@ export default async function AdminStudentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#1F2A26]">{t("nav.students")}</h1>
+        <h1 className="text-2xl font-extrabold text-[var(--text-ink)] tracking-tight">
+          {t("nav.students")}
+        </h1>
+        <p className="mt-1 text-sm text-[var(--text-muted)]">
+          {t("admin.studentsPageSubtitle")}
+        </p>
       </div>
-      <StudentManager students={data.students} groups={data.groups} />
+      <StudentManager
+        students={data.students}
+        groups={data.groups}
+        teachers={data.teachers}
+        registrationRequests={data.registrationRequests}
+      />
     </div>
   );
 }

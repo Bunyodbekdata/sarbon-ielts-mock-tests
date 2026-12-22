@@ -12,7 +12,7 @@ import {
   teacherProfiles,
   users,
 } from "@/server/db/schema";
-import { issueActivationCode } from "@/server/auth";
+import { hashPassword, issueActivationCode } from "@/server/auth";
 import { getClientMeta, verifyOrigin } from "@/server/http";
 import { logActivity } from "@/server/audit";
 
@@ -21,6 +21,7 @@ const patchUserSchema = z.object({
   email: z.string().trim().email().nullable().optional().or(z.literal("")),
   status: z.enum(["active", "deactivated"]).optional(),
   phone: z.string().trim().max(40).nullable().optional(),
+  password: z.string().trim().min(4).max(128).optional().or(z.literal("")),
   targetBand: z.number().min(0).max(9).optional(),
   canUploadTests: z.boolean().optional(),
   groupIds: z.array(z.string().min(1)).optional(),
@@ -91,6 +92,14 @@ export async function PATCH(
   if (d.email !== undefined) updates.email = d.email ? d.email : null;
   if (d.status !== undefined) updates.status = d.status;
   if (d.unlock) {
+    updates.failedLoginCount = 0;
+    updates.lockedUntil = null;
+  }
+  if (d.password && d.password.trim().length >= 4) {
+    updates.passwordHash = await hashPassword(d.password.trim());
+    if (target.status === "pending_activation" && d.status === undefined) {
+      updates.status = "active";
+    }
     updates.failedLoginCount = 0;
     updates.lockedUntil = null;
   }

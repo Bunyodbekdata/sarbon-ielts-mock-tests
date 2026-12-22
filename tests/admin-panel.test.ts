@@ -72,6 +72,7 @@ describe("Super Admin user creation, bulk import, rescoring & demo purge", () =>
     const expectedPrefix = `SRB-${new Date(now).getUTCFullYear()}-0001`;
     expect(created.loginId).toBe(expectedPrefix);
     expect(created.activationCode).toHaveLength(10);
+    if (!created.activationCode) return;
 
     const activated = await activateWithCodeCore(
       {

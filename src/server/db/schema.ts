@@ -812,3 +812,44 @@ export const platformSettings = sqliteTable("platform_settings", {
   }),
   updatedAt: integer("updated_at").notNull(),
 });
+
+// ============================================================================
+// 9. STUDENT SELF-REGISTRATION REQUESTS (ADMIN APPROVAL FLOW)
+// ============================================================================
+
+export const registrationRequests = sqliteTable(
+  "registration_requests",
+  {
+    id: text("id").primaryKey(),
+    fullName: text("full_name").notNull(),
+    phone: text("phone").notNull(),
+    phoneNormalized: text("phone_normalized").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    teacherId: text("teacher_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    status: text("status", { enum: ["pending", "approved", "rejected"] })
+      .notNull()
+      .default("pending"),
+    reviewedBy: text("reviewed_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: integer("reviewed_at"),
+    rejectionReason: text("rejection_reason"),
+    createdUserId: text("created_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    statusTokenHash: text("status_token_hash").notNull(),
+    ip: text("ip"),
+    userAgent: text("user_agent"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => [
+    index("reg_requests_status_idx").on(t.status, t.createdAt),
+    index("reg_requests_phone_idx").on(t.phoneNormalized),
+  ]
+);

@@ -11,11 +11,13 @@ import {
   groupTeachers,
   groups,
   loginAttempts,
+  registrationRequests,
   studentProfiles,
   teacherProfiles,
   tests,
   users,
 } from "@/server/db/schema";
+import { listRegistrationRequestsAdmin } from "@/server/registration";
 
 export async function getAdminDashboardData(dbInstance: DB = db) {
   const nowMs = Date.now();
@@ -28,6 +30,7 @@ export async function getAdminDashboardData(dbInstance: DB = db) {
     attemptRows,
     publishedAssessRows,
     recentLogs,
+    pendingReqRows,
   ] = await Promise.all([
     dbInstance
       .select({ id: users.id, role: users.role, fullName: users.fullName, loginId: users.loginId, isDemo: users.isDemo })
@@ -51,6 +54,10 @@ export async function getAdminDashboardData(dbInstance: DB = db) {
       .from(activityLogs)
       .orderBy(desc(activityLogs.createdAt))
       .limit(20),
+    dbInstance
+      .select({ id: registrationRequests.id })
+      .from(registrationRequests)
+      .where(eq(registrationRequests.status, "pending")),
   ]);
 
   const testMap = new Map(testRows.map((t) => [t.id, t]));
@@ -86,6 +93,7 @@ export async function getAdminDashboardData(dbInstance: DB = db) {
       totalTests: testRows.length,
       testsThisWeek,
       pendingAssessments,
+      pendingRegistrationRequests: pendingReqRows.length,
     },
     hasDemoData,
     recentLogs: recentLogs.map((l) => {
@@ -108,7 +116,7 @@ export async function getAdminStudentsList(
   dbInstance: DB = db
 ) {
   const nowMs = Date.now();
-  const [stuUsers, profiles, allGroups, gsRows] = await Promise.all([
+  const [stuUsers, tchUsers, profiles, allGroups, gsRows, gtRows, regRequests] = await Promise.all([
     dbInstance
       .select({
         id: users.id,
@@ -126,13 +134,37 @@ export async function getAdminStudentsList(
       .from(users)
       .where(eq(users.role, "student"))
       .orderBy(desc(users.createdAt)),
+    dbInstance
+      .select({
+        id: users.id,
+        loginId: users.loginId,
+        fullName: users.fullName,
+        status: users.status,
+      })
+      .from(users)
+      .where(eq(users.role, "teacher"))
+      .orderBy(users.fullName),
     dbInstance.select().from(studentProfiles),
     dbInstance.select().from(groups).orderBy(groups.name),
     dbInstance.select().from(groupStudents),
+    dbInstance.select().from(groupTeachers),
+    listRegistrationRequestsAdmin(dbInstance),
   ]);
 
   const profMap = new Map(profiles.map((p) => [p.userId, p]));
   const groupMap = new Map(allGroups.map((g) => [g.id, g]));
+  const tchMap = new Map(tchUsers.map((t) => [t.id, t]));
+  const groupTeacherIds = new Map<string, string[]>();
+  const teacherGroupIds = new Map<string, string[]>();
+  for (const gt of gtRows) {
+    const tArr = groupTeacherIds.get(gt.groupId) ?? [];
+    tArr.push(gt.teacherId);
+    groupTeacherIds.set(gt.groupId, tArr);
+    const gArr = teacherGroupIds.get(gt.teacherId) ?? [];
+    gArr.push(gt.groupId);
+    teacherGroupIds.set(gt.teacherId, gArr);
+  }
+
   const stuGroupIds = new Map<string, string[]>();
   for (const gs of gsRows) {
     const arr = stuGroupIds.get(gs.studentId) ?? [];
@@ -148,6 +180,12 @@ export async function getAdminStudentsList(
       const gNames = gIds
         .map((gid) => groupMap.get(gid)?.name)
         .filter((x): x is string => Boolean(x));
+      const tIds = Array.from(
+        new Set(gIds.flatMap((gid) => groupTeacherIds.get(gid) ?? []))
+      );
+      const tNames = tIds
+        .map((tid) => tchMap.get(tid)?.fullName)
+        .filter((x): x is string => Boolean(x));
       return {
         id: u.id,
         loginId: u.loginId,
@@ -162,6 +200,8 @@ export async function getAdminStudentsList(
         phone: prof?.phone ?? "",
         groupIds: gIds,
         groupNames: gNames,
+        teacherIds: tIds,
+        teacherNames: tNames,
       };
     })
     .filter((row) => {
@@ -172,7 +212,7 @@ export async function getAdminStudentsList(
         return false;
       }
       if (q) {
-        const hay = `${row.fullName} ${row.loginId} ${row.email ?? ""}`.toLowerCase();
+        const hay = `${row.fullName} ${row.loginId} ${row.phone} ${row.email ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -180,7 +220,28 @@ export async function getAdminStudentsList(
 
   return {
     students: list,
-    groups: allGroups.map((g) => ({ id: g.id, name: g.name, level: g.level, status: g.status })),
+    groups: allGroups.map((g) => {
+      const tIds = groupTeacherIds.get(g.id) ?? [];
+      return {
+        id: g.id,
+        name: g.name,
+        level: g.level,
+        status: g.status,
+        teacherIds: tIds,
+        teacherNames: tIds
+          .map((tid) => tchMap.get(tid)?.fullName)
+          .filter((x): x is string => Boolean(x)),
+      };
+    }),
+    teachers: tchUsers
+      .filter((t) => t.status === "active")
+      .map((t) => ({
+        id: t.id,
+        loginId: t.loginId,
+        fullName: t.fullName,
+        groupIds: teacherGroupIds.get(t.id) ?? [],
+      })),
+    registrationRequests: regRequests,
   };
 }
 

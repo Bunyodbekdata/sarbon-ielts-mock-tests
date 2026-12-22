@@ -7,6 +7,7 @@ import { createManagedUser } from "@/server/admin/users";
 const createUserSchema = z.object({
   role: z.enum(["student", "teacher"]),
   loginId: z.string().trim().max(64).optional(),
+  password: z.string().trim().min(4).max(128).optional().or(z.literal("")),
   fullName: z.string().trim().min(2).max(120),
   email: z.string().trim().email().nullable().optional().or(z.literal("")),
   phone: z.string().trim().max(40).nullable().optional(),
@@ -61,5 +62,6 @@ export async function POST(request: Request) {
     loginId: res.loginId,
     activationCode: res.activationCode,
     expiresAt: res.expiresAt,
+    directPasswordSet: res.directPasswordSet,
   });
 }

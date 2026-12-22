@@ -2,15 +2,18 @@ import "server-only";
 import crypto from "node:crypto";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { and, eq, gte, isNull } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, or } from "drizzle-orm";
 import { hash as argonHash, verify as argonVerify } from "@node-rs/argon2";
 import { db, type DB } from "./db";
 import {
   activationTokens,
   loginAttempts,
+  registrationRequests,
   sessions,
+  studentProfiles,
   users,
 } from "./db/schema";
+import { isPhoneLike, normalizePhone, phoneToLoginId } from "@/lib/phone";
 import { logActivity } from "./audit";
 import { getSetting } from "./settings";
 
@@ -263,14 +266,72 @@ export async function loginWithPasswordCore(
     return { ok: false, errorKey: "auth.rateLimited", statusCode: 429 };
   }
 
-  const user = await dbInstance
+  let user = await dbInstance
     .select()
     .from(users)
     .where(eq(users.loginId, loginId))
     .get();
 
+  const normalizedLoginPhone =
+    input.portal === "student" && isPhoneLike(loginId)
+      ? normalizePhone(loginId)
+      : null;
+
+  if (!user && normalizedLoginPhone) {
+    const canonicalPhoneLogin = phoneToLoginId(normalizedLoginPhone);
+    user = await dbInstance
+      .select()
+      .from(users)
+      .where(
+        and(
+          eq(users.role, "student"),
+          or(
+            eq(users.loginId, canonicalPhoneLogin),
+            eq(users.loginId, normalizedLoginPhone)
+          )
+        )
+      )
+      .get();
+
+    if (!user) {
+      const profiles = await dbInstance
+        .select({ userId: studentProfiles.userId, phone: studentProfiles.phone })
+        .from(studentProfiles);
+      const matched = profiles.find(
+        (p) => p.phone && normalizePhone(p.phone) === normalizedLoginPhone
+      );
+      if (matched) {
+        user = await dbInstance
+          .select()
+          .from(users)
+          .where(and(eq(users.id, matched.userId), eq(users.role, "student")))
+          .get();
+      }
+    }
+  }
+
   if (!user) {
-    await verifyPassword(await getDummyHash(), input.password);
+    if (normalizedLoginPhone) {
+      const reqRow = await dbInstance
+        .select()
+        .from(registrationRequests)
+        .where(eq(registrationRequests.phoneNormalized, normalizedLoginPhone))
+        .orderBy(desc(registrationRequests.createdAt))
+        .get();
+      if (reqRow) {
+        const reqPwValid = await verifyPassword(reqRow.passwordHash, input.password);
+        if (reqPwValid && reqRow.status === "pending") {
+          return { ok: false, errorKey: "auth.registrationPending", statusCode: 403 };
+        }
+        if (reqPwValid && reqRow.status === "rejected") {
+          return { ok: false, errorKey: "auth.registrationRejected", statusCode: 403 };
+        }
+      } else {
+        await verifyPassword(await getDummyHash(), input.password);
+      }
+    } else {
+      await verifyPassword(await getDummyHash(), input.password);
+    }
     await dbInstance.insert(loginAttempts).values({
       id: crypto.randomUUID(),
       loginId,

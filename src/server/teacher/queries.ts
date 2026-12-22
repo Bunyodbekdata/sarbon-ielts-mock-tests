@@ -471,18 +471,34 @@ export async function getTeacherStudentDetail(
     dbInstance
       .select({
         id: examAttempts.id,
+        parentAttemptId: examAttempts.parentAttemptId,
         startedAt: examAttempts.startedAt,
         submittedAt: examAttempts.submittedAt,
+        testDurationSec: tests.durationSeconds,
       })
       .from(examAttempts)
+      .innerJoin(tests, eq(examAttempts.testId, tests.id))
       .where(eq(examAttempts.studentId, studentId)),
   ]);
 
   const durMap = new Map<string, number>();
+  const childDurSum = new Map<string, number>();
   for (const a of attemptDurations) {
-    if (a.submittedAt && a.submittedAt > a.startedAt) {
-      durMap.set(a.id, Math.round((a.submittedAt - a.startedAt) / 1000));
+    if (!a.submittedAt || a.submittedAt <= a.startedAt) continue;
+    const rawSec = Math.round((a.submittedAt - a.startedAt) / 1000);
+    const cap = Math.max(3600, Math.round((a.testDurationSec ?? 3600) * 1.25));
+    const sec = Math.min(rawSec, cap);
+    if (a.parentAttemptId) {
+      childDurSum.set(
+        a.parentAttemptId,
+        (childDurSum.get(a.parentAttemptId) ?? 0) + sec
+      );
+    } else {
+      durMap.set(a.id, sec);
     }
+  }
+  for (const [parentId, sumSec] of childDurSum.entries()) {
+    durMap.set(parentId, sumSec);
   }
 
   const perf = buildPerformanceSummary(results);

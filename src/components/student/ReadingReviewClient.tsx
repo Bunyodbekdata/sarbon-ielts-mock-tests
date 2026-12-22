@@ -37,9 +37,13 @@ function renderParagraphWithEvidence(
       {before}
       <mark
         id="reading-review-active-mark"
-        className="rounded-md bg-[#FBE588] text-[#1F2A26] px-1 py-0.5 font-medium ring-2 ring-[#E0A134] shadow-xs scroll-mt-24 transition-all"
+        style={{ backgroundColor: "#FDE68A", color: "#111827" }}
+        className="rounded-md px-1 py-0.5 font-semibold ring-2 ring-[#E0A134] shadow-xs scroll-mt-24 transition-all"
       >
-        <span className="inline-flex items-center rounded bg-[#1D5B45] px-1.5 py-0.5 text-[10px] font-extrabold text-white mr-1.5 align-middle">
+        <span
+          style={{ backgroundColor: "#14532D", color: "#FFFFFF" }}
+          className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-extrabold mr-1.5 align-middle"
+        >
           Q{activeQuestionNum}
         </span>
         {match}

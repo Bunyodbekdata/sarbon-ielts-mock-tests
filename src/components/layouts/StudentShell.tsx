@@ -17,6 +17,7 @@ import {
 import { SarbonLogo } from "@/components/brand/SarbonLogo";
 import { LanguageSelector } from "@/components/common/LanguageSelector";
 import { DarkModeToggle } from "@/components/student/ThemePicker";
+import { StudyTimeTracker } from "@/components/student/StudyTimeTracker";
 import { cn } from "@/lib/utils";
 
 interface StudentShellProps {
@@ -82,6 +83,7 @@ export function StudentShell({
       data-student-surface="true"
       className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-ink)] transition-colors duration-150"
     >
+      <StudyTimeTracker />
       <header className="sticky top-0 z-30 bg-[var(--brand-topbar)] text-[var(--brand-topbar-text)] border-b border-white/10 shadow-sm transition-colors duration-150">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="flex h-16 items-center justify-between gap-4">

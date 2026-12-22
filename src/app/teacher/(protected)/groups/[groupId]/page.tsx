@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, CalendarClock } from "lucide-react";
 import { requirePortalRole } from "@/server/authz";
 import { getTeacherGroupDetail } from "@/server/teacher/queries";
 import { formatBand, formatDateTime } from "@/lib/utils";
+import { formatStudyDuration } from "@/lib/study-time-format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -81,6 +82,7 @@ export default async function TeacherGroupDetailPage({
                   <TableHead>W</TableHead>
                   <TableHead>S</TableHead>
                   <TableHead>{t("student.overall")}</TableHead>
+                  <TableHead>{t("teacher.studyLast7d")}</TableHead>
                   <TableHead className="text-right">{t("common.actions")}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -110,6 +112,9 @@ export default async function TeacherGroupDetailPage({
                     </TableCell>
                     <TableCell className="font-extrabold text-[var(--soft-accent-ink)] tabular-nums">
                       {formatBand(s.overallBand)}
+                    </TableCell>
+                    <TableCell className="tabular-nums text-xs font-bold text-[var(--text-ink)] whitespace-nowrap">
+                      {formatStudyDuration(s.weekStudySeconds, locale)}
                     </TableCell>
                     <TableCell className="text-right">
                       <Link

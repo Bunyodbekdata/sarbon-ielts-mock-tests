@@ -1,0 +1,248 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { eq } from "drizzle-orm";
+import { createClient } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
+import * as schema from "@/server/db/schema";
+import { runMigrations } from "@/server/db/migrate";
+import { seedDefaults } from "@/server/db/seed-defaults";
+import type { DB } from "@/server/db";
+import {
+  getStudentsStudyAnalytics,
+  recordStudyHeartbeatCore,
+} from "@/server/study-time";
+import { getReadingAttemptReview } from "@/server/student/reading-review";
+import { formatStudyDuration } from "@/lib/study-time-format";
+
+describe("Study time tracking & Reading detailed answer review", () => {
+  let tmpDir: string;
+  let testDb: DB;
+  let client: ReturnType<typeof createClient>;
+  const now = 1_750_000_000_000;
+
+  beforeAll(async () => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "sarbon-study-review-"));
+    const dbPath = path.join(tmpDir, "test.db");
+    client = createClient({ url: `file:${dbPath}` });
+    testDb = drizzle(client, { schema }) as unknown as DB;
+    await runMigrations(testDb);
+    await seedDefaults(testDb);
+
+    await testDb.insert(schema.users).values({
+      id: "stu-1",
+      role: "student",
+      loginId: "SRB-2026-0001",
+      fullName: "Azizbek Karimov",
+      status: "active",
+      locale: "uz",
+      isDemo: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await testDb.insert(schema.tests).values({
+      id: "test-r1",
+      title: "Mock 1 — Reading",
+      module: "reading",
+      readingVariant: "academic",
+      durationSeconds: 3600,
+      status: "published",
+      source: "custom",
+      settingsJson: "{}",
+      version: 1,
+      isDemo: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await testDb.insert(schema.testSections).values({
+      id: "sec-r1",
+      testId: "test-r1",
+      orderIndex: 0,
+      kind: "reading_passage",
+      title: "Passage 1",
+      contentJson: "{}",
+    });
+
+    await testDb.insert(schema.readingPassages).values({
+      id: "pass-r1",
+      sectionId: "sec-r1",
+      title: "Wood in New Zealand",
+      paragraphsJson: JSON.stringify([
+        {
+          text: "A tradition of wooden houses arose, supported by the recognition that they were less likely to collapse suddenly during earthquakes.",
+        },
+      ]),
+    });
+
+    await testDb.insert(schema.questionGroups).values({
+      id: "grp-r1",
+      sectionId: "sec-r1",
+      orderIndex: 0,
+      type: "tfng",
+      instructions: "TRUE / FALSE / NOT GIVEN",
+      layout: "default",
+      contentJson: "{}",
+    });
+
+    await testDb.insert(schema.questions).values({
+      id: "q-1",
+      testId: "test-r1",
+      sectionId: "sec-r1",
+      groupId: "grp-r1",
+      number: 1,
+      type: "tfng",
+      prompt: "Wooden houses were more dangerous.",
+      metadataJson: JSON.stringify({
+        explanation: {
+          paragraphIndex: 0,
+          evidenceQuote: "less likely to collapse suddenly during earthquakes",
+          uz: "Matnda ular zilzilada qulash ehtimoli kamroq deyilgan. Javob FALSE.",
+          en: "The passage says wooden houses were less likely to collapse. Therefore FALSE.",
+        },
+      }),
+    });
+
+    await testDb.insert(schema.answerKeys).values({
+      id: "ak-1",
+      questionId: "q-1",
+      originalKey: "FALSE",
+      acceptedJson: JSON.stringify(["false"]),
+      matchMode: "option",
+    });
+
+    await testDb.insert(schema.testAssignments).values({
+      id: "asg-1",
+      testId: "test-r1",
+      studentId: "stu-1",
+      opensAt: now - 3600_000,
+      closesAt: now + 3600_000,
+      maxAttempts: 2,
+      settingsJson: "{}",
+      createdAt: now,
+    });
+  });
+
+  afterAll(() => {
+    try {
+      client.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    } catch {}
+  });
+
+  it("formats study durations cleanly in EN and UZ", () => {
+    expect(formatStudyDuration(0, "en")).toBe("0m");
+    expect(formatStudyDuration(0, "uz")).toBe("0 daq");
+    expect(formatStudyDuration(2700, "en")).toBe("45m");
+    expect(formatStudyDuration(5400, "en")).toBe("1h 30m");
+    expect(formatStudyDuration(5400, "uz")).toBe("1s 30daq");
+  });
+
+  it("records clamped study heartbeats, combines historical exam duration without double-counting, and computes 14d analytics", async () => {
+    // Heartbeats today (clamps 500s -> 90s)
+    const r1 = await recordStudyHeartbeatCore(
+      { studentId: "stu-1", category: "practice", seconds: 30, now },
+      testDb
+    );
+    const r2 = await recordStudyHeartbeatCore(
+      { studentId: "stu-1", category: "practice", seconds: 500, now: now + 30_000 },
+      testDb
+    );
+    const r3 = await recordStudyHeartbeatCore(
+      { studentId: "stu-1", category: "review", seconds: 60, now: now + 60_000 },
+      testDb
+    );
+    expect(r1.addedSeconds).toBe(30);
+    expect(r2.addedSeconds).toBe(90);
+    expect(r3.addedSeconds).toBe(60);
+
+    // Historical submitted exam 2 days ago (25 minutes = 1500s)
+    const twoDaysAgo = now - 2 * 86_400_000;
+    await testDb.insert(schema.examAttempts).values({
+      id: "att-hist",
+      assignmentId: "asg-1",
+      testId: "test-r1",
+      studentId: "stu-1",
+      attemptNo: 1,
+      status: "submitted",
+      startedAt: twoDaysAgo - 1500_000,
+      submittedAt: twoDaysAgo,
+      rawScore: 1,
+      bandScore: 6.5,
+      isDemo: false,
+      createdAt: twoDaysAgo - 1500_000,
+      updatedAt: twoDaysAgo,
+    });
+
+    const analytics = await getStudentsStudyAnalytics(["stu-1"], testDb, now + 90_000);
+    const stu = analytics.get("stu-1");
+    expect(stu).toBeDefined();
+    if (!stu) return;
+
+    // Today: 30 + 90 (practice) + 60 (review) = 180s
+    expect(stu.todaySeconds).toBe(180);
+    // 7d: 180s + 1500s (historical exam 2 days ago) = 1680s
+    expect(stu.weekSeconds).toBe(1680);
+    expect(stu.totalSeconds).toBe(1680);
+    expect(stu.byCategory.practice).toBe(120);
+    expect(stu.byCategory.review).toBe(60);
+    expect(stu.byCategory.mock).toBe(1500);
+    expect(stu.completedExams).toBe(1);
+    expect(stu.avgExamSeconds).toBe(1500);
+    expect(stu.dailySeries14d).toHaveLength(14);
+    expect(stu.inactiveDays).toBe(0);
+  });
+
+  it("blocks reading review during in_progress attempts and returns full passage + explanation after submission", async () => {
+    await testDb.insert(schema.examAttempts).values({
+      id: "att-live",
+      assignmentId: "asg-1",
+      testId: "test-r1",
+      studentId: "stu-1",
+      attemptNo: 2,
+      status: "in_progress",
+      startedAt: now,
+      submittedAt: null,
+      isDemo: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    // Must return null while in_progress (no answer leakage!)
+    const blocked = await getReadingAttemptReview("att-live", "stu-1", testDb);
+    expect(blocked).toBeNull();
+
+    // Submit attempt with a wrong student answer ("TRUE")
+    await testDb.insert(schema.studentAnswers).values({
+      id: "sa-1",
+      attemptId: "att-live",
+      questionId: "q-1",
+      answerJson: JSON.stringify("TRUE"),
+      flagged: false,
+      clientSeq: 1,
+      isCorrect: false,
+      updatedAt: now + 5000,
+    });
+    await testDb
+      .update(schema.examAttempts)
+      .set({ status: "submitted", submittedAt: now + 5000, rawScore: 0 })
+      .where(eq(schema.examAttempts.id, "att-live"));
+
+    const review = await getReadingAttemptReview("att-live", "stu-1", testDb);
+    expect(review).not.toBeNull();
+    if (!review) return;
+
+    expect(review.hasExplanations).toBe(true);
+    expect(review.sections).toHaveLength(1);
+    const q1 = review.sections[0].questions[0];
+    expect(q1.studentAnswerDisplay).toBe("TRUE");
+    expect(q1.correctAnswerDisplay).toBe("FALSE");
+    expect(q1.isCorrect).toBe(false);
+    expect(q1.explanation?.paragraphIndex).toBe(0);
+    expect(q1.explanation?.evidenceQuote).toContain("less likely to collapse");
+    expect(q1.explanation?.uz).toContain("FALSE");
+    expect(q1.explanation?.en).toContain("FALSE");
+  });
+});

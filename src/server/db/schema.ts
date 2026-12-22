@@ -853,3 +853,27 @@ export const registrationRequests = sqliteTable(
     index("reg_requests_phone_idx").on(t.phoneNormalized),
   ]
 );
+
+// ============================================================================
+// 10. STUDENT STUDY TIME TRACKING (DAILY AGGREGATED BUCKETS)
+// ============================================================================
+
+export const studentStudyDaily = sqliteTable(
+  "student_study_daily",
+  {
+    studentId: text("student_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    dateKey: text("date_key").notNull(), // YYYY-MM-DD (Asia/Tashkent)
+    category: text("category", {
+      enum: ["mock", "practice", "review", "general"],
+    }).notNull(),
+    activeSeconds: integer("active_seconds").notNull().default(0),
+    lastActiveAt: integer("last_active_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.studentId, t.dateKey, t.category] }),
+    index("student_study_daily_date_idx").on(t.dateKey),
+  ]
+);

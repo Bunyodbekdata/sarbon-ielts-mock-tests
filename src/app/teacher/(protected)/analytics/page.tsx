@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Clock, Flame, AlertTriangle, ArrowRight } from "lucide-react";
 import { requirePortalRole } from "@/server/authz";
 import { getTeacherGroupAnalytics } from "@/server/teacher/queries";
-import { cn } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
+import { formatStudyDuration } from "@/lib/study-time-format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -24,6 +26,7 @@ export default async function TeacherAnalyticsPage({
 }) {
   const user = await requirePortalRole("teacher");
   const t = await getTranslations();
+  const locale = await getLocale();
   const { groupId } = await searchParams;
   const data = await getTeacherGroupAnalytics(user.id, groupId);
 
@@ -62,7 +65,8 @@ export default async function TeacherAnalyticsPage({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {/* Top KPI Row: Exam Performance + Study Time */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-1">
             <CardTitle className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
@@ -76,15 +80,40 @@ export default async function TeacherAnalyticsPage({
           </CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-1">
+          <CardHeader className="pb-1 flex flex-row items-center justify-between gap-2">
             <CardTitle className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
-              {t("teacher.studentsByGroup")}
+              {t("teacher.studyWeekTotal")}
             </CardTitle>
+            <Clock className="h-4 w-4 text-[var(--soft-accent-ink)] shrink-0" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-extrabold text-[var(--soft-accent-ink)] tabular-nums">
-              {data.groups.length}
+              {formatStudyDuration(data.studyTimeSummary.totalWeekSeconds, locale)}
             </div>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              {t("teacher.studyAvgPerStudent", {
+                duration: formatStudyDuration(
+                  data.studyTimeSummary.avgWeekSecondsPerStudent,
+                  locale
+                ),
+              })}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-1 flex flex-row items-center justify-between gap-2">
+            <CardTitle className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
+              {t("teacher.inactiveStudentsTitle")}
+            </CardTitle>
+            <AlertTriangle className="h-4 w-4 text-[var(--gold-soft-ink)] shrink-0" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-extrabold text-[var(--gold-soft-ink)] tabular-nums">
+              {data.studyTimeSummary.inactiveStudentsCount}
+            </div>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              {t("teacher.inactiveStudentsHint")}
+            </p>
           </CardContent>
         </Card>
         <Card>
@@ -100,6 +129,113 @@ export default async function TeacherAnalyticsPage({
           </CardContent>
         </Card>
       </div>
+
+      {/* Student Study Time & Activity Tracker Table */}
+      <Card>
+        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <CardTitle className="font-extrabold flex items-center gap-2">
+              <Flame className="h-4 w-4 text-[var(--brand-cta)]" />
+              {t("teacher.studyTimeLeaderboardTitle")}
+            </CardTitle>
+            <p className="text-xs text-[var(--text-muted)] mt-1">
+              {t("teacher.studyTimeLeaderboardSubtitle")}
+            </p>
+          </div>
+        </CardHeader>
+        <CardContent className="px-0 pb-2">
+          {data.studentStudyRows.length === 0 ? (
+            <p className="px-6 py-4 text-sm text-[var(--text-muted)]">
+              {t("common.noData")}
+            </p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("nav.students")}</TableHead>
+                  <TableHead>{t("student.groupLabel")}</TableHead>
+                  <TableHead>{t("teacher.studyToday")}</TableHead>
+                  <TableHead>{t("teacher.studyLast7d")}</TableHead>
+                  <TableHead>{t("teacher.studyLast30d")}</TableHead>
+                  <TableHead>{t("teacher.studyTotal")}</TableHead>
+                  <TableHead>{t("teacher.studyAvgExam")}</TableHead>
+                  <TableHead>{t("teacher.studyLastActive")}</TableHead>
+                  <TableHead className="text-right">{t("common.actions")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.studentStudyRows.map((row) => {
+                  const isInactive =
+                    row.inactiveDays === null || row.inactiveDays >= 3;
+                  return (
+                    <TableRow key={row.studentId}>
+                      <TableCell>
+                        <Link
+                          href={`/teacher/students/${row.studentId}`}
+                          className="font-bold text-[var(--soft-accent-ink)] hover:underline"
+                        >
+                          {row.fullName}
+                        </Link>
+                        <div className="text-xs text-[var(--text-muted)] font-mono">
+                          {row.loginId}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-xs text-[var(--text-muted)]">
+                        {row.groupName}
+                      </TableCell>
+                      <TableCell className="tabular-nums text-xs font-semibold">
+                        {formatStudyDuration(row.todaySeconds, locale)}
+                      </TableCell>
+                      <TableCell className="tabular-nums font-extrabold text-[var(--soft-accent-ink)]">
+                        {formatStudyDuration(row.weekSeconds, locale)}
+                      </TableCell>
+                      <TableCell className="tabular-nums text-xs font-semibold">
+                        {formatStudyDuration(row.monthSeconds, locale)}
+                      </TableCell>
+                      <TableCell className="tabular-nums text-xs font-bold">
+                        {formatStudyDuration(row.totalSeconds, locale)}
+                      </TableCell>
+                      <TableCell className="tabular-nums text-xs text-[var(--text-muted)]">
+                        {row.completedExams > 0
+                          ? `${formatStudyDuration(row.avgExamSeconds, locale)} (${row.completedExams})`
+                          : "—"}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        {row.lastActiveAt ? (
+                          <div className="space-y-0.5">
+                            <div className="text-xs text-[var(--text-muted)] tabular-nums">
+                              {formatDateTime(row.lastActiveAt, locale)}
+                            </div>
+                            {isInactive && (
+                              <Badge variant="warning" className="text-[10px]">
+                                {t("teacher.inactiveDaysBadge", {
+                                  days: row.inactiveDays ?? 0,
+                                })}
+                              </Badge>
+                            )}
+                          </div>
+                        ) : (
+                          <Badge variant="muted" className="text-[10px]">
+                            {t("teacher.neverActive")}
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Link
+                          href={`/teacher/students/${row.studentId}`}
+                          className="inline-flex h-8 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-paper)] px-2.5 text-xs font-bold text-[var(--soft-accent-ink)] hover:bg-[var(--bg-canvas)] active:translate-y-[1px] transition-all whitespace-nowrap"
+                        >
+                          {t("common.view")} <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
 
       <GroupAnalyticsCharts
         groupMetrics={data.groupMetrics}

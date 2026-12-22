@@ -40,6 +40,7 @@ import {
   getStudentFeedbackList,
   getStudentResultsList,
 } from "@/server/student/queries";
+import { getStudentsStudyAnalytics } from "@/server/study-time";
 import { getAllSettings } from "@/server/settings";
 
 export interface TeacherGroupSummary {
@@ -391,10 +392,16 @@ export async function getTeacherGroupDetail(
     .leftJoin(studentProfiles, eq(users.id, studentProfiles.userId))
     .where(eq(groupStudents.groupId, groupId));
 
+  const studyMap = await getStudentsStudyAnalytics(
+    gsRows.map((s) => s.studentId),
+    dbInstance
+  );
+
   const studentSummaries = await Promise.all(
     gsRows.map(async (s) => {
       const results = await getStudentResultsList(s.studentId);
       const summary = buildPerformanceSummary(results);
+      const st = studyMap.get(s.studentId);
       return {
         ...s,
         targetBand: s.targetBand ?? 7.0,
@@ -404,6 +411,9 @@ export async function getTeacherGroupDetail(
         writingBand: summary.writing.score,
         speakingBand: summary.speaking.score,
         overallBand: summary.overall.score,
+        weekStudySeconds: st?.weekSeconds ?? 0,
+        totalStudySeconds: st?.totalSeconds ?? 0,
+        lastActiveAt: st?.lastActiveAt ?? null,
       };
     })
   );
@@ -453,13 +463,30 @@ export async function getTeacherStudentDetail(
     .get();
   if (!student) return null;
 
-  const [context, results, feedback] = await Promise.all([
+  const [context, results, feedback, studyMap, attemptDurations] = await Promise.all([
     getStudentContext(studentId),
     getStudentResultsList(studentId),
     getStudentFeedbackList(studentId),
+    getStudentsStudyAnalytics([studentId], dbInstance),
+    dbInstance
+      .select({
+        id: examAttempts.id,
+        startedAt: examAttempts.startedAt,
+        submittedAt: examAttempts.submittedAt,
+      })
+      .from(examAttempts)
+      .where(eq(examAttempts.studentId, studentId)),
   ]);
 
+  const durMap = new Map<string, number>();
+  for (const a of attemptDurations) {
+    if (a.submittedAt && a.submittedAt > a.startedAt) {
+      durMap.set(a.id, Math.round((a.submittedAt - a.startedAt) / 1000));
+    }
+  }
+
   const perf = buildPerformanceSummary(results);
+  const studyTime = studyMap.get(studentId) ?? null;
 
   return {
     student,
@@ -471,7 +498,11 @@ export async function getTeacherStudentDetail(
       speaking: perf.speaking.score,
       overall: perf.overall.score,
     },
-    results,
+    studyTime,
+    results: results.map((r) => ({
+      ...r,
+      durationSeconds: durMap.get(r.attemptId) ?? null,
+    })),
     feedback,
   };
 }
@@ -1200,12 +1231,66 @@ export async function getTeacherGroupAnalytics(
   const completionRate =
     expectedCount > 0 ? Math.round((completedCount / expectedCount) * 100) : 0;
 
+  // Student Study Time Analytics for all target students
+  const [studyMap, targetUserRows] = await Promise.all([
+    getStudentsStudyAnalytics(targetStudents, dbInstance),
+    targetStudents.length > 0
+      ? dbInstance
+          .select({
+            id: users.id,
+            fullName: users.fullName,
+            loginId: users.loginId,
+          })
+          .from(users)
+          .where(inArray(users.id, targetStudents))
+      : Promise.resolve([]),
+  ]);
+
+  const studentStudyRows = targetUserRows
+    .map((u) => {
+      const m = studyMap.get(u.id);
+      return {
+        studentId: u.id,
+        fullName: u.fullName,
+        loginId: u.loginId,
+        groupName: (scope.studentGroupNames.get(u.id) ?? []).join(", ") || "—",
+        todaySeconds: m?.todaySeconds ?? 0,
+        weekSeconds: m?.weekSeconds ?? 0,
+        monthSeconds: m?.monthSeconds ?? 0,
+        totalSeconds: m?.totalSeconds ?? 0,
+        byCategory: m?.byCategory ?? { mock: 0, practice: 0, review: 0, general: 0 },
+        completedExams: m?.completedExams ?? 0,
+        avgExamSeconds: m?.avgExamSeconds ?? 0,
+        lastActiveAt: m?.lastActiveAt ?? null,
+        inactiveDays: m?.inactiveDays ?? null,
+      };
+    })
+    .sort((a, b) => b.weekSeconds - a.weekSeconds || b.totalSeconds - a.totalSeconds);
+
+  const totalWeekSeconds = studentStudyRows.reduce((s, r) => s + r.weekSeconds, 0);
+  const totalMonthSeconds = studentStudyRows.reduce((s, r) => s + r.monthSeconds, 0);
+  const avgWeekSecondsPerStudent =
+    studentStudyRows.length > 0
+      ? Math.round(totalWeekSeconds / studentStudyRows.length)
+      : 0;
+  const inactiveStudentsCount = studentStudyRows.filter(
+    (r) => r.inactiveDays === null || r.inactiveDays >= 3
+  ).length;
+
   return {
     groups: scope.gtRows.map((g) => ({ id: g.groupId, name: g.name })),
     groupMetrics,
     trend,
     completionRate,
     needsSupport: dash.needsSupport,
+    studyTimeSummary: {
+      totalWeekSeconds,
+      totalMonthSeconds,
+      avgWeekSecondsPerStudent,
+      inactiveStudentsCount,
+      studentCount: studentStudyRows.length,
+    },
+    studentStudyRows,
   };
 }
 

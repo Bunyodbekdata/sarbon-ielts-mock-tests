@@ -6,6 +6,7 @@ import { AlertTriangle, Clock, CloudOff, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { DarkModeToggle } from "@/components/student/ThemePicker";
+import { StudyTimeTracker } from "@/components/student/StudyTimeTracker";
 
 export type SaveStatus = "saved" | "saving" | "offline";
 
@@ -132,6 +133,7 @@ export function ExamShell({
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
     >
+      <StudyTimeTracker category="mock" idleCutoffMs={180_000} />
       {/* Top Examination Bar */}
       <header className="sticky top-0 z-30 h-16 shrink-0 bg-[var(--brand-topbar)] text-[var(--brand-topbar-text)] px-4 sm:px-6 flex items-center justify-between gap-3 border-b border-white/10">
         <div className="flex items-center gap-3 min-w-0">

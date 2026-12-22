@@ -8,10 +8,13 @@ import {
   Clock,
   Copy,
   Download,
+  ExternalLink,
   FileUp,
   KeyRound,
   LockOpen,
+  MessageCircle,
   Phone,
+  Send,
   UserCheck,
   UserPlus,
   UserX,
@@ -85,6 +88,8 @@ interface IssuedCredential {
   fullName: string;
   secret: string;
   kind: "password" | "activation_code";
+  contact?: string;
+  groupName?: string;
 }
 
 export function StudentManager({
@@ -106,7 +111,10 @@ export function StudentManager({
   // Registration Requests Approval Queue state
   const [reqTab, setReqTab] = useState<"pending" | "approved" | "rejected">("pending");
   const [reqOverrides, setReqOverrides] = useState<
-    Record<string, { teacherId: string; groupId: string }>
+    Record<
+      string,
+      { teacherId: string; groupId: string; loginId: string; password: string }
+    >
   >({});
   const [processingReqId, setProcessingReqId] = useState<string | null>(null);
 
@@ -198,7 +206,9 @@ export function StudentManager({
     const ov = reqOverrides[req.id];
     const teacherId = ov ? ov.teacherId : (req.teacherId ?? "");
     const groupIdSel = ov ? ov.groupId : req.groupId;
-    return { teacherId, groupId: groupIdSel };
+    const loginIdVal = ov ? ov.loginId : "";
+    const passwordVal = ov ? ov.password : "";
+    return { teacherId, groupId: groupIdSel, loginId: loginIdVal, password: passwordVal };
   }
 
   function updateReqTeacher(req: RegistrationRequestRow, nextTeacherId: string) {
@@ -212,15 +222,18 @@ export function StudentManager({
       : (pool[0]?.id ?? req.groupId);
     setReqOverrides((prev) => ({
       ...prev,
-      [req.id]: { teacherId: nextTeacherId, groupId: nextGroupId },
+      [req.id]: { ...cur, teacherId: nextTeacherId, groupId: nextGroupId },
     }));
   }
 
-  function updateReqGroup(req: RegistrationRequestRow, nextGroupId: string) {
+  function updateReqField(
+    req: RegistrationRequestRow,
+    patch: Partial<{ groupId: string; loginId: string; password: string }>
+  ) {
     const cur = getReqSelection(req);
     setReqOverrides((prev) => ({
       ...prev,
-      [req.id]: { teacherId: cur.teacherId, groupId: nextGroupId },
+      [req.id]: { ...cur, ...patch },
     }));
   }
 
@@ -228,15 +241,21 @@ export function StudentManager({
     req: RegistrationRequestRow,
     action: "approve" | "reject"
   ) {
+    const sel = getReqSelection(req);
+    if (action === "approve" && sel.password.trim() && sel.password.trim().length < 4) {
+      toast(t("auth.regPasswordTooShort"), "error");
+      return;
+    }
     setProcessingReqId(req.id);
     try {
-      const sel = getReqSelection(req);
       const body =
         action === "approve"
           ? {
               action: "approve",
               teacherId: sel.teacherId || null,
               groupId: sel.groupId,
+              loginId: sel.loginId.trim() || undefined,
+              password: sel.password.trim() || undefined,
             }
           : {
               action: "reject",
@@ -251,6 +270,18 @@ export function StudentManager({
         toast(json.error || t("common.errorGeneric"), "error");
         return;
       }
+      if (action === "approve" && json.loginId) {
+        setLatestCreds([
+          {
+            loginId: json.loginId,
+            fullName: req.fullName,
+            secret: json.plainPassword || sel.password.trim() || "—",
+            kind: "password",
+            contact: json.contact || req.phone,
+            groupName: json.groupName || req.groupName,
+          },
+        ]);
+      }
       toast(
         action === "approve"
           ? t("admin.requestApprovedToast", { name: req.fullName })
@@ -263,6 +294,14 @@ export function StudentManager({
     } finally {
       setProcessingReqId(null);
     }
+  }
+
+  function buildShareMessage(c: IssuedCredential): string {
+    const siteUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/student/login`
+        : "https://sarbon-ielts-mock-tests.vercel.app/student/login";
+    return `Salom, ${c.fullName}! Sarbon IELTS Mock platformasiga kirish ma'lumotlaringiz:\nSayt: ${siteUrl}\nLogin: ${c.loginId}\nParol: ${c.secret}${c.groupName ? `\nGuruh: ${c.groupName}` : ""}`;
   }
 
   const filtered = useMemo(() => {
@@ -488,10 +527,10 @@ export function StudentManager({
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("nav.students")}</TableHead>
-                  <TableHead>{t("auth.regPhoneLabel")}</TableHead>
+                  <TableHead>{t("auth.regContactLabel")}</TableHead>
                   <TableHead>{t("student.teacherLabel")}</TableHead>
                   <TableHead>{t("student.groupLabel")}</TableHead>
-                  <TableHead>{t("common.date")}</TableHead>
+                  <TableHead>{t("admin.assignCredentialsCol")}</TableHead>
                   <TableHead className="text-right">{t("common.actions")}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -507,23 +546,36 @@ export function StudentManager({
                       })()
                     : groups;
                   const busy = processingReqId === req.id;
+                  const isTg = req.phone.trim().startsWith("@");
+                  const tgHandle = isTg ? req.phone.trim().slice(1) : "";
                   return (
                     <TableRow key={req.id}>
                       <TableCell>
                         <div className="font-bold text-[var(--text-ink)]">
                           {req.fullName}
                         </div>
-                        {req.createdLoginId && (
-                          <div className="text-xs font-mono text-[var(--text-muted)]">
-                            ID: {req.createdLoginId}
-                          </div>
-                        )}
+                        <div className="text-[11px] text-[var(--text-muted)] tabular-nums">
+                          {formatDateTime(req.createdAt, locale)}
+                        </div>
                       </TableCell>
                       <TableCell className="font-mono text-xs text-[var(--text-ink)] whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1">
-                          <Phone className="h-3 w-3 text-[var(--text-muted)]" />
-                          {req.phone}
-                        </span>
+                        {isTg ? (
+                          <a
+                            href={`https://t.me/${tgHandle}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 font-bold text-[var(--soft-accent-ink)] hover:underline"
+                          >
+                            <Send className="h-3 w-3" />
+                            {req.phone}
+                            <ExternalLink className="h-2.5 w-2.5 opacity-70" />
+                          </a>
+                        ) : (
+                          <span className="inline-flex items-center gap-1">
+                            <Phone className="h-3 w-3 text-[var(--text-muted)]" />
+                            {req.phone}
+                          </span>
+                        )}
                       </TableCell>
                       <TableCell>
                         {req.status === "pending" ? (
@@ -531,7 +583,7 @@ export function StudentManager({
                             aria-label="Assign teacher"
                             value={sel.teacherId}
                             onChange={(e) => updateReqTeacher(req, e.target.value)}
-                            className="h-8 text-xs w-40"
+                            className="h-8 text-xs w-36"
                           >
                             <option value="">{t("auth.regAllTeachers")}</option>
                             {teachers.map((tch) => (
@@ -551,8 +603,10 @@ export function StudentManager({
                           <Select
                             aria-label="Assign group"
                             value={sel.groupId}
-                            onChange={(e) => updateReqGroup(req, e.target.value)}
-                            className="h-8 text-xs w-40"
+                            onChange={(e) =>
+                              updateReqField(req, { groupId: e.target.value })
+                            }
+                            className="h-8 text-xs w-36"
                           >
                             {reqGroupPool.map((g) => (
                               <option key={g.id} value={g.id}>
@@ -564,8 +618,33 @@ export function StudentManager({
                           <Badge variant="sage">{req.groupName}</Badge>
                         )}
                       </TableCell>
-                      <TableCell className="text-xs text-[var(--text-muted)] whitespace-nowrap tabular-nums">
-                        {formatDateTime(req.createdAt, locale)}
+                      <TableCell>
+                        {req.status === "pending" ? (
+                          <div className="flex flex-col gap-1.5 min-w-[150px]">
+                            <Input
+                              aria-label="Assign Login ID"
+                              value={sel.loginId}
+                              onChange={(e) =>
+                                updateReqField(req, { loginId: e.target.value })
+                              }
+                              placeholder={t("admin.reqLoginPlaceholder")}
+                              className="h-7 text-xs"
+                            />
+                            <Input
+                              aria-label="Assign Password"
+                              value={sel.password}
+                              onChange={(e) =>
+                                updateReqField(req, { password: e.target.value })
+                              }
+                              placeholder={t("admin.reqPasswordPlaceholder")}
+                              className="h-7 text-xs"
+                            />
+                          </div>
+                        ) : (
+                          <span className="font-mono text-xs text-[var(--text-muted)]">
+                            {req.createdLoginId ?? "—"}
+                          </span>
+                        )}
                       </TableCell>
                       <TableCell className="text-right">
                         {req.status === "pending" ? (
@@ -623,40 +702,74 @@ export function StudentManager({
             </Button>
           </CardHeader>
           <CardContent className="space-y-2">
-            {latestCreds.slice(0, 8).map((c) => (
-              <div
-                key={c.loginId}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs"
-              >
-                <div>
-                  <strong className="text-[var(--text-ink)]">{c.fullName}</strong>{" "}
-                  <span className="font-mono text-[var(--text-muted)]">
-                    (Login: {c.loginId})
-                  </span>
+            {latestCreds.slice(0, 8).map((c) => {
+              const isTg = Boolean(c.contact?.trim().startsWith("@"));
+              const tgHandle = isTg ? c.contact!.trim().slice(1) : "";
+              const shareText = buildShareMessage(c);
+              return (
+                <div
+                  key={c.loginId}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2.5 text-xs"
+                >
+                  <div className="space-y-0.5">
+                    <div>
+                      <strong className="text-[var(--text-ink)]">{c.fullName}</strong>{" "}
+                      <span className="font-mono text-[var(--text-muted)]">
+                        (Login: {c.loginId})
+                      </span>
+                    </div>
+                    {c.contact && (
+                      <div className="text-[11px] text-[var(--text-muted)] font-mono">
+                        {c.contact}
+                        {c.groupName ? ` • ${c.groupName}` : ""}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                      {c.kind === "password"
+                        ? t("auth.passwordLabel")
+                        : t("auth.activationCodeLabel")}
+                      :
+                    </span>
+                    <code className="rounded bg-[var(--soft-accent-bg)] px-2 py-0.5 font-mono font-bold text-[var(--soft-accent-ink)]">
+                      {c.secret}
+                    </code>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(shareText);
+                        toast(t("admin.copiedCredentialsMessage"), "success");
+                      }}
+                    >
+                      <Copy className="h-3 w-3" />
+                      {t("admin.copyMessage")}
+                    </Button>
+                    {isTg && (
+                      <a
+                        href={`https://t.me/${tgHandle}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex h-8 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--soft-accent-bg)] px-2.5 text-xs font-bold text-[var(--soft-accent-ink)] hover:opacity-90"
+                      >
+                        <Send className="h-3 w-3" />
+                        Telegram
+                      </a>
+                    )}
+                    {c.contact && !isTg && (
+                      <a
+                        href={`sms:${c.contact.replace(/\s+/g, "")}?body=${encodeURIComponent(shareText)}`}
+                        className="inline-flex h-8 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--soft-accent-bg)] px-2.5 text-xs font-bold text-[var(--soft-accent-ink)] hover:opacity-90"
+                      >
+                        <MessageCircle className="h-3 w-3" />
+                        SMS
+                      </a>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold text-[var(--text-muted)]">
-                    {c.kind === "password"
-                      ? t("auth.passwordLabel")
-                      : t("auth.activationCodeLabel")}
-                    :
-                  </span>
-                  <code className="rounded bg-[var(--soft-accent-bg)] px-2 py-0.5 font-mono font-bold text-[var(--soft-accent-ink)]">
-                    {c.secret}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void navigator.clipboard?.writeText(`${c.loginId} / ${c.secret}`)
-                    }
-                    className="text-[var(--text-muted)] hover:text-[var(--soft-accent-ink)] cursor-pointer"
-                    aria-label="Copy"
-                  >
-                    <Copy className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
             {importErrors.length > 0 && (
               <div className="text-xs text-red-700 pt-1">
                 Row errors:{" "}

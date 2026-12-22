@@ -17,9 +17,10 @@ import {
   sha256Hex,
   type AuthenticatedUser,
 } from "@/server/auth";
+import { generateNextLoginId } from "@/server/admin/users";
 import { createNotification } from "@/server/notifications";
 import { logActivity } from "@/server/audit";
-import { normalizePhone, phoneToLoginId } from "@/lib/phone";
+import { normalizeContact, normalizePhone, phoneToLoginId } from "@/lib/phone";
 
 export const REG_REQUEST_COOKIE = "sarbon_reg_req";
 const REG_REQUEST_COOKIE_MAX_AGE_SEC = 24 * 3600;
@@ -48,6 +49,11 @@ export interface RegistrationRequestSummary {
   status: "pending" | "approved" | "rejected";
   rejectionReason: string | null;
   createdAt: number;
+}
+
+function generateFriendlyPassword(): string {
+  const digits = crypto.randomInt(1000, 9999);
+  return `srb${digits}`;
 }
 
 export async function getPublicRegistrationOptions(
@@ -112,7 +118,7 @@ export async function submitRegistrationRequestCore(
   input: {
     fullName: string;
     phone: string;
-    password: string;
+    password?: string | null;
     teacherId?: string | null;
     groupId: string;
     ip?: string;
@@ -135,16 +141,16 @@ export async function submitRegistrationRequestCore(
 > {
   const now = input.now ?? Date.now();
   const fullName = input.fullName.trim();
-  const phoneDisplay = input.phone.trim();
-  const phoneNormalized = normalizePhone(phoneDisplay);
+  const contact = normalizeContact(input.phone);
 
   if (fullName.length < 2 || fullName.length > 120) {
     return { ok: false, errorKey: "auth.regInvalidName", statusCode: 400 };
   }
-  if (!phoneNormalized) {
+  if (!contact) {
     return { ok: false, errorKey: "auth.regInvalidPhone", statusCode: 400 };
   }
-  if (input.password.length < 4 || input.password.length > 128) {
+  const optionalPassword = input.password?.trim() || "";
+  if (optionalPassword && (optionalPassword.length < 4 || optionalPassword.length > 128)) {
     return { ok: false, errorKey: "auth.regPasswordTooShort", statusCode: 400 };
   }
 
@@ -188,7 +194,6 @@ export async function submitRegistrationRequestCore(
     }
     teacherRow = { id: t.id, fullName: t.fullName };
   } else {
-    // Auto-fill primary teacher of that group if available
     const link = await dbInstance
       .select({ teacherId: groupTeachers.teacherId })
       .from(groupTeachers)
@@ -204,34 +209,13 @@ export async function submitRegistrationRequestCore(
     }
   }
 
-  // Check if a student account already exists for this phone number
-  const canonicalLogin = phoneToLoginId(phoneNormalized);
-  const existingUserByLogin = await dbInstance
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.loginId, canonicalLogin))
-    .get();
-  if (existingUserByLogin) {
-    return { ok: false, errorKey: "auth.regPhoneAlreadyRegistered", statusCode: 409 };
-  }
-
-  const allProfiles = await dbInstance
-    .select({ userId: studentProfiles.userId, phone: studentProfiles.phone })
-    .from(studentProfiles);
-  const matchingProf = allProfiles.find(
-    (p) => p.phone && normalizePhone(p.phone) === phoneNormalized
-  );
-  if (matchingProf) {
-    return { ok: false, errorKey: "auth.regPhoneAlreadyRegistered", statusCode: 409 };
-  }
-
-  // Check if there is already a pending request for this phone
+  // Check if there is already a pending request for this contact
   const existingPending = await dbInstance
     .select({ id: registrationRequests.id })
     .from(registrationRequests)
     .where(
       and(
-        eq(registrationRequests.phoneNormalized, phoneNormalized),
+        eq(registrationRequests.phoneNormalized, contact.normalized),
         eq(registrationRequests.status, "pending")
       )
     )
@@ -240,7 +224,29 @@ export async function submitRegistrationRequestCore(
     return { ok: false, errorKey: "auth.regAlreadyPending", statusCode: 409 };
   }
 
-  const passwordHash = await hashPassword(input.password);
+  // Check if an account already exists with this phone number
+  if (contact.kind === "phone") {
+    const canonicalLogin = phoneToLoginId(contact.normalized);
+    const existingUserByLogin = await dbInstance
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.loginId, canonicalLogin))
+      .get();
+    if (existingUserByLogin) {
+      return { ok: false, errorKey: "auth.regPhoneAlreadyRegistered", statusCode: 409 };
+    }
+    const allProfiles = await dbInstance
+      .select({ userId: studentProfiles.userId, phone: studentProfiles.phone })
+      .from(studentProfiles);
+    const matchingProf = allProfiles.find(
+      (p) => p.phone && normalizePhone(p.phone) === contact.normalized
+    );
+    if (matchingProf) {
+      return { ok: false, errorKey: "auth.regPhoneAlreadyRegistered", statusCode: 409 };
+    }
+  }
+
+  const passwordHash = optionalPassword ? await hashPassword(optionalPassword) : "";
   const requestId = crypto.randomUUID();
   const rawStatusToken = crypto.randomBytes(24).toString("hex");
   const statusTokenHash = sha256Hex(rawStatusToken);
@@ -248,8 +254,8 @@ export async function submitRegistrationRequestCore(
   await dbInstance.insert(registrationRequests).values({
     id: requestId,
     fullName,
-    phone: phoneDisplay,
-    phoneNormalized,
+    phone: contact.display,
+    phoneNormalized: contact.normalized,
     passwordHash,
     teacherId: teacherRow?.id ?? null,
     groupId: grp.id,
@@ -294,7 +300,13 @@ export async function submitRegistrationRequestCore(
       targetId: requestId,
       ip: input.ip,
       userAgent: input.userAgent,
-      metadata: { fullName, phone: canonicalLogin, groupId: grp.id, teacherId: teacherRow?.id ?? null },
+      metadata: {
+        fullName,
+        contact: contact.display,
+        contactKind: contact.kind,
+        groupId: grp.id,
+        teacherId: teacherRow?.id ?? null,
+      },
       now,
     },
     dbInstance
@@ -307,7 +319,7 @@ export async function submitRegistrationRequestCore(
     summary: {
       id: requestId,
       fullName,
-      phone: phoneDisplay,
+      phone: contact.display,
       teacherId: teacherRow?.id ?? null,
       teacherName: teacherRow?.fullName ?? null,
       groupId: grp.id,
@@ -426,13 +438,22 @@ export async function approveRegistrationRequestCore(
     groupId?: string;
     teacherId?: string | null;
     loginId?: string;
+    password?: string;
     targetBand?: number;
     now?: number;
   },
   meta?: { ip?: string; userAgent?: string },
   dbInstance: DB = db
 ): Promise<
-  | { ok: true; userId: string; loginId: string; groupId: string }
+  | {
+      ok: true;
+      userId: string;
+      loginId: string;
+      plainPassword: string | null;
+      contact: string;
+      groupId: string;
+      groupName: string;
+    }
   | { ok: false; error: string; statusCode: number }
 > {
   const now = input.now ?? Date.now();
@@ -461,7 +482,10 @@ export async function approveRegistrationRequestCore(
   const finalTeacherId =
     input.teacherId !== undefined ? input.teacherId : reqRow.teacherId;
 
-  const finalLoginId = input.loginId?.trim() || phoneToLoginId(reqRow.phoneNormalized);
+  const customLogin = input.loginId?.trim() || "";
+  const finalLoginId =
+    customLogin || (await generateNextLoginId("student", dbInstance, now));
+
   const dupLogin = await dbInstance
     .select({ id: users.id })
     .from(users)
@@ -475,6 +499,27 @@ export async function approveRegistrationRequestCore(
     };
   }
 
+  const adminPassword = input.password?.trim() || "";
+  if (adminPassword && adminPassword.length < 4) {
+    return {
+      ok: false,
+      error: "Password must be at least 4 characters.",
+      statusCode: 400,
+    };
+  }
+
+  let finalPasswordHash: string;
+  let plainPassword: string | null = null;
+  if (adminPassword) {
+    plainPassword = adminPassword;
+    finalPasswordHash = await hashPassword(adminPassword);
+  } else if (reqRow.passwordHash) {
+    finalPasswordHash = reqRow.passwordHash;
+  } else {
+    plainPassword = generateFriendlyPassword();
+    finalPasswordHash = await hashPassword(plainPassword);
+  }
+
   const userId = crypto.randomUUID();
   await dbInstance.insert(users).values({
     id: userId,
@@ -482,7 +527,7 @@ export async function approveRegistrationRequestCore(
     loginId: finalLoginId,
     email: null,
     fullName: reqRow.fullName,
-    passwordHash: reqRow.passwordHash,
+    passwordHash: finalPasswordHash,
     status: "active",
     locale: "uz",
     isDemo: false,
@@ -533,7 +578,15 @@ export async function approveRegistrationRequestCore(
     dbInstance
   );
 
-  return { ok: true, userId, loginId: finalLoginId, groupId: finalGroupId };
+  return {
+    ok: true,
+    userId,
+    loginId: finalLoginId,
+    plainPassword,
+    contact: reqRow.phone,
+    groupId: finalGroupId,
+    groupName: grp.name,
+  };
 }
 
 export async function rejectRegistrationRequestCore(

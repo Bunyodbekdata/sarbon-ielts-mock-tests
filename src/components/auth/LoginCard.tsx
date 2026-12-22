@@ -15,7 +15,7 @@ import {
   Laptop,
   Award,
   Palette,
-  Phone,
+  Send,
   GraduationCap,
   Layers,
   Clock,
@@ -60,7 +60,7 @@ export function LoginCard({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Registration request state (student Method 2)
+  // Simplified Registration Request state (student Method 2: ONLY Name, Phone/Telegram, Teacher, Group)
   const teachers = useMemo(
     () => registrationOptions?.teachers ?? [],
     [registrationOptions]
@@ -70,7 +70,7 @@ export function LoginCard({
     [registrationOptions]
   );
   const [regFullName, setRegFullName] = useState("");
-  const [regPhone, setRegPhone] = useState("");
+  const [regContact, setRegContact] = useState("");
   const [regTeacherId, setRegTeacherId] = useState<string>(() => teachers[0]?.id ?? "");
   const [regGroupId, setRegGroupId] = useState<string>(() => {
     const firstTeacherId = teachers[0]?.id;
@@ -80,9 +80,6 @@ export function LoginCard({
     }
     return allGroups[0]?.id ?? "";
   });
-  const [regPassword, setRegPassword] = useState("");
-  const [regConfirmPassword, setRegConfirmPassword] = useState("");
-  const [showRegPassword, setShowRegPassword] = useState(false);
   const [regSubmitting, setRegSubmitting] = useState(false);
   const [regError, setRegError] = useState<string | null>(null);
 
@@ -163,12 +160,12 @@ export function LoginCard({
     };
   }, [portal, router]);
 
-  // Poll every 4 seconds while waiting for admin approval
+  // Poll every 5 seconds while waiting for admin approval
   useEffect(() => {
     if (portal !== "student" || activeRequest?.status !== "pending") return;
     const timer = window.setInterval(() => {
       void pollRequestStatus(false);
-    }, 4000);
+    }, 5000);
     return () => window.clearInterval(timer);
   }, [portal, activeRequest?.status, pollRequestStatus]);
 
@@ -231,14 +228,6 @@ export function LoginCard({
     e.preventDefault();
     setRegError(null);
 
-    if (regPassword.length < 4) {
-      setRegError(t("auth.regPasswordTooShort"));
-      return;
-    }
-    if (regPassword !== regConfirmPassword) {
-      setRegError(t("auth.passwordMismatch"));
-      return;
-    }
     if (!regGroupId) {
       setRegError(t("auth.regInvalidGroup"));
       return;
@@ -251,8 +240,7 @@ export function LoginCard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fullName: regFullName.trim(),
-          phone: regPhone.trim(),
-          password: regPassword,
+          phone: regContact.trim(),
           teacherId: regTeacherId || null,
           groupId: regGroupId,
         }),
@@ -264,8 +252,6 @@ export function LoginCard({
         return;
       }
       setActiveRequest(data.request as RegistrationRequestSummary);
-      setRegPassword("");
-      setRegConfirmPassword("");
       setRegSubmitting(false);
     } catch {
       setRegError(t("common.errorGeneric"));
@@ -429,7 +415,7 @@ export function LoginCard({
                     <span className="font-bold text-[var(--text-ink)]">{activeRequest.fullName}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[var(--text-muted)]">{t("auth.regPhoneLabel")}</span>
+                    <span className="text-[var(--text-muted)]">{t("auth.regContactLabel")}</span>
                     <span className="font-mono font-bold text-[var(--text-ink)]">{activeRequest.phone}</span>
                   </div>
                   {activeRequest.teacherName && (
@@ -504,7 +490,7 @@ export function LoginCard({
                         setRegError(null);
                       }}
                       className={cn(
-                        "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition-all cursor-pointer",
+                        "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition-all cursor-pointer",
                         mode === "signin"
                           ? "bg-[var(--bg-card)] text-[var(--soft-accent-ink)] border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)]"
                           : "text-[var(--text-muted)] hover:text-[var(--text-ink)]"
@@ -522,7 +508,7 @@ export function LoginCard({
                         setError(null);
                       }}
                       className={cn(
-                        "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition-all cursor-pointer",
+                        "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition-all cursor-pointer",
                         mode === "request"
                           ? "bg-[var(--bg-card)] text-[var(--soft-accent-ink)] border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)]"
                           : "text-[var(--text-muted)] hover:text-[var(--text-ink)]"
@@ -628,7 +614,7 @@ export function LoginCard({
                     )}
                   </>
                 ) : (
-                  /* Student Method 2: Registration Request Form */
+                  /* Simplified Student Method 2: ONLY Name, Phone/Telegram, Teacher, Group */
                   <>
                     {regError && (
                       <div
@@ -639,7 +625,7 @@ export function LoginCard({
                       </div>
                     )}
 
-                    <form onSubmit={handleRequestSubmit} className="space-y-3.5">
+                    <form onSubmit={handleRequestSubmit} className="space-y-4">
                       <div>
                         <Label htmlFor="regFullName">
                           {t("auth.regFullNameLabel")}
@@ -660,122 +646,62 @@ export function LoginCard({
                       </div>
 
                       <div>
-                        <Label htmlFor="regPhone">{t("auth.regPhoneLabel")}</Label>
+                        <Label htmlFor="regContact">
+                          {t("auth.regContactLabel")}
+                        </Label>
                         <div className="relative">
-                          <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
+                          <Send className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
                           <Input
-                            id="regPhone"
-                            name="regPhone"
-                            type="tel"
-                            autoComplete="tel"
+                            id="regContact"
+                            name="regContact"
                             required
-                            value={regPhone}
-                            onChange={(e) => setRegPhone(e.target.value)}
-                            placeholder="+998 90 123 45 67"
+                            value={regContact}
+                            onChange={(e) => setRegContact(e.target.value)}
+                            placeholder={t("auth.regContactPlaceholder")}
                             className="pl-10 h-11 rounded-xl border-2"
                           />
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <Label htmlFor="regTeacher">
-                            {t("auth.regTeacherLabel")}
-                          </Label>
-                          <div className="relative">
-                            <GraduationCap className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
-                            <Select
-                              id="regTeacher"
-                              value={regTeacherId}
-                              onChange={(e) => handleTeacherChange(e.target.value)}
-                              className="pl-9 h-11 rounded-xl border-2"
-                            >
-                              <option value="">{t("auth.regAllTeachers")}</option>
-                              {teachers.map((tch) => (
-                                <option key={tch.id} value={tch.id}>
-                                  {tch.fullName}
-                                </option>
-                              ))}
-                            </Select>
-                          </div>
-                        </div>
-
-                        <div>
-                          <Label htmlFor="regGroup">{t("auth.regGroupLabel")}</Label>
-                          <div className="relative">
-                            <Layers className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
-                            <Select
-                              id="regGroup"
-                              required
-                              value={regGroupId}
-                              onChange={(e) => setRegGroupId(e.target.value)}
-                              className="pl-9 h-11 rounded-xl border-2"
-                            >
-                              {filteredGroups.map((g) => (
-                                <option key={g.id} value={g.id}>
-                                  {g.name} ({g.level})
-                                </option>
-                              ))}
-                            </Select>
-                          </div>
+                      <div>
+                        <Label htmlFor="regTeacher">
+                          {t("auth.regTeacherLabel")}
+                        </Label>
+                        <div className="relative">
+                          <GraduationCap className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
+                          <Select
+                            id="regTeacher"
+                            value={regTeacherId}
+                            onChange={(e) => handleTeacherChange(e.target.value)}
+                            className="pl-10 h-11 rounded-xl border-2"
+                          >
+                            <option value="">{t("auth.regAllTeachers")}</option>
+                            {teachers.map((tch) => (
+                              <option key={tch.id} value={tch.id}>
+                                {tch.fullName}
+                              </option>
+                            ))}
+                          </Select>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <Label htmlFor="regPassword">
-                            {t("auth.passwordLabel")}
-                          </Label>
-                          <div className="relative">
-                            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
-                            <Input
-                              id="regPassword"
-                              type={showRegPassword ? "text" : "password"}
-                              autoComplete="new-password"
-                              required
-                              minLength={4}
-                              value={regPassword}
-                              onChange={(e) => setRegPassword(e.target.value)}
-                              placeholder={t("auth.regPasswordPlaceholder")}
-                              className="pl-10 pr-10 h-11 rounded-xl border-2"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowRegPassword((prev) => !prev)}
-                              aria-label={
-                                showRegPassword
-                                  ? t("auth.hidePassword")
-                                  : t("auth.showPassword")
-                              }
-                              className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-canvas)] cursor-pointer"
-                            >
-                              {showRegPassword ? (
-                                <EyeOff className="h-4 w-4" />
-                              ) : (
-                                <Eye className="h-4 w-4" />
-                              )}
-                            </button>
-                          </div>
-                        </div>
-
-                        <div>
-                          <Label htmlFor="regConfirmPassword">
-                            {t("auth.confirmPasswordLabel")}
-                          </Label>
-                          <div className="relative">
-                            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
-                            <Input
-                              id="regConfirmPassword"
-                              type={showRegPassword ? "text" : "password"}
-                              autoComplete="new-password"
-                              required
-                              minLength={4}
-                              value={regConfirmPassword}
-                              onChange={(e) => setRegConfirmPassword(e.target.value)}
-                              placeholder={t("auth.confirmPasswordLabel")}
-                              className="pl-10 h-11 rounded-xl border-2"
-                            />
-                          </div>
+                      <div>
+                        <Label htmlFor="regGroup">{t("auth.regGroupLabel")}</Label>
+                        <div className="relative">
+                          <Layers className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
+                          <Select
+                            id="regGroup"
+                            required
+                            value={regGroupId}
+                            onChange={(e) => setRegGroupId(e.target.value)}
+                            className="pl-10 h-11 rounded-xl border-2"
+                          >
+                            {filteredGroups.map((g) => (
+                              <option key={g.id} value={g.id}>
+                                {g.name} ({g.level})
+                              </option>
+                            ))}
+                          </Select>
                         </div>
                       </div>
 
@@ -784,7 +710,7 @@ export function LoginCard({
                         variant="gold"
                         size="lg"
                         disabled={regSubmitting}
-                        className="w-full mt-1 h-12 text-sm uppercase tracking-wide"
+                        className="w-full mt-2 h-12 text-sm uppercase tracking-wide"
                       >
                         {regSubmitting
                           ? t("auth.regSubmitting")

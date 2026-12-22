@@ -12,7 +12,8 @@ const reviewSchema = z.discriminatedUnion("action", [
     action: z.literal("approve"),
     groupId: z.string().trim().min(1).optional(),
     teacherId: z.string().trim().nullable().optional(),
-    loginId: z.string().trim().max(64).optional(),
+    loginId: z.string().trim().max(64).optional().or(z.literal("")),
+    password: z.string().trim().min(4).max(128).optional().or(z.literal("")),
     targetBand: z.number().min(0).max(9).optional(),
   }),
   z.object({
@@ -67,7 +68,8 @@ export async function PATCH(
         requestId,
         groupId: parsed.data.groupId,
         teacherId: parsed.data.teacherId,
-        loginId: parsed.data.loginId,
+        loginId: parsed.data.loginId || undefined,
+        password: parsed.data.password || undefined,
         targetBand: parsed.data.targetBand,
       },
       meta
@@ -79,7 +81,10 @@ export async function PATCH(
       ok: true,
       userId: res.userId,
       loginId: res.loginId,
+      plainPassword: res.plainPassword,
+      contact: res.contact,
       groupId: res.groupId,
+      groupName: res.groupName,
     });
   }
 

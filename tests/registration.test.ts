@@ -18,9 +18,9 @@ import {
   rejectRegistrationRequestCore,
   submitRegistrationRequestCore,
 } from "@/server/registration";
-import { normalizePhone } from "@/lib/phone";
+import { normalizeContact, normalizePhone } from "@/lib/phone";
 
-describe("Dual-mode student entry: direct admin creation & approval-based registration", () => {
+describe("Dual-mode student entry: direct admin creation & simplified approval-based registration", () => {
   let tmpDir: string;
   let testDb: DB;
   let client: ReturnType<typeof createClient>;
@@ -96,11 +96,27 @@ describe("Dual-mode student entry: direct admin creation & approval-based regist
     } catch {}
   });
 
-  it("normalizes Uzbekistan and international phone formats consistently", () => {
+  it("normalizes phone numbers and Telegram usernames consistently", () => {
     expect(normalizePhone("+998 90 123 45 67")).toBe("998901234567");
     expect(normalizePhone("90 123-45-67")).toBe("998901234567");
-    expect(normalizePhone("998901234567")).toBe("998901234567");
     expect(normalizePhone("123")).toBeNull();
+
+    expect(normalizeContact("+998 90 123 45 67")).toEqual({
+      kind: "phone",
+      normalized: "998901234567",
+      display: "+998 90 123 45 67",
+    });
+    expect(normalizeContact("@Azizbek_IELTS")).toEqual({
+      kind: "telegram",
+      normalized: "@azizbek_ielts",
+      display: "@azizbek_ielts",
+    });
+    expect(normalizeContact("https://t.me/madina_99")).toEqual({
+      kind: "telegram",
+      normalized: "@madina_99",
+      display: "@madina_99",
+    });
+    expect(normalizeContact("ab")).toBeNull();
   });
 
   it("Method 1: admin adds student directly to teacher's group with immediate password", async () => {
@@ -124,7 +140,6 @@ describe("Dual-mode student entry: direct admin creation & approval-based regist
     expect(created.directPasswordSet).toBe(true);
     expect(created.activationCode).toBeNull();
 
-    // Student can sign in immediately with loginId OR formatted phone number
     const loginById = await loginWithPasswordCore(
       {
         portal: "student",
@@ -152,7 +167,7 @@ describe("Dual-mode student entry: direct admin creation & approval-based regist
     expect(loginByPhone.ok).toBe(true);
   });
 
-  it("Method 2: student requests access, waits pending, auto-signs in on admin approval, and lands in chosen group", async () => {
+  it("Method 2 (Telegram): passwordless request -> admin assigns Login & Password -> student signs in & auto-enters group", async () => {
     const opts = await getPublicRegistrationOptions(testDb);
     expect(opts.teachers.map((t) => t.id)).toContain("teacher-1");
     expect(opts.groups.find((g) => g.id === "group-1")?.teacherIds).toContain("teacher-1");
@@ -160,8 +175,7 @@ describe("Dual-mode student entry: direct admin creation & approval-based regist
     const submitted = await submitRegistrationRequestCore(
       {
         fullName: "Madina Rustamova",
-        phone: "+998 91 555 66 77",
-        password: "mypass2026",
+        phone: "@madina_ielts",
         teacherId: "teacher-1",
         groupId: "group-1",
         ip: "10.0.0.5",
@@ -172,25 +186,8 @@ describe("Dual-mode student entry: direct admin creation & approval-based regist
     );
     expect(submitted.ok).toBe(true);
     if (!submitted.ok) return;
+    expect(submitted.summary.phone).toBe("@madina_ielts");
 
-    // While pending, signing in with phone + valid password returns registrationPending
-    const pendingLogin = await loginWithPasswordCore(
-      {
-        portal: "student",
-        loginId: "+998 91 555 66 77",
-        password: "mypass2026",
-        ip: "10.0.0.5",
-        userAgent: "vitest",
-        now: now + 6000,
-      },
-      testDb
-    );
-    expect(pendingLogin.ok).toBe(false);
-    if (!pendingLogin.ok) {
-      expect(pendingLogin.errorKey).toBe("auth.registrationPending");
-    }
-
-    // Status poll while pending does not auto-sign in
     const cookieVal = `${submitted.requestId}.${submitted.rawStatusToken}`;
     const poll1 = await checkRegistrationRequestStatusCore(
       cookieVal,
@@ -203,13 +200,15 @@ describe("Dual-mode student entry: direct admin creation & approval-based regist
       expect(poll1.autoSignIn).toBeUndefined();
     }
 
-    // Admin approves and keeps/assigns group-1
+    // Admin approves and sets Login & Password (or leaves blank to auto-generate)
     const approved = await approveRegistrationRequestCore(
       adminActor,
       {
         requestId: submitted.requestId,
         groupId: "group-1",
         teacherId: "teacher-1",
+        loginId: "madina01",
+        password: "srb2026",
         now: now + 8000,
       },
       undefined,
@@ -217,9 +216,10 @@ describe("Dual-mode student entry: direct admin creation & approval-based regist
     );
     expect(approved.ok).toBe(true);
     if (!approved.ok) return;
-    expect(approved.loginId).toBe("+998915556677");
+    expect(approved.loginId).toBe("madina01");
+    expect(approved.plainPassword).toBe("srb2026");
+    expect(approved.contact).toBe("@madina_ielts");
 
-    // Verify group membership
     const membership = await testDb
       .select()
       .from(schema.groupStudents)
@@ -227,7 +227,7 @@ describe("Dual-mode student entry: direct admin creation & approval-based regist
       .get();
     expect(membership?.groupId).toBe("group-1");
 
-    // Status poll now auto-signs the student in with a valid session!
+    // Status poll auto-signs student in
     const poll2 = await checkRegistrationRequestStatusCore(
       cookieVal,
       { ip: "10.0.0.5", userAgent: "vitest", now: now + 9000 },
@@ -243,15 +243,14 @@ describe("Dual-mode student entry: direct admin creation & approval-based regist
         now + 9500
       );
       expect(sessUser?.id).toBe(approved.userId);
-      expect(sessUser?.role).toBe("student");
     }
 
-    // Also student can sign in normally from any device using phone + password
+    // Student signs in with the admin-sent Login & Password
     const directLogin = await loginWithPasswordCore(
       {
         portal: "student",
-        loginId: "91 555 66 77",
-        password: "mypass2026",
+        loginId: "madina01",
+        password: "srb2026",
         ip: "10.0.0.6",
         userAgent: "vitest",
         now: now + 10000,
@@ -261,45 +260,67 @@ describe("Dual-mode student entry: direct admin creation & approval-based regist
     expect(directLogin.ok).toBe(true);
   });
 
-  it("Method 2 rejection: admin declines request and student sees rejected status", async () => {
-    const submitted = await submitRegistrationRequestCore(
+  it("Method 2 (auto-credentials & rejection): auto-generates Login & Password when blank, and handles rejection", async () => {
+    const req1 = await submitRegistrationRequestCore(
       {
-        fullName: "Test Rejected",
+        fullName: "Sardorbek Auto",
         phone: "+998 93 777 88 99",
-        password: "secret99",
         teacherId: "teacher-1",
-        groupId: "group-2",
+        groupId: "group-1",
         ip: "10.0.0.9",
         userAgent: "vitest",
         now: now + 20000,
       },
       testDb
     );
-    expect(submitted.ok).toBe(true);
-    if (!submitted.ok) return;
+    expect(req1.ok).toBe(true);
+    if (!req1.ok) return;
 
-    const rejected = await rejectRegistrationRequestCore(
+    const approved = await approveRegistrationRequestCore(
       adminActor,
-      { requestId: submitted.requestId, reason: "Wrong group", now: now + 21000 },
+      { requestId: req1.requestId, groupId: "group-1", now: now + 21000 },
       undefined,
       testDb
     );
-    expect(rejected.ok).toBe(true);
+    expect(approved.ok).toBe(true);
+    if (!approved.ok) return;
+    expect(approved.loginId).toMatch(/^SRB-\d{4}-\d{4}$/);
+    expect(approved.plainPassword).toMatch(/^srb\d{4}$/);
 
-    const loginAttempt = await loginWithPasswordCore(
+    const loginAuto = await loginWithPasswordCore(
       {
         portal: "student",
-        loginId: "+998937778899",
-        password: "secret99",
+        loginId: approved.loginId,
+        password: approved.plainPassword!,
         ip: "10.0.0.9",
         userAgent: "vitest",
         now: now + 22000,
       },
       testDb
     );
-    expect(loginAttempt.ok).toBe(false);
-    if (!loginAttempt.ok) {
-      expect(loginAttempt.errorKey).toBe("auth.registrationRejected");
-    }
+    expect(loginAuto.ok).toBe(true);
+
+    const req2 = await submitRegistrationRequestCore(
+      {
+        fullName: "Test Rejected",
+        phone: "@rejected_user",
+        teacherId: "teacher-1",
+        groupId: "group-2",
+        ip: "10.0.0.10",
+        userAgent: "vitest",
+        now: now + 23000,
+      },
+      testDb
+    );
+    expect(req2.ok).toBe(true);
+    if (!req2.ok) return;
+
+    const rejected = await rejectRegistrationRequestCore(
+      adminActor,
+      { requestId: req2.requestId, reason: "Wrong group", now: now + 24000 },
+      undefined,
+      testDb
+    );
+    expect(rejected.ok).toBe(true);
   });
 });

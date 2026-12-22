@@ -14,7 +14,6 @@ export default async function StudentLoginPage() {
   return (
     <LoginCard
       portal="student"
-      activateHref="/student/activate"
       registrationOptions={registrationOptions}
     />
   );

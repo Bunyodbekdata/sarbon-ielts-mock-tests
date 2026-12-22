@@ -318,7 +318,7 @@ export async function loginWithPasswordCore(
         .where(eq(registrationRequests.phoneNormalized, normalizedLoginPhone))
         .orderBy(desc(registrationRequests.createdAt))
         .get();
-      if (reqRow) {
+      if (reqRow && reqRow.passwordHash) {
         const reqPwValid = await verifyPassword(reqRow.passwordHash, input.password);
         if (reqPwValid && reqRow.status === "pending") {
           return { ok: false, errorKey: "auth.registrationPending", statusCode: 403 };

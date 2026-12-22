@@ -35,3 +35,47 @@ export function isPhoneLike(raw: string): boolean {
   if (/[a-zA-Z]/.test(trimmed)) return false;
   return normalizePhone(trimmed) !== null;
 }
+
+/**
+ * Normalizes a Telegram username (accepts "@username", "username", or "https://t.me/username").
+ * Returns canonical lowercase "@username" or null if invalid.
+ */
+export function normalizeTelegramUsername(
+  raw: string | null | undefined
+): string | null {
+  if (!raw) return null;
+  let s = raw.trim();
+  s = s.replace(/^https?:\/\/(www\.)?(t\.me|telegram\.me)\//i, "");
+  if (s.startsWith("@")) s = s.slice(1);
+  if (!/^[a-zA-Z][a-zA-Z0-9_]{3,31}$/.test(s)) {
+    return null;
+  }
+  return `@${s.toLowerCase()}`;
+}
+
+/**
+ * Normalizes a student contact that can be EITHER a phone number OR a Telegram username.
+ */
+export function normalizeContact(raw: string | null | undefined): {
+  kind: "phone" | "telegram";
+  normalized: string;
+  display: string;
+} | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  if (isPhoneLike(trimmed)) {
+    const digits = normalizePhone(trimmed);
+    if (digits) {
+      return { kind: "phone", normalized: digits, display: trimmed };
+    }
+  }
+
+  const tg = normalizeTelegramUsername(trimmed);
+  if (tg) {
+    return { kind: "telegram", normalized: tg, display: tg };
+  }
+
+  return null;
+}

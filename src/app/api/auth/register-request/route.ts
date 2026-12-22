@@ -8,8 +8,8 @@ import {
 
 const registerRequestSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
-  phone: z.string().trim().min(7).max(40),
-  password: z.string().min(4).max(128),
+  phone: z.string().trim().min(4).max(64),
+  password: z.string().min(4).max(128).optional().or(z.literal("")),
   teacherId: z.string().trim().max(128).nullable().optional(),
   groupId: z.string().trim().min(1).max(128),
 });
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   const res = await submitRegistrationRequestCore({
     fullName: parsed.data.fullName,
     phone: parsed.data.phone,
-    password: parsed.data.password,
+    password: parsed.data.password || null,
     teacherId: parsed.data.teacherId || null,
     groupId: parsed.data.groupId,
     ip,

@@ -10,6 +10,8 @@ import { runMigrations } from "@/server/db/migrate";
 import { seedDefaults } from "@/server/db/seed-defaults";
 import type { DB } from "@/server/db";
 import {
+  computeProductivityScore,
+  getStudentProductivityReport,
   getStudentsStudyAnalytics,
   recordStudyHeartbeatCore,
 } from "@/server/study-time";
@@ -433,5 +435,105 @@ describe("Study time tracking & Reading detailed answer review", () => {
     expect(q1.isCorrect).toBe(false);
     expect(q1.explanation?.paragraphIndex).toBe(2);
     expect(q1.explanation?.evidenceQuote).toContain("insects");
+  });
+
+  it("distinguishes high-focus active study from passive idle screen time and builds part-by-part productivity report", async () => {
+    // Pure productivity scoring math checks
+    const productive = computeProductivityScore({
+      totalSeconds: 7200,
+      activeSeconds: 6120,
+      idleSeconds: 1080,
+      questionsAnswered: 72,
+      writingWords: 250,
+      reviewActions: 10,
+    });
+    expect(productive.score).toBeGreaterThanOrEqual(85);
+    expect(productive.status).toBe("high");
+    expect(productive.lowOutputWarning).toBe(false);
+
+    const idleFake = computeProductivityScore({
+      totalSeconds: 7200,
+      activeSeconds: 600,
+      idleSeconds: 6600,
+      questionsAnswered: 3,
+      writingWords: 0,
+      reviewActions: 0,
+    });
+    expect(idleFake.score).toBeLessThan(25);
+    expect(idleFake.status).toBe("low");
+    expect(idleFake.lowOutputWarning).toBe(true);
+
+    // Record consecutive active Practice Listening heartbeats (should merge into 1 session)
+    const tBase = now + 200_000;
+    await recordStudyHeartbeatCore(
+      {
+        studentId: "stu-1",
+        category: "practice",
+        module: "listening",
+        testTitle: "Cambridge IELTS 19 Academic — Test 1 Listening",
+        sectionId: "sec-c19-l1-p1",
+        sectionTitle: "Part 1",
+        seconds: 30,
+        activeSeconds: 30,
+        idleSeconds: 0,
+        actionsCount: 4,
+        now: tBase,
+      },
+      testDb
+    );
+    await recordStudyHeartbeatCore(
+      {
+        studentId: "stu-1",
+        category: "practice",
+        module: "listening",
+        testTitle: "Cambridge IELTS 19 Academic — Test 1 Listening",
+        sectionId: "sec-c19-l1-p1",
+        sectionTitle: "Part 1",
+        seconds: 30,
+        activeSeconds: 30,
+        idleSeconds: 0,
+        actionsCount: 3,
+        now: tBase + 30_000,
+      },
+      testDb
+    );
+    // Record passive Dashboard idle browsing
+    await recordStudyHeartbeatCore(
+      {
+        studentId: "stu-1",
+        category: "general",
+        seconds: 60,
+        activeSeconds: 0,
+        idleSeconds: 60,
+        actionsCount: 0,
+        now: tBase + 90_000,
+      },
+      testDb
+    );
+
+    const report = await getStudentProductivityReport("stu-1", testDb, tBase + 100_000);
+    expect(report.today.totalSeconds).toBeGreaterThanOrEqual(120);
+    expect(report.today.activeSeconds).toBeGreaterThanOrEqual(60);
+    expect(report.today.idleSeconds).toBeGreaterThanOrEqual(60);
+    expect(report.today.questionsAnswered).toBeGreaterThanOrEqual(2);
+
+    // Merged Part 1 practice session should appear in timeline with 60s & 7 actions
+    const p1Session = report.timelineToday.find(
+      (s) => s.sectionLabel === "Part 1" && s.module === "listening"
+    );
+    expect(p1Session).toBeDefined();
+    expect(p1Session?.durationSeconds).toBe(60);
+    expect(p1Session?.actionsCount).toBe(7);
+    expect(p1Session?.activeRatioPct).toBe(100);
+
+    // Idle general session flagged as low activity
+    const idleSession = report.timelineToday.find((s) => s.category === "general");
+    expect(idleSession).toBeDefined();
+    expect(idleSession?.isLowActivity).toBe(true);
+
+    // IELTS Part Breakdown contains Listening Part 1 & Dashboard/Idle
+    const partKeys = report.partsToday.map((p) => p.key);
+    expect(partKeys).toContain("listening-p1");
+    expect(partKeys).toContain("idle-general");
   });
 });

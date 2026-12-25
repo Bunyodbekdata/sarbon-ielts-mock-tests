@@ -1,7 +1,12 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import {
+  emitAudioStudyBeat,
+  emitStudyAction,
+  setStudyContext,
+} from "@/lib/study-activity-bus";
 import {
   CheckCircle2,
   Crosshair,
@@ -68,6 +73,19 @@ export function ListeningReviewClient({ data }: { data: ListeningReviewData }) {
 
   const activePart = data.parts[activePartIdx] ?? data.parts[0];
 
+  useEffect(() => {
+    if (!activePart) return;
+    setStudyContext({
+      category: "review",
+      module: "listening",
+      attemptId: data.attemptId,
+      testTitle: data.testTitle,
+      sectionId: activePart.id,
+      sectionTitle: activePart.title || `Part ${activePartIdx + 1}`,
+    });
+    return () => setStudyContext(null);
+  }, [activePart, activePartIdx, data.attemptId, data.testTitle]);
+
   const allQuestions = useMemo(
     () => data.parts.flatMap((p) => p.questions),
     [data.parts]
@@ -95,6 +113,7 @@ export function ListeningReviewClient({ data }: { data: ListeningReviewData }) {
   }, [activePart, activeQuestionNum]);
 
   function focusQuestionInTranscript(q: ListeningReviewQuestion) {
+    emitStudyAction(1);
     setActiveQuestionNum(q.number);
     window.setTimeout(() => {
       const target =
@@ -204,6 +223,7 @@ export function ListeningReviewClient({ data }: { data: ListeningReviewData }) {
                 key={part.id}
                 type="button"
                 onClick={() => {
+                  emitStudyAction(1);
                   setActivePartIdx(idx);
                   setActiveQuestionNum(part.questions[0]?.number ?? null);
                 }}
@@ -248,6 +268,9 @@ export function ListeningReviewClient({ data }: { data: ListeningReviewData }) {
               key={audioSectionIdForPart}
               controls
               preload="metadata"
+              onTimeUpdate={(e) => {
+                if (!e.currentTarget.paused) emitAudioStudyBeat();
+              }}
               src={`/api/results/${data.attemptId}/audio/${audioSectionIdForPart}`}
               className="flex-1 min-w-[220px] h-9"
             />

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { DarkModeToggle } from "@/components/student/ThemePicker";
 import { StudyTimeTracker } from "@/components/student/StudyTimeTracker";
+import type { StudyModule } from "@/lib/study-activity-bus";
 
 export type SaveStatus = "saved" | "saving" | "offline";
 
@@ -15,6 +16,10 @@ interface ExamShellProps {
   studentName: string;
   studentLoginId: string;
   examTitle: string;
+  studyCategory?: "mock" | "practice";
+  studyModule?: StudyModule;
+  sectionId?: string;
+  sectionTitle?: string;
   serverNow: number;
   expiresAt: number | null;
   saveStatus: SaveStatus;
@@ -46,6 +51,10 @@ export function ExamShell({
   studentName,
   studentLoginId,
   examTitle,
+  studyCategory = "mock",
+  studyModule,
+  sectionId,
+  sectionTitle,
   serverNow,
   expiresAt,
   saveStatus,
@@ -133,7 +142,15 @@ export function ExamShell({
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
     >
-      <StudyTimeTracker category="mock" idleCutoffMs={180_000} />
+      <StudyTimeTracker
+        category={studyCategory}
+        module={studyModule}
+        attemptId={attemptId}
+        testTitle={examTitle}
+        sectionId={sectionId}
+        sectionTitle={sectionTitle}
+        activeWindowMs={studyModule === "listening" ? 150_000 : 65_000}
+      />
       {/* Top Examination Bar */}
       <header className="sticky top-0 z-30 h-16 shrink-0 bg-[var(--brand-topbar)] text-[var(--brand-topbar-text)] px-4 sm:px-6 flex items-center justify-between gap-3 border-b border-white/10">
         <div className="flex items-center gap-3 min-w-0">

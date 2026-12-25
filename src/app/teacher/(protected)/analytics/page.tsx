@@ -117,15 +117,19 @@ export default async function TeacherAnalyticsPage({
           </CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-1">
+          <CardHeader className="pb-1 flex flex-row items-center justify-between gap-2">
             <CardTitle className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
-              {t("teacher.needsSupport")}
+              {t("teacher.prodLowOutputAlertsTitle")}
             </CardTitle>
+            <AlertTriangle className="h-4 w-4 text-red-500 shrink-0" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-extrabold text-[var(--gold-soft-ink)] tabular-nums">
-              {data.needsSupport.length}
+            <div className="text-3xl font-extrabold text-red-600 dark:text-red-400 tabular-nums">
+              {data.studyTimeSummary.lowOutputStudentsCount}
             </div>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              {t("teacher.prodLowOutputAlertsHint")}
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -156,9 +160,11 @@ export default async function TeacherAnalyticsPage({
                   <TableHead>{t("student.groupLabel")}</TableHead>
                   <TableHead>{t("teacher.studyToday")}</TableHead>
                   <TableHead>{t("teacher.studyLast7d")}</TableHead>
-                  <TableHead>{t("teacher.studyLast30d")}</TableHead>
-                  <TableHead>{t("teacher.studyTotal")}</TableHead>
-                  <TableHead>{t("teacher.studyAvgExam")}</TableHead>
+                  <TableHead className="min-w-[165px]">
+                    {t("teacher.prodColActiveVsIdle")}
+                  </TableHead>
+                  <TableHead>{t("teacher.prodColRealWork")}</TableHead>
+                  <TableHead>{t("teacher.prodColProductivity")}</TableHead>
                   <TableHead>{t("teacher.studyLastActive")}</TableHead>
                   <TableHead className="text-right">{t("common.actions")}</TableHead>
                 </TableRow>
@@ -167,8 +173,35 @@ export default async function TeacherAnalyticsPage({
                 {data.studentStudyRows.map((row) => {
                   const isInactive =
                     row.inactiveDays === null || row.inactiveDays >= 3;
+                  const total7 = row.activeSeconds7d + row.idleSeconds7d;
+                  const actPct =
+                    total7 > 0
+                      ? Math.round((row.activeSeconds7d / total7) * 100)
+                      : 0;
+                  const idlPct = total7 > 0 ? Math.max(0, 100 - actPct) : 0;
+                  const prodVariant =
+                    row.productivityStatus7d === "high"
+                      ? "sage"
+                      : row.productivityStatus7d === "moderate"
+                        ? "gold"
+                        : row.productivityStatus7d === "low"
+                          ? "danger"
+                          : "muted";
+                  const prodLabel =
+                    row.productivityStatus7d === "high"
+                      ? t("teacher.prodStatusHigh")
+                      : row.productivityStatus7d === "moderate"
+                        ? t("teacher.prodStatusModerate")
+                        : row.productivityStatus7d === "low"
+                          ? t("teacher.prodStatusLow")
+                          : t("teacher.prodStatusNone");
                   return (
-                    <TableRow key={row.studentId}>
+                    <TableRow
+                      key={row.studentId}
+                      className={cn(
+                        row.lowOutputWarning7d && "bg-red-500/5"
+                      )}
+                    >
                       <TableCell>
                         <Link
                           href={`/teacher/students/${row.studentId}`}
@@ -189,16 +222,89 @@ export default async function TeacherAnalyticsPage({
                       <TableCell className="tabular-nums font-extrabold text-[var(--soft-accent-ink)]">
                         {formatStudyDuration(row.weekSeconds, locale)}
                       </TableCell>
-                      <TableCell className="tabular-nums text-xs font-semibold">
-                        {formatStudyDuration(row.monthSeconds, locale)}
+                      <TableCell>
+                        {total7 > 0 ? (
+                          <div className="space-y-1">
+                            <div className="h-2 w-full rounded-full overflow-hidden flex bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
+                              <div
+                                className="h-full bg-[#10B981]"
+                                style={{ width: `${actPct}%` }}
+                              />
+                              <div
+                                className={cn(
+                                  "h-full",
+                                  row.lowOutputWarning7d
+                                    ? "bg-[#EF4444]"
+                                    : "bg-[#E0A134]"
+                                )}
+                                style={{ width: `${idlPct}%` }}
+                              />
+                            </div>
+                            <div className="text-[11px] text-[var(--text-muted)] tabular-nums">
+                              {formatStudyDuration(row.activeSeconds7d, locale)}{" "}
+                              / {formatStudyDuration(row.idleSeconds7d, locale)}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-[var(--text-muted)]">—</span>
+                        )}
                       </TableCell>
-                      <TableCell className="tabular-nums text-xs font-bold">
-                        {formatStudyDuration(row.totalSeconds, locale)}
+                      <TableCell className="text-xs tabular-nums">
+                        {row.questionsAnswered7d > 0 ||
+                        row.writingWords7d > 0 ||
+                        row.reviewActions7d > 0 ? (
+                          <div className="space-y-0.5">
+                            <div className="font-bold text-[var(--text-ink)]">
+                              {row.questionsAnswered7d} {t("teacher.prodQsShort")}
+                              {row.questionsAnswered7d > 0 && (
+                                <span className="font-normal text-[var(--text-muted)]">
+                                  {" "}
+                                  ({Math.round((row.questionsCorrect7d / row.questionsAnswered7d) * 100)}%)
+                                </span>
+                              )}
+                            </div>
+                            {(row.writingWords7d > 0 || row.reviewActions7d > 0) && (
+                              <div className="text-[11px] text-[var(--text-muted)]">
+                                {row.writingWords7d > 0
+                                  ? `${row.writingWords7d} ${t("teacher.prodWordsShort")}`
+                                  : ""}
+                                {row.writingWords7d > 0 && row.reviewActions7d > 0
+                                  ? " • "
+                                  : ""}
+                                {row.reviewActions7d > 0
+                                  ? `${row.reviewActions7d} ${t("teacher.prodReviewsShort")}`
+                                  : ""}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-[var(--text-muted)]">—</span>
+                        )}
                       </TableCell>
-                      <TableCell className="tabular-nums text-xs text-[var(--text-muted)]">
-                        {row.completedExams > 0
-                          ? `${formatStudyDuration(row.avgExamSeconds, locale)} (${row.completedExams})`
-                          : "—"}
+                      <TableCell className="whitespace-nowrap">
+                        {row.productivityScore7d !== null ? (
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={cn(
+                                "text-xs font-extrabold tabular-nums",
+                                row.productivityStatus7d === "high"
+                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  : row.productivityStatus7d === "low"
+                                    ? "text-red-600 dark:text-red-400"
+                                    : "text-[var(--gold-soft-ink)]"
+                              )}
+                            >
+                              {row.productivityScore7d}%
+                            </span>
+                            <Badge variant={prodVariant} className="text-[10px]">
+                              {prodLabel}
+                            </Badge>
+                          </div>
+                        ) : (
+                          <Badge variant="muted" className="text-[10px]">
+                            {t("teacher.prodStatusNone")}
+                          </Badge>
+                        )}
                       </TableCell>
                       <TableCell className="whitespace-nowrap">
                         {row.lastActiveAt ? (

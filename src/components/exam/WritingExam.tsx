@@ -94,6 +94,10 @@ export function WritingExam({
       studentName={initialState.student?.fullName ?? "Student"}
       studentLoginId={initialState.student?.loginId ?? ""}
       examTitle={initialState.test.title}
+      studyCategory={initialState.practiceMode ? "practice" : "mock"}
+      studyModule="writing"
+      sectionId={activeSection?.id}
+      sectionTitle={activeSection?.title ?? `Task ${taskNum}`}
       serverNow={initialState.serverNow}
       expiresAt={initialState.attempt.expiresAt}
       saveStatus={saveStatus}

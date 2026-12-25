@@ -476,6 +476,10 @@ export function ReadingExam({
       studentName={initialState.student?.fullName ?? "Student"}
       studentLoginId={initialState.student?.loginId ?? ""}
       examTitle={initialState.test.title}
+      studyCategory={initialState.practiceMode ? "practice" : "mock"}
+      studyModule="reading"
+      sectionId={activeSection?.id}
+      sectionTitle={activeSection?.title ?? `Passage ${activePassageIdx + 1}`}
       serverNow={initialState.serverNow}
       expiresAt={initialState.attempt.expiresAt}
       saveStatus={saveStatus}

@@ -7,6 +7,14 @@ import { recordStudyHeartbeatCore } from "@/server/study-time";
 const heartbeatSchema = z.object({
   category: z.enum(["mock", "practice", "review", "general"]),
   seconds: z.number().min(5).max(90),
+  activeSeconds: z.number().min(0).max(90).optional(),
+  idleSeconds: z.number().min(0).max(90).optional(),
+  actionsCount: z.number().int().min(0).max(500).optional(),
+  module: z.enum(["listening", "reading", "writing", "speaking"]).optional(),
+  attemptId: z.string().max(100).optional(),
+  testTitle: z.string().max(200).optional(),
+  sectionId: z.string().max(100).optional(),
+  sectionTitle: z.string().max(120).optional(),
 });
 
 export async function POST(request: Request) {
@@ -43,6 +51,14 @@ export async function POST(request: Request) {
     studentId: user.id,
     category: parsed.data.category,
     seconds: parsed.data.seconds,
+    activeSeconds: parsed.data.activeSeconds,
+    idleSeconds: parsed.data.idleSeconds,
+    actionsCount: parsed.data.actionsCount,
+    module: parsed.data.module,
+    attemptId: parsed.data.attemptId,
+    testTitle: parsed.data.testTitle,
+    sectionId: parsed.data.sectionId,
+    sectionTitle: parsed.data.sectionTitle,
   });
 
   return NextResponse.json(res);

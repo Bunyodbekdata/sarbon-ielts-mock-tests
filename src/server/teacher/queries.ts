@@ -40,7 +40,10 @@ import {
   getStudentFeedbackList,
   getStudentResultsList,
 } from "@/server/student/queries";
-import { getStudentsStudyAnalytics } from "@/server/study-time";
+import {
+  getStudentProductivityReport,
+  getStudentsStudyAnalytics,
+} from "@/server/study-time";
 import { getAllSettings } from "@/server/settings";
 
 export interface TeacherGroupSummary {
@@ -463,23 +466,25 @@ export async function getTeacherStudentDetail(
     .get();
   if (!student) return null;
 
-  const [context, results, feedback, studyMap, attemptDurations] = await Promise.all([
-    getStudentContext(studentId),
-    getStudentResultsList(studentId),
-    getStudentFeedbackList(studentId),
-    getStudentsStudyAnalytics([studentId], dbInstance),
-    dbInstance
-      .select({
-        id: examAttempts.id,
-        parentAttemptId: examAttempts.parentAttemptId,
-        startedAt: examAttempts.startedAt,
-        submittedAt: examAttempts.submittedAt,
-        testDurationSec: tests.durationSeconds,
-      })
-      .from(examAttempts)
-      .innerJoin(tests, eq(examAttempts.testId, tests.id))
-      .where(eq(examAttempts.studentId, studentId)),
-  ]);
+  const [context, results, feedback, studyMap, productivity, attemptDurations] =
+    await Promise.all([
+      getStudentContext(studentId),
+      getStudentResultsList(studentId),
+      getStudentFeedbackList(studentId),
+      getStudentsStudyAnalytics([studentId], dbInstance),
+      getStudentProductivityReport(studentId, dbInstance),
+      dbInstance
+        .select({
+          id: examAttempts.id,
+          parentAttemptId: examAttempts.parentAttemptId,
+          startedAt: examAttempts.startedAt,
+          submittedAt: examAttempts.submittedAt,
+          testDurationSec: tests.durationSeconds,
+        })
+        .from(examAttempts)
+        .innerJoin(tests, eq(examAttempts.testId, tests.id))
+        .where(eq(examAttempts.studentId, studentId)),
+    ]);
 
   const durMap = new Map<string, number>();
   const childDurSum = new Map<string, number>();
@@ -515,6 +520,7 @@ export async function getTeacherStudentDetail(
       overall: perf.overall.score,
     },
     studyTime,
+    productivity,
     results: results.map((r) => ({
       ...r,
       durationSeconds: durMap.get(r.attemptId) ?? null,
@@ -1295,18 +1301,38 @@ export async function getTeacherGroupAnalytics(
         avgExamSeconds: m?.avgExamSeconds ?? 0,
         lastActiveAt: m?.lastActiveAt ?? null,
         inactiveDays: m?.inactiveDays ?? null,
+        activeSeconds7d: m?.activeSeconds7d ?? 0,
+        idleSeconds7d: m?.idleSeconds7d ?? 0,
+        questionsAnswered7d: m?.questionsAnswered7d ?? 0,
+        questionsCorrect7d: m?.questionsCorrect7d ?? 0,
+        writingWords7d: m?.writingWords7d ?? 0,
+        reviewActions7d: m?.reviewActions7d ?? 0,
+        productivityScore7d: m?.productivityScore7d ?? null,
+        productivityStatus7d: m?.productivityStatus7d ?? ("none" as const),
+        lowOutputWarning7d: m?.lowOutputWarning7d ?? false,
       };
     })
     .sort((a, b) => b.weekSeconds - a.weekSeconds || b.totalSeconds - a.totalSeconds);
 
   const totalWeekSeconds = studentStudyRows.reduce((s, r) => s + r.weekSeconds, 0);
   const totalMonthSeconds = studentStudyRows.reduce((s, r) => s + r.monthSeconds, 0);
+  const totalActiveWeekSeconds = studentStudyRows.reduce(
+    (s, r) => s + r.activeSeconds7d,
+    0
+  );
+  const totalQuestions7d = studentStudyRows.reduce(
+    (s, r) => s + r.questionsAnswered7d,
+    0
+  );
   const avgWeekSecondsPerStudent =
     studentStudyRows.length > 0
       ? Math.round(totalWeekSeconds / studentStudyRows.length)
       : 0;
   const inactiveStudentsCount = studentStudyRows.filter(
     (r) => r.inactiveDays === null || r.inactiveDays >= 3
+  ).length;
+  const lowOutputStudentsCount = studentStudyRows.filter(
+    (r) => r.lowOutputWarning7d
   ).length;
 
   return {
@@ -1317,9 +1343,12 @@ export async function getTeacherGroupAnalytics(
     needsSupport: dash.needsSupport,
     studyTimeSummary: {
       totalWeekSeconds,
+      totalActiveWeekSeconds,
       totalMonthSeconds,
+      totalQuestions7d,
       avgWeekSecondsPerStudent,
       inactiveStudentsCount,
+      lowOutputStudentsCount,
       studentCount: studentStudyRows.length,
     },
     studentStudyRows,

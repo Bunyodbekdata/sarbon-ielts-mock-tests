@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { requirePortalRole } from "@/server/authz";
 import { getStudentProfileProgressData } from "@/server/student/queries";
+import { getStudentProductivityReport } from "@/server/study-time";
 import {
   DEFAULT_THEME,
   THEME_COOKIE_NAME,
@@ -30,17 +31,19 @@ import {
   BandProgressChart,
   type BandProgressPoint,
 } from "@/components/student/BandProgressChart";
+import { StudentProductivityPanel } from "@/components/teacher/StudentProductivityPanel";
 
 export const dynamic = "force-dynamic";
 
 export default async function StudentProfilePage() {
   const user = await requirePortalRole("student");
-  const [t, locale, cookieStore, { context, results, summary }] =
+  const [t, locale, cookieStore, { context, results, summary }, productivity] =
     await Promise.all([
       getTranslations(),
       getLocale(),
       cookies(),
       getStudentProfileProgressData(user.id),
+      getStudentProductivityReport(user.id),
     ]);
 
   const rawTheme = cookieStore.get(THEME_COOKIE_NAME)?.value;
@@ -343,6 +346,9 @@ export default async function StudentProfilePage() {
           );
         })}
       </section>
+
+      {/* Student's Own Daily Productivity & Activity Log */}
+      <StudentProductivityPanel report={productivity} isStudentView />
 
       {/* Bottom 2-Column Workspace: Band Progression (Left 8 cols) + Account & Security (Right 4 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

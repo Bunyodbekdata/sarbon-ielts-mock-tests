@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SaveStatus } from "@/components/exam/ExamShell";
+import { emitStudyAction } from "@/lib/study-activity-bus";
 import type { ExamStateSingle, HighlightSnippet, NoteItem } from "./types";
 
 interface QueuedBatch {
@@ -64,6 +65,7 @@ export function useExamAutosave(initialState: ExamStateSingle) {
   const timerRef = useRef<number | null>(null);
   const flushingRef = useRef(false);
   const clientSessionIdRef = useRef<string>("");
+  const lastWritingActionRef = useRef<number>(0);
   const scheduleFlushRef = useRef<(delayMs?: number) => void>(() => {});
 
   useEffect(() => {
@@ -247,6 +249,7 @@ export function useExamAutosave(initialState: ExamStateSingle) {
 
   const setQuestionAnswer = useCallback(
     (questionId: string, value: unknown) => {
+      emitStudyAction(1);
       seqRef.current += 1;
       const nextSeq = seqRef.current;
       setAnswers((prev) => ({ ...prev, [questionId]: value }));
@@ -265,6 +268,7 @@ export function useExamAutosave(initialState: ExamStateSingle) {
 
   const toggleQuestionFlag = useCallback(
     (questionId: string) => {
+      emitStudyAction(1);
       seqRef.current += 1;
       const nextSeq = seqRef.current;
       const nextFlag = !(flagged[questionId] ?? false);
@@ -283,6 +287,11 @@ export function useExamAutosave(initialState: ExamStateSingle) {
 
   const setWritingResponse = useCallback(
     (sectionId: string, taskNumber: number, responseText: string) => {
+      const now = Date.now();
+      if (now - lastWritingActionRef.current >= 4_000) {
+        lastWritingActionRef.current = now;
+        emitStudyAction(1);
+      }
       setWritingTexts((prev) => ({ ...prev, [taskNumber]: responseText }));
       queueRef.current.writingTasks[taskNumber] = { sectionId, responseText };
       setSaveStatus("saving");
@@ -294,6 +303,7 @@ export function useExamAutosave(initialState: ExamStateSingle) {
 
   const updateAnnotations = useCallback(
     (sectionId: string, highlights: HighlightSnippet[], notes: NoteItem[]) => {
+      emitStudyAction(1);
       setAnnotations((prev) => ({
         ...prev,
         [sectionId]: { highlights, notes },

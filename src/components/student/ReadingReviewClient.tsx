@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { emitStudyAction, setStudyContext } from "@/lib/study-activity-bus";
 import {
   BookOpen,
   CheckCircle2,
@@ -67,6 +68,19 @@ export function ReadingReviewClient({ data }: { data: ReadingReviewData }) {
 
   const activeSection = data.sections[activeSectionIdx] ?? data.sections[0];
 
+  useEffect(() => {
+    if (!activeSection) return;
+    setStudyContext({
+      category: "review",
+      module: "reading",
+      attemptId: data.attemptId,
+      testTitle: data.testTitle,
+      sectionId: activeSection.id,
+      sectionTitle: activeSection.title || `Passage ${activeSectionIdx + 1}`,
+    });
+    return () => setStudyContext(null);
+  }, [activeSection, activeSectionIdx, data.attemptId, data.testTitle]);
+
   const allQuestions = useMemo(
     () => data.sections.flatMap((s) => s.questions),
     [data.sections]
@@ -94,6 +108,7 @@ export function ReadingReviewClient({ data }: { data: ReadingReviewData }) {
   }, [activeSection, activeQuestionNum]);
 
   function focusQuestionInPassage(q: ReadingReviewQuestion, secIdx?: number) {
+    emitStudyAction(1);
     if (secIdx !== undefined && secIdx !== activeSectionIdx) {
       setActiveSectionIdx(secIdx);
     }

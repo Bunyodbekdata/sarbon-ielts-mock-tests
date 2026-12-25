@@ -21,6 +21,7 @@ import {
   type BandProgressPoint,
 } from "@/components/student/BandProgressChart";
 import { StudyTimeChart } from "@/components/teacher/StudyTimeChart";
+import { StudentProductivityPanel } from "@/components/teacher/StudentProductivityPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -111,6 +112,9 @@ export default async function TeacherStudentDetailPage({
           </Card>
         ))}
       </div>
+
+      {/* Real Productivity, IELTS Parts & Chronological Activity Log */}
+      <StudentProductivityPanel report={data.productivity} />
 
       {/* Study Time & Engagement Analysis */}
       {st && (

@@ -20,6 +20,7 @@ import { useToast } from "@/components/ui/toast";
 import { ExamShell } from "./ExamShell";
 import { QuestionGroupRenderer } from "./QuestionGroupRenderer";
 import { useExamAutosave } from "@/lib/exam/useExamAutosave";
+import { emitAudioStudyBeat } from "@/lib/study-activity-bus";
 import type { ExamStateSingle } from "@/lib/exam/types";
 
 interface ListeningExamProps {
@@ -447,6 +448,10 @@ export function ListeningExam({
       studentName={initialState.student?.fullName ?? "Student"}
       studentLoginId={initialState.student?.loginId ?? ""}
       examTitle={initialState.test.title}
+      studyCategory={isPractice ? "practice" : "mock"}
+      studyModule="listening"
+      sectionId={activeSection?.id}
+      sectionTitle={activeSection?.title ?? `Part ${activeTab + 1}`}
       serverNow={initialState.serverNow}
       expiresAt={initialState.attempt.expiresAt}
       saveStatus={saveStatus}
@@ -575,6 +580,9 @@ export function ListeningExam({
           }
           if (!programmaticSeekRef.current) {
             lastValidTimeRef.current = a.currentTime;
+          }
+          if (!a.paused && !a.ended) {
+            emitAudioStudyBeat();
           }
         }}
         onLoadedMetadata={() => {

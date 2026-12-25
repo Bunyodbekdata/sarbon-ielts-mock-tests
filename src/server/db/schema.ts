@@ -877,3 +877,35 @@ export const studentStudyDaily = sqliteTable(
     index("student_study_daily_date_idx").on(t.dateKey),
   ]
 );
+
+export const studentActivitySessions = sqliteTable(
+  "student_activity_sessions",
+  {
+    id: text("id").primaryKey(),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    dateKey: text("date_key").notNull(), // YYYY-MM-DD (Asia/Tashkent)
+    category: text("category", {
+      enum: ["mock", "practice", "review", "general"],
+    }).notNull(),
+    module: text("module", {
+      enum: ["listening", "reading", "writing", "speaking"],
+    }),
+    attemptId: text("attempt_id"),
+    testTitle: text("test_title"),
+    sectionId: text("section_id"),
+    sectionTitle: text("section_title"),
+    startedAt: integer("started_at").notNull(),
+    endedAt: integer("ended_at").notNull(),
+    totalSeconds: integer("total_seconds").notNull().default(0),
+    activeSeconds: integer("active_seconds").notNull().default(0),
+    idleSeconds: integer("idle_seconds").notNull().default(0),
+    actionsCount: integer("actions_count").notNull().default(0),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => [
+    index("sas_student_date_idx").on(t.studentId, t.dateKey, t.startedAt),
+    index("sas_student_started_idx").on(t.studentId, t.startedAt),
+  ]
+);

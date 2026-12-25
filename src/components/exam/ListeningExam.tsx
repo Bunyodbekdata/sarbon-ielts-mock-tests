@@ -5,7 +5,11 @@ import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
   Headphones,
+  Pause,
+  Play,
   RefreshCw,
+  RotateCcw,
+  RotateCw,
   Volume2,
   ChevronLeft,
   ChevronRight,
@@ -39,6 +43,8 @@ export function ListeningExam({
     flushNow,
   } = useExamAutosave(initialState);
 
+  const isPractice = initialState.practiceMode === true;
+
   const [submitting, setSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [activeQuestionNum, setActiveQuestionNum] = useState<number | null>(
@@ -49,6 +55,9 @@ export function ListeningExam({
   const [playingPartIdx, setPlayingPartIdx] = useState(0);
   const [audioFinished, setAudioFinished] = useState(false);
   const [audioError, setAudioError] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [currentSec, setCurrentSec] = useState(0);
+  const [durationSec, setDurationSec] = useState(0);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const lastValidTimeRef = useRef<number>(0);
@@ -203,6 +212,8 @@ export function ListeningExam({
       const { partIdx, offsetSec, finished } = target;
 
       setAudioStarted(true);
+      setIsPaused(false);
+      setAudioFinished(false);
       if (!isRetry) {
         setActiveTab(partIdx);
       }
@@ -225,7 +236,11 @@ export function ListeningExam({
           loadedHandlerRef.current = null;
         }
         const dur = audio.duration;
+        if (Number.isFinite(dur) && dur > 0) {
+          setDurationSec(dur);
+        }
         if (
+          !isPractice &&
           offsetSec > 0 &&
           Number.isFinite(dur) &&
           dur > 0 &&
@@ -235,7 +250,7 @@ export function ListeningExam({
           setAudioFinished(true);
           return;
         }
-        if (offsetSec > 0 && Math.abs(audio.currentTime - offsetSec) >= 0.1) {
+        if (!isPractice && offsetSec > 0 && Math.abs(audio.currentTime - offsetSec) >= 0.1) {
           programmaticSeekRef.current = true;
           lastValidTimeRef.current = offsetSec;
           audio.currentTime = offsetSec;
@@ -258,10 +273,91 @@ export function ListeningExam({
       computeTargetFromElapsed,
       initialState.attempt.id,
       initialState.audioElapsedMs,
+      isPractice,
       sections,
       volume,
     ]
   );
+
+  const switchPracticePartAudio = useCallback(
+    (partIdx: number) => {
+      if (!isPractice) return;
+      const sec = sections[partIdx];
+      if (!sec?.audioFileId) return;
+      const audio = audioRef.current;
+      if (!audio) return;
+      setAudioError(false);
+      setAudioFinished(false);
+      setAudioStarted(true);
+      setPlayingPartIdx(partIdx);
+      setCurrentSec(0);
+      setDurationSec(sec.audioDurationMs ? sec.audioDurationMs / 1000 : 0);
+      setIsPaused(false);
+      audio.src = `/api/exam/${initialState.attempt.id}/audio/${sec.id}`;
+      audio.volume = volume;
+      audio.load();
+      audio.play().catch(() => {});
+    },
+    [initialState.attempt.id, isPractice, sections, volume]
+  );
+
+  const togglePracticePause = useCallback(() => {
+    if (!isPractice) return;
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!audioStarted) {
+      void startOrResumeAudio(false);
+      return;
+    }
+    if (audio.paused || audioFinished) {
+      if (audioFinished) {
+        audio.currentTime = 0;
+        setAudioFinished(false);
+      }
+      audio.play().catch(() => {});
+      setIsPaused(false);
+    } else {
+      audio.pause();
+      setIsPaused(true);
+    }
+  }, [audioFinished, audioStarted, isPractice, startOrResumeAudio]);
+
+  const seekPracticeBy = useCallback(
+    (deltaSec: number) => {
+      if (!isPractice) return;
+      const audio = audioRef.current;
+      if (!audio || !audioStarted) return;
+      const dur = Number.isFinite(audio.duration) ? audio.duration : durationSec;
+      const next = Math.max(0, Math.min(dur || 0, audio.currentTime + deltaSec));
+      audio.currentTime = next;
+      setCurrentSec(next);
+      if (audioFinished && next < dur) {
+        setAudioFinished(false);
+      }
+    },
+    [audioFinished, audioStarted, durationSec, isPractice]
+  );
+
+  const seekPracticeTo = useCallback(
+    (targetSec: number) => {
+      if (!isPractice) return;
+      const audio = audioRef.current;
+      if (!audio || !audioStarted) return;
+      audio.currentTime = targetSec;
+      setCurrentSec(targetSec);
+      if (audioFinished) {
+        setAudioFinished(false);
+      }
+    },
+    [audioFinished, audioStarted, isPractice]
+  );
+
+  const formatAudioClock = (sec: number) => {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  };
 
   useEffect(() => {
     if (audioRef.current) {
@@ -270,6 +366,7 @@ export function ListeningExam({
   }, [volume]);
 
   useEffect(() => {
+    if (isPractice) return;
     if (typeof navigator !== "undefined" && "mediaSession" in navigator) {
       const noop = () => {};
       try {
@@ -279,7 +376,7 @@ export function ListeningExam({
         navigator.mediaSession.setActionHandler("seekto", noop);
       } catch {}
     }
-  }, []);
+  }, [isPractice]);
 
   const handleSubmit = useCallback(
     async (auto = false) => {
@@ -374,6 +471,15 @@ export function ListeningExam({
                     onClick={() => {
                       setActiveTab(idx);
                       setActiveQuestionNum(secQs[0]?.number ?? null);
+                      if (
+                        isPractice &&
+                        audioStarted &&
+                        !isCombinedAudio &&
+                        sec.audioFileId &&
+                        idx !== playingPartIdx
+                      ) {
+                        switchPracticePartAudio(idx);
+                      }
                     }}
                     className={cn(
                       "rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 border-2 border-b-[3px] active:translate-y-[1px]",
@@ -459,11 +565,32 @@ export function ListeningExam({
         className="hidden"
         onTimeUpdate={() => {
           const a = audioRef.current;
-          if (a && !programmaticSeekRef.current) {
+          if (!a) return;
+          if (isPractice) {
+            setCurrentSec(a.currentTime);
+            if (Number.isFinite(a.duration) && a.duration > 0) {
+              setDurationSec(a.duration);
+            }
+            return;
+          }
+          if (!programmaticSeekRef.current) {
             lastValidTimeRef.current = a.currentTime;
           }
         }}
+        onLoadedMetadata={() => {
+          const a = audioRef.current;
+          if (a && Number.isFinite(a.duration) && a.duration > 0) {
+            setDurationSec(a.duration);
+          }
+        }}
+        onPlay={() => {
+          if (isPractice) setIsPaused(false);
+        }}
         onPause={() => {
+          if (isPractice) {
+            setIsPaused(true);
+            return;
+          }
           const a = audioRef.current;
           if (
             a &&
@@ -478,6 +605,7 @@ export function ListeningExam({
           }
         }}
         onSeeking={() => {
+          if (isPractice) return;
           const a = audioRef.current;
           if (!a || programmaticSeekRef.current) return;
           if (Math.abs(a.currentTime - lastValidTimeRef.current) < 0.5) return;
@@ -515,25 +643,98 @@ export function ListeningExam({
         }}
       />
 
-      {/* Audio status & volume strip */}
+      {/* Audio status, Practice controls & volume strip */}
       <div className="shrink-0 bg-[var(--bg-chrome)] border-b-2 border-[var(--border-subtle)] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--soft-accent-ink)] min-w-0">
-          <Headphones className="h-4 w-4 shrink-0 text-[var(--brand-cta)]" />
-          <span className="leading-snug">
-            {audioFinished
-              ? t("audioCompleted")
-              : audioStarted
-                ? `${
-                    isCombinedAudio
-                      ? t("playingCombinedAudio")
-                      : t("playingPart", {
-                          current: playingPartIdx + 1,
-                          total: sections.length,
-                        })
-                  } • ${t("listeningWarning")}`
-                : t("listeningWarning")}
-          </span>
-        </div>
+        {isPractice ? (
+          <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
+            <button
+              type="button"
+              onClick={togglePracticePause}
+              data-testid="practice-audio-toggle-btn"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--brand-primary)] border border-[var(--brand-primary-lip)] border-b-[3px] px-3 text-xs font-extrabold text-[var(--brand-primary-text)] hover:opacity-95 active:translate-y-[1px] transition-all cursor-pointer shrink-0"
+            >
+              {!audioStarted || isPaused || audioFinished ? (
+                <>
+                  <Play className="h-3.5 w-3.5" />
+                  {t("practicePlay")}
+                </>
+              ) : (
+                <>
+                  <Pause className="h-3.5 w-3.5" />
+                  {t("practicePause")}
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => seekPracticeBy(-10)}
+              disabled={!audioStarted}
+              aria-label="-10s"
+              className="inline-flex h-9 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-card)] px-2.5 text-xs font-bold text-[var(--text-ink)] hover:bg-[var(--bg-paper)] disabled:opacity-45 cursor-pointer shrink-0"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              10s
+            </button>
+            <button
+              type="button"
+              onClick={() => seekPracticeBy(10)}
+              disabled={!audioStarted}
+              aria-label="+10s"
+              className="inline-flex h-9 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-lip)] bg-[var(--bg-card)] px-2.5 text-xs font-bold text-[var(--text-ink)] hover:bg-[var(--bg-paper)] disabled:opacity-45 cursor-pointer shrink-0"
+            >
+              10s
+              <RotateCw className="h-3.5 w-3.5" />
+            </button>
+
+            <div className="flex items-center gap-2 flex-1 min-w-[160px] max-w-md">
+              <span className="text-[11px] font-mono font-bold text-[var(--text-muted)] tabular-nums shrink-0">
+                {formatAudioClock(currentSec)}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={Math.max(1, Math.floor(durationSec))}
+                step={1}
+                value={Math.min(Math.floor(currentSec), Math.max(1, Math.floor(durationSec)))}
+                disabled={!audioStarted || durationSec <= 0}
+                onChange={(e) => seekPracticeTo(Number.parseFloat(e.target.value))}
+                aria-label="Seek audio"
+                className="flex-1 accent-[var(--brand-primary)] cursor-pointer"
+              />
+              <span className="text-[11px] font-mono font-bold text-[var(--text-muted)] tabular-nums shrink-0">
+                {formatAudioClock(durationSec)}
+              </span>
+            </div>
+
+            <span className="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-[var(--soft-accent-bg)] border border-[var(--soft-accent-border)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--soft-accent-ink)] shrink-0">
+              <Headphones className="h-3 w-3" />
+              {isCombinedAudio
+                ? t("practiceAudioBadge")
+                : t("playingPart", {
+                    current: playingPartIdx + 1,
+                    total: sections.length,
+                  })}
+            </span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--soft-accent-ink)] min-w-0">
+            <Headphones className="h-4 w-4 shrink-0 text-[var(--brand-cta)]" />
+            <span className="leading-snug">
+              {audioFinished
+                ? t("audioCompleted")
+                : audioStarted
+                  ? `${
+                      isCombinedAudio
+                        ? t("playingCombinedAudio")
+                        : t("playingPart", {
+                            current: playingPartIdx + 1,
+                            total: sections.length,
+                          })
+                    } • ${t("listeningWarning")}`
+                  : t("listeningWarning")}
+            </span>
+          </div>
+        )}
 
         <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] shrink-0">
           <Volume2 className="h-4 w-4 shrink-0 text-[var(--soft-accent-ink)]" />
@@ -582,7 +783,9 @@ export function ListeningExam({
                 ? t("resumeAudioPrompt")
                 : initialState.test.title}
             </h2>
-            <p className="text-sm text-[var(--text-muted)]">{t("listeningWarning")}</p>
+            <p className="text-sm text-[var(--text-muted)]">
+              {isPractice ? t("practiceListeningHint") : t("listeningWarning")}
+            </p>
             <Button
               variant="gold"
               size="lg"

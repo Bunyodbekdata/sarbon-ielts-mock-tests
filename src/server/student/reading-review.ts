@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { db, type DB } from "@/server/db";
+import { autoLocateInTexts } from "./listening-review";
 import {
   answerKeys,
   examAttempts,
@@ -251,9 +252,10 @@ export async function getReadingAttemptReview(
       } catch {}
     }
 
-    const secQs = questionRows
-      .filter((q) => q.sectionId === sec.id)
-      .map((q) => {
+    const paragraphTexts = paragraphs.map((p) => p.text);
+    const rawSecQs = questionRows.filter((q) => q.sectionId === sec.id);
+
+    const secQs = rawSecQs.map((q, qIdx) => {
         const grp = groupById.get(q.groupId);
         const options = optsByQ.get(q.id) ?? optsByG.get(q.groupId) ?? [];
         const key = keyByQ.get(q.id);
@@ -261,10 +263,16 @@ export async function getReadingAttemptReview(
         const isCorrect = ans?.isCorrect === true;
         if (isCorrect) totalCorrect += 1;
 
-        const explanation = parseExplanation(q.metadataJson);
+        let explanation = parseExplanation(q.metadataJson);
         if (explanation) hasExplanations = true;
 
         const keyRaw = key?.originalKey ?? "";
+        let accepted: string[] = [];
+        try {
+          accepted = JSON.parse(key?.acceptedJson || "[]");
+        } catch {}
+        if (keyRaw && !accepted.includes(keyRaw)) accepted.unshift(keyRaw);
+
         const keyOpt = options.find(
           (o) => o.label.toLowerCase() === keyRaw.trim().toLowerCase()
         );
@@ -274,6 +282,49 @@ export async function getReadingAttemptReview(
           keyOpt.text.toLowerCase() !== keyOpt.label.toLowerCase()
             ? `${keyOpt.label} — ${keyOpt.text}`
             : keyRaw;
+
+        // Auto-locate evidence in passage for Reading tests without manual explanations yet
+        if (paragraphTexts.length > 0 && (!explanation || !explanation.evidenceQuote)) {
+          // If this is a Paragraph-matching / Heading-matching question referencing a letter A..H, target that paragraph!
+          const labeledMatch =
+            /^(?:Paragraph\s+)?([A-H])$/i.exec(q.prompt.trim()) ||
+            /^[A-H]$/i.exec(keyRaw.trim());
+          if (labeledMatch) {
+            const targetLbl = labeledMatch[1].toUpperCase();
+            const pIdx = paragraphs.findIndex(
+              (p) => p.label?.toUpperCase() === targetLbl
+            );
+            if (pIdx !== -1) {
+              const firstSentence =
+                paragraphs[pIdx].text.split(/(?<=[.!?])\s+/)[0] ??
+                paragraphs[pIdx].text.slice(0, 140);
+              explanation = {
+                paragraphIndex: pIdx,
+                evidenceQuote: firstSentence.slice(0, 160).trim(),
+                uz: explanation?.uz ?? null,
+                en: explanation?.en ?? null,
+              };
+            }
+          }
+          if (!explanation || !explanation.evidenceQuote) {
+            const relPos = rawSecQs.length > 1 ? qIdx / (rawSecQs.length - 1) : 0.5;
+            const located = autoLocateInTexts(
+              paragraphTexts,
+              accepted,
+              q.prompt,
+              keyOpt?.text ?? null,
+              relPos
+            );
+            if (located) {
+              explanation = {
+                paragraphIndex: located.paragraphIndex,
+                evidenceQuote: located.evidenceQuote,
+                uz: explanation?.uz ?? null,
+                en: explanation?.en ?? null,
+              };
+            }
+          }
+        }
 
         return {
           id: q.id,

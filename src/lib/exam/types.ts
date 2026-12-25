@@ -84,6 +84,7 @@ export interface ExamStateSingle {
   mode: "listening" | "reading" | "writing" | "speaking";
   serverNow: number;
   audioElapsedMs: number | null;
+  practiceMode?: boolean;
   student: { id: string; fullName: string; loginId: string } | null;
   attempt: {
     id: string;

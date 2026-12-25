@@ -1000,6 +1000,7 @@ export async function getTeacherAssignmentsData(
           id: tests.id,
           title: tests.title,
           module: tests.module,
+          source: tests.source,
           status: tests.status,
           durationSeconds: tests.durationSeconds,
         })
@@ -1067,6 +1068,7 @@ export async function getTeacherAssignmentsData(
         id: tests.id,
         title: tests.title,
         module: tests.module,
+        source: tests.source,
         status: tests.status,
         durationSeconds: tests.durationSeconds,
       })
@@ -1124,8 +1126,22 @@ export async function getTeacherAssignmentsData(
       };
     });
 
+  // Teacher Assignments should only offer Mock tests (exclude Cambridge IELTS Practice Library)
+  const assignableTests = allTests
+    .filter(
+      (t) =>
+        t.source !== "cambridge_19" &&
+        !t.title.toLowerCase().includes("cambridge")
+    )
+    .sort((a, b) => {
+      const aFull = a.module === "full_mock" ? 0 : 1;
+      const bFull = b.module === "full_mock" ? 0 : 1;
+      if (aFull !== bFull) return aFull - bFull;
+      return a.title.localeCompare(b.title);
+    });
+
   return {
-    tests: allTests,
+    tests: assignableTests,
     groups: allGroups,
     students: studentRows,
     assignments: scopedAssignments,

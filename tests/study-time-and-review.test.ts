@@ -14,6 +14,9 @@ import {
   recordStudyHeartbeatCore,
 } from "@/server/study-time";
 import { getReadingAttemptReview } from "@/server/student/reading-review";
+import { getListeningAttemptReview } from "@/server/student/listening-review";
+import { getTeacherAssignmentsData } from "@/server/teacher/queries";
+import { serializeExamState, startAttempt } from "@/server/exam/engine";
 import { formatStudyDuration } from "@/lib/study-time-format";
 
 describe("Study time tracking & Reading detailed answer review", () => {
@@ -244,5 +247,191 @@ describe("Study time tracking & Reading detailed answer review", () => {
     expect(q1.explanation?.evidenceQuote).toContain("less likely to collapse");
     expect(q1.explanation?.uz).toContain("FALSE");
     expect(q1.explanation?.en).toContain("FALSE");
+  });
+
+  it("excludes Cambridge practice tests from Teacher Assignments dropdown", async () => {
+    await testDb.insert(schema.tests).values([
+      {
+        id: "test-c19-l1",
+        title: "Cambridge IELTS 19 Academic — Test 1 Listening",
+        module: "listening",
+        durationSeconds: 1800,
+        status: "published",
+        source: "cambridge_19",
+        settingsJson: "{}",
+        version: 1,
+        isDemo: false,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: "test-mock-full",
+        title: "Mock 4 — Full IELTS Academic",
+        module: "full_mock",
+        durationSeconds: 9600,
+        status: "published",
+        source: "custom",
+        settingsJson: "{}",
+        version: 1,
+        isDemo: false,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    const data = await getTeacherAssignmentsData(
+      { id: "admin-1", role: "admin" },
+      testDb
+    );
+    const ids = data.tests.map((t) => t.id);
+    expect(ids).toContain("test-r1");
+    expect(ids).toContain("test-mock-full");
+    expect(ids).not.toContain("test-c19-l1");
+    // Full mock sorted ahead of individual module tests
+    expect(data.tests[0].id).toBe("test-mock-full");
+  });
+
+  it("sets practiceMode in serializeExamState, strips transcript & explanation during active exam, and locates listening transcript evidence after submit", async () => {
+    await testDb.insert(schema.testSections).values({
+      id: "sec-c19-l1-p1",
+      testId: "test-c19-l1",
+      orderIndex: 0,
+      kind: "listening_part",
+      title: "Part 1",
+      contentJson: JSON.stringify({
+        transcript: [
+          {
+            speaker: "SALLY",
+            text: "Hello, Hinchingbrooke Country Park. How can I help you today?",
+          },
+          {
+            speaker: "JOHN",
+            text: "Hi, I am organising a school trip and wanted to check the workshop options.",
+          },
+          {
+            speaker: "SALLY",
+            text: "We offer a very popular wildlife workshop where children search for insects near the stream.",
+          },
+        ],
+      }),
+    });
+
+    await testDb.insert(schema.questionGroups).values({
+      id: "grp-c19-l1-p1",
+      sectionId: "sec-c19-l1-p1",
+      orderIndex: 0,
+      type: "completion",
+      instructions: "ONE WORD ONLY",
+      layout: "default",
+      contentJson: "{}",
+    });
+
+    await testDb.insert(schema.questions).values({
+      id: "q-c19-l1-1",
+      testId: "test-c19-l1",
+      sectionId: "sec-c19-l1-p1",
+      groupId: "grp-c19-l1-p1",
+      number: 1,
+      type: "completion",
+      prompt: "Children search for ___ near the stream.",
+      metadataJson: JSON.stringify({
+        hint: "noun",
+        explanation: {
+          paragraphIndex: 2,
+          evidenceQuote: "search for insects near the stream",
+          en: "Sally mentions insects near the stream.",
+        },
+      }),
+    });
+
+    await testDb.insert(schema.answerKeys).values({
+      id: "ak-c19-l1-1",
+      questionId: "q-c19-l1-1",
+      originalKey: "insects",
+      acceptedJson: JSON.stringify(["insects"]),
+      matchMode: "text",
+    });
+
+    await testDb.insert(schema.testAssignments).values({
+      id: "asg-practice-l1",
+      testId: "test-c19-l1",
+      studentId: "stu-1",
+      opensAt: now - 3600_000,
+      closesAt: now + 3600_000,
+      maxAttempts: 99,
+      settingsJson: JSON.stringify({ practiceMode: true }),
+      createdAt: now,
+    });
+
+    const started = await startAttempt(
+      {
+        assignmentId: "asg-practice-l1",
+        studentId: "stu-1",
+        clientSessionId: "prac-tab-1",
+        now: now + 10_000,
+      },
+      testDb
+    );
+    expect(started.ok).toBe(true);
+    if (!started.ok) return;
+
+    // 1. Active exam serialization must mark practiceMode=true and NEVER leak transcript or explanation
+    const state = await serializeExamState(
+      started.attemptId,
+      "stu-1",
+      now + 11_000,
+      testDb
+    );
+    expect(state).not.toBeNull();
+    expect(state?.mode).toBe("listening");
+    if (!state || state.mode === "full_mock") return;
+    expect(state.practiceMode).toBe(true);
+
+    const payloadJson = JSON.stringify(state);
+    expect(payloadJson).not.toContain("search for insects near the stream");
+    expect(payloadJson).not.toContain("Sally mentions insects");
+    expect(payloadJson).not.toContain("transcript");
+
+    // 2. Listening review must be blocked while in_progress
+    const blockedReview = await getListeningAttemptReview(
+      started.attemptId,
+      "stu-1",
+      testDb
+    );
+    expect(blockedReview).toBeNull();
+
+    // 3. After submit, Listening review exposes transcript, answers, and located evidence
+    await testDb.insert(schema.studentAnswers).values({
+      id: "sa-c19-1",
+      attemptId: started.attemptId,
+      questionId: "q-c19-l1-1",
+      answerJson: JSON.stringify("birds"),
+      flagged: false,
+      clientSeq: 1,
+      isCorrect: false,
+      updatedAt: now + 20_000,
+    });
+    await testDb
+      .update(schema.examAttempts)
+      .set({ status: "submitted", submittedAt: now + 20_000, rawScore: 0 })
+      .where(eq(schema.examAttempts.id, started.attemptId));
+
+    const review = await getListeningAttemptReview(
+      started.attemptId,
+      "stu-1",
+      testDb
+    );
+    expect(review).not.toBeNull();
+    if (!review) return;
+    expect(review.hasTranscript).toBe(true);
+    expect(review.parts).toHaveLength(1);
+    expect(review.parts[0].transcript).toHaveLength(3);
+    expect(review.parts[0].transcript[2].speaker).toBe("SALLY");
+    const q1 = review.parts[0].questions[0];
+    expect(q1.studentAnswerDisplay).toBe("birds");
+    expect(q1.correctAnswerDisplay).toBe("insects");
+    expect(q1.isCorrect).toBe(false);
+    expect(q1.explanation?.paragraphIndex).toBe(2);
+    expect(q1.explanation?.evidenceQuote).toContain("insects");
   });
 });

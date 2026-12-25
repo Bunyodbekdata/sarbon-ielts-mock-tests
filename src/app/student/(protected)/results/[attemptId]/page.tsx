@@ -5,10 +5,11 @@ import { Download } from "lucide-react";
 import { requirePortalRole } from "@/server/authz";
 import { getStudentAttemptDetail } from "@/server/student/queries";
 import { getReadingAttemptReview } from "@/server/student/reading-review";
+import { getListeningAttemptReview } from "@/server/student/listening-review";
 import { formatBand, formatDateTime } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ReadingReviewClient } from "@/components/student/ReadingReviewClient";
+import { ResultReviewTabs } from "@/components/student/ResultReviewTabs";
 
 export const dynamic = "force-dynamic";
 
@@ -22,19 +23,21 @@ export default async function StudentResultDetailPage({
   const locale = await getLocale();
   const { attemptId } = await params;
 
-  const [detail, readingReview] = await Promise.all([
+  const [detail, readingReview, listeningReview] = await Promise.all([
     getStudentAttemptDetail(user.id, attemptId),
     getReadingAttemptReview(attemptId, user.id),
+    getListeningAttemptReview(attemptId, user.id),
   ]);
   if (!detail) {
     notFound();
   }
 
   const { summary, assessments, criteriaScores } = detail;
+  const hasInteractiveReview = Boolean(readingReview || listeningReview);
 
   return (
     <div
-      className={`space-y-6 mx-auto ${readingReview ? "max-w-7xl" : "max-w-4xl"}`}
+      className={`space-y-6 mx-auto ${hasInteractiveReview ? "max-w-7xl" : "max-w-4xl"}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
@@ -137,8 +140,13 @@ export default async function StudentResultDetailPage({
         </CardContent>
       </Card>
 
-      {/* Split-Screen Reading Detailed Answer Review & Passage Evidence */}
-      {readingReview && <ReadingReviewClient data={readingReview} />}
+      {/* Split-Screen Listening & Reading Detailed Answer Review */}
+      {hasInteractiveReview && (
+        <ResultReviewTabs
+          listeningReview={listeningReview}
+          readingReview={readingReview}
+        />
+      )}
 
       {assessments.map((ar) => {
         const myCriteria = criteriaScores.filter(

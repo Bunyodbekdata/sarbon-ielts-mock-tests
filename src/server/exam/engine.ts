@@ -1028,10 +1028,49 @@ export async function serializeExamState(
     ? Math.max(0, now - attempt.audioStartedAt)
     : null;
 
+  const assignmentRow = attempt.assignmentId
+    ? await dbInstance
+        .select({ settingsJson: testAssignments.settingsJson })
+        .from(testAssignments)
+        .where(eq(testAssignments.id, attempt.assignmentId))
+        .get()
+    : undefined;
+  const isPracticeMode =
+    parseAssignmentSettings(assignmentRow?.settingsJson).practiceMode === true;
+
+  const stripSecretExplanation = (rawMeta: string | null | undefined): string => {
+    if (!rawMeta || rawMeta === "{}") return "{}";
+    try {
+      const parsed = JSON.parse(rawMeta) as Record<string, unknown>;
+      if ("explanation" in parsed) {
+        delete parsed.explanation;
+        return JSON.stringify(parsed);
+      }
+      return rawMeta;
+    } catch {
+      return "{}";
+    }
+  };
+
+  const stripSectionTranscript = (rawContent: string | null | undefined): string => {
+    if (!rawContent || rawContent === "{}") return "{}";
+    try {
+      const parsed = JSON.parse(rawContent) as Record<string, unknown>;
+      if ("transcript" in parsed) {
+        delete parsed.transcript;
+        return JSON.stringify(parsed);
+      }
+      return rawContent;
+    } catch {
+      return "{}";
+    }
+  };
+
   return {
     mode: test.module as "listening" | "reading" | "writing" | "speaking",
     serverNow: now,
     audioElapsedMs,
+    practiceMode: isPracticeMode,
     student: student ?? null,
     attempt: {
       id: attempt.id,
@@ -1068,11 +1107,13 @@ export async function serializeExamState(
             .filter((q) => q.groupId === g.id)
             .map((q) => ({
               ...q,
+              metadataJson: stripSecretExplanation(q.metadataJson),
               options: relevantOptions.filter((o) => o.questionId === q.id),
             })),
         }));
       return {
         ...sec,
+        contentJson: stripSectionTranscript(sec.contentJson),
         passage,
         questionGroups: groupsForSec,
       };
